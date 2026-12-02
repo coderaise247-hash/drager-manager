@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="bn" data-theme="light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dredger Manager</title>
@@ -491,13 +491,13 @@ function seed(lang,theme){
   const bhPaid={};
   BASE_BH.forEach(b=>{const tr=logs.filter(l=>l.dr>3).reduce((a,l)=>a+(l.bhs[b.id]||0),0);bhPaid[b.id]=Math.round(tr*b.cap*b.rate*b.paidFrac/1000)*1000});
   const adj=[{id:'A0',date:iso(dOff(12)),amt:3000,note:{bn:'সার্ভেয়ারের মাপে কম, সমন্বয়',en:'Surveyor measured less, adjusted'}}];
-  return {lang:lang||'bn',theme:theme||null,diesel:105,period:30,sel:3,wf:'all',ef:'all',logs,workers,expenses,bhPaid,adj,proj:{total:1000000,start:iso(dOff(29))},
+  return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:3,wf:'all',ef:'all',logs,workers,expenses,bhPaid,adj,proj:{total:1000000,start:iso(dOff(29))},
     drSt:{},bhSt:{H6:'idle'},tb:{},newDr:[],newBh:[],drForm:false};
 }
 function syncDr(){S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};DREDGERS=BASE_DREDGERS.concat(S.newDr);BULKS=BASE_BH.concat(S.newBh)}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs&&j.seedDay===iso(TODAY))return j}catch(e){}return null}
 function save(){try{S.seedDay=iso(TODAY);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-S=load()||seed(); syncDr();
+S=load()||seed(); S.theme=S.theme||'light'; syncDr();
 
 /* ---------- formatting ---------- */
 const loc=()=>S.lang==='bn'?'bn-BD':'en-IN';
@@ -698,7 +698,7 @@ function chartEff(){
 }
 
 /* ---------- views ---------- */
-const isDark=()=>S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark=()=>S.theme==='dark';
 const head=v=>`<div class="top"><div><h1>${t.nav[v]}</h1><p>${t.sub[v]}</p></div><div class="top-r"><span class="chip">${t.demo}</span><span class="muted">${TODAY.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</span>
   <button type="button" class="theme-btn" data-act="theme" aria-label="${t.themeTo}">${isDark()?ICO.sun+t.themeLight:ICO.moon+t.themeDark}</button>
   <div class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="bn" aria-pressed="${S.lang==='bn'}">বাংলা</button><button type="button" data-act="lang" data-v="en" aria-pressed="${S.lang==='en'}">English</button></div></div></div>`;
@@ -1060,7 +1060,7 @@ const ICONS={
 };
 const VIEWS=Object.keys(ICONS);
 const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
-function applyTheme(){const r=document.documentElement;if(S.theme)r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme')}
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme||'light')}
 function render(){
   t=T[S.lang]; applyTheme();
   document.documentElement.lang=S.lang;
@@ -1169,6 +1169,5 @@ document.addEventListener('submit',e=>{
   }
 });
 window.addEventListener('hashchange',()=>{setDrawer(false);render();window.scrollTo(0,0)});
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!S.theme)render()});
 render();
 </script>
