@@ -165,6 +165,18 @@ svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-bo
 }
 @media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .val{font-size:1.35rem}.brand b{display:none}.bar-row{grid-template-columns:90px minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:no-preference){.panel,.dcard{transition:border-color .15s}}
+.pill.k-load{background:var(--sand-soft);color:var(--sand)}
+.pill.k-unload{background:var(--river-soft);color:var(--river)}
+.prog{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--river);border-radius:4px}
+.prog.big{height:16px;border-radius:8px;margin:0}
+.kpi-link{text-decoration:none;color:inherit}
+.kpi-link:hover{border-color:var(--river)}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg .bar.ld{fill:var(--sand);opacity:.9}
+svg .bar.ul{fill:var(--river);opacity:.9}
+.data.trips td,.data.trips th{padding:6px 5px}
 </style>
 
 <div class="app">
@@ -189,28 +201,33 @@ function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- master data ---------- */
+// kind: load = cuts sand and loads it into bulkheads; unload = pumps sand out of bulkheads at the project site
+// rate = bill per sq ft of sand handled
 const BASE_DREDGERS=[
- {id:1,name:{bn:'সোনার তরী',en:'Sonar Tori'},loc:{bn:'মেঘনা, চাঁদপুর',en:'Meghna, Chandpur'},pipe:18,cap:3000,eff:105,eng:6420,svc:6500},
- {id:2,name:{bn:'মেঘদূত',en:'Meghdut'},loc:{bn:'পদ্মা, মাওয়া',en:'Padma, Mawa'},pipe:16,cap:2600,eff:100,eng:4310,svc:4500},
- {id:3,name:{bn:'নদীর রাজা',en:'Nodir Raja'},loc:{bn:'যমুনা, সিরাজগঞ্জ',en:'Jamuna, Sirajganj'},pipe:18,cap:2900,eff:104,eng:7880,svc:8000},
- {id:4,name:{bn:'সাগরিকা',en:'Sagorika'},loc:{bn:'ধলেশ্বরী, মুন্সীগঞ্জ',en:'Dhaleshwari, Munshiganj'},pipe:14,cap:2100,eff:98,eng:5120,svc:5250,repair:3},
- {id:5,name:{bn:'অগ্রদূত',en:'Ogrodut'},loc:{bn:'তিস্তা, লালমনিরহাট',en:'Teesta, Lalmonirhat'},pipe:12,cap:1700,eff:95,eng:3960,svc:4000}
+ {id:1,kind:'load',name:{bn:'সোনার তরী',en:'Sonar Tori'},loc:{bn:'মেঘনা, চাঁদপুর',en:'Meghna, Chandpur'},pipe:14,cap:1200,eff:100,rate:2,eng:6420,svc:6500},
+ {id:2,kind:'load',name:{bn:'মেঘদূত',en:'Meghdut'},loc:{bn:'মেঘনা, হাইমচর',en:'Meghna, Haimchar'},pipe:14,cap:1100,eff:98,rate:2,eng:4310,svc:4500},
+ {id:3,kind:'load',name:{bn:'নদীর রাজা',en:'Nodir Raja'},loc:{bn:'ডাকাতিয়া মোহনা',en:'Dakatia mouth'},pipe:16,cap:1300,eff:102,rate:2,eng:7880,svc:8000},
+ {id:4,kind:'unload',name:{bn:'সাগরিকা',en:'Sagorika'},loc:{bn:'প্রজেক্ট সাইট, ঘাট-১',en:'Project site, ghat 1'},pipe:12,cap:1800,eff:120,rate:1.5,eng:5120,svc:5250,repair:3},
+ {id:5,kind:'unload',name:{bn:'অগ্রদূত',en:'Ogrodut'},loc:{bn:'প্রজেক্ট সাইট, ঘাট-২',en:'Project site, ghat 2'},pipe:12,cap:1800,eff:118,rate:1.5,eng:3960,svc:4000}
 ];
-let DREDGERS=BASE_DREDGERS;
-const BUYERS=[
- {id:'B1',name:{bn:'মেসার্স রহমান এন্টারপ্রাইজ',en:'M/s Rahman Enterprise'},paidFrac:.92},
- {id:'B2',name:{bn:'চাঁদপুর বিল্ডার্স',en:'Chandpur Builders'},paidFrac:.68},
- {id:'B3',name:{bn:'নিউ টাউন ল্যান্ড ডেভেলপার্স',en:'New Town Land Developers'},paidFrac:.52},
- {id:'B4',name:{bn:'সাদিয়া ট্রেডার্স',en:'Sadia Traders'},paidFrac:1},
- {id:'B5',name:{bn:'পদ্মা হাউজিং',en:'Padma Housing'},paidFrac:.8}
+// bulkheads (bolgate): cap = sq ft carried per trip, rate = bill per sq ft
+const BASE_BH=[
+ {id:'H1',name:{bn:'এমভি মায়ের দোয়া',en:'MV Mayer Doa'},cap:3500,rate:1.2,paidFrac:.85},
+ {id:'H2',name:{bn:'এমভি আল্লাহর দান',en:'MV Allahr Dan'},cap:4000,rate:1.2,paidFrac:.6},
+ {id:'H3',name:{bn:'এমভি সোনালী',en:'MV Sonali'},cap:3000,rate:1.2,paidFrac:1},
+ {id:'H4',name:{bn:'এমভি হাজী নূর',en:'MV Haji Nur'},cap:4500,rate:1.2,paidFrac:.5},
+ {id:'H5',name:{bn:'এমভি বিসমিল্লাহ',en:'MV Bismillah'},cap:3500,rate:1.2,paidFrac:.9},
+ {id:'H6',name:{bn:'এমভি সাগর',en:'MV Sagor'},cap:3000,rate:1.2,paidFrac:.75},
+ {id:'H7',name:{bn:'এমভি জান্নাত',en:'MV Jannat'},cap:4000,rate:1.2,paidFrac:.7}
 ];
+let DREDGERS=BASE_DREDGERS, BULKS=BASE_BH;
 const TASKS={
  pipe:{bn:'পাইপলাইন ৩০০ ফুট বাড়ানো',en:'Extend pipeline by 300 ft'},
  run:{bn:'ড্রেজার চালানো (দিনের শিফট)',en:'Run dredger (day shift)'},
  night:{bn:'ড্রেজার চালানো (রাতের শিফট)',en:'Run dredger (night shift)'},
- load:{bn:'বাল্কহেড লোড তদারকি',en:'Supervise bulkhead loading'},
+ load:{bn:'বলগেট লোড তদারকি',en:'Supervise bulkhead loading'},
  oil:{bn:'ইঞ্জিন অয়েল পরিবর্তন',en:'Engine oil change'},
- cutter:{bn:'কাটার হেড মেরামত',en:'Cutter head repair'},
+ cutter:{bn:'পাম্প মেরামত',en:'Pump repair'},
  guard:{bn:'রাতের পাহারা',en:'Night guard duty'},
  acc:{bn:'দৈনিক হিসাব মেলানো',en:'Reconcile daily accounts'},
  diesel:{bn:'ডিজেল গ্রহণ ও মাপা',en:'Receive and measure diesel'},
@@ -236,7 +253,7 @@ const WORKERS=[
  ['W16','তারেক মাহমুদ','Tarek Mahmud','mechanic',0,'month',28000,0,'oil','doing']
 ];
 const EXP_SEED=[
- [1,4,'repair',48500,{bn:'কাটার হেড ও বিয়ারিং',en:'Cutter head and bearing'}],
+ [1,4,'repair',48500,{bn:'পাম্প ও বিয়ারিং',en:'Pump and bearing'}],
  [2,4,'parts',18200,{bn:'হাইড্রলিক পাইপ',en:'Hydraulic hose'}],
  [3,1,'parts',6400,{bn:'ফিল্টার সেট',en:'Filter set'}],
  [4,0,'food',12500,{bn:'সাপ্তাহিক বাজার (সব ক্রু)',en:'Weekly groceries (all crews)'}],
@@ -250,94 +267,104 @@ const EXP_SEED=[
 /* ---------- i18n ---------- */
 const T={
 bn:{
- brand:'ড্রেজার ম্যানেজার',brandSub:'বালু উত্তোলন ব্যবস্থাপনা',role:'মালিক প্যানেল · ডেমো',reset:'ডেমো রিসেট',demo:'ডেমো ডেটা',
- nav:{dashboard:'ড্যাশবোর্ড',dredgers:'ড্রেজার',entry:'দৈনিক এন্ট্রি',workers:'শ্রমিক ও কাজ',payroll:'বেতন',buyers:'ক্রেতা ও বকেয়া',expenses:'খরচ ও মেরামত',reports:'লাভ-ক্ষতি'},
- sub:{dashboard:'আজকের সারসংক্ষেপ, সব ড্রেজার এক নজরে',dredgers:'প্রতিটি ড্রেজারের অবস্থা, ইতিহাস ও ক্রু',entry:'অপারেটর বা ম্যানেজার দিনের হিসাব লিখবেন',workers:'কে কোন ড্রেজারে, কোন কাজ করছে',payroll:'মাসিক বেতন হিসাব ও পরিশোধ',buyers:'কে কত বালু নিয়েছে, কত টাকা বাকি',expenses:'পার্টস, মেরামত, বাজার ও অন্যান্য খরচ',reports:'ড্রেজার অনুযায়ী আয়, খরচ ও লাভ'},
- cut:'কাটা',fuel:'তেল',loaded:'লোড',supplied:'সাপ্লাই',stock:'মজুদ',hours:'চলার সময়',trips:'বাল্কহেড ট্রিপ',buyer:'ক্রেতা',note:'মন্তব্য',date:'তারিখ',dredger:'ড্রেজার',eff:'দক্ষতা',status:'অবস্থা',
- u_cft:'ঘনফুট',u_l:'লিটার',u_h:'ঘণ্টা',u_eff:'ঘনফুট/লি.',u_in:'ইঞ্চি',lakh:' লাখ',thou:' হা.',
- k_cut:'আজ কাটা হয়েছে',k_sup:'আজ সাপ্লাই',k_fuel:'আজ তেল খরচ',k_rev:'আজকের আনুমানিক আয়',vsY:'গতকালের তুলনায়',fuelCost:'তেলের দাম',running:'চালু',workersN:'জন শ্রমিক',stockNow:'ঘাটে মজুদ',
- ch_daily:'গত ১৪ দিনের মোট কাটা',ch_eff:'তেল-দক্ষতা',ch_effNote:'বার = গত ৫ দিনের গড়, কালো দাগ = আগের ৯ দিনের গড়। দক্ষতা কমা মানে বেশি তেল যাচ্ছে।',
- alerts:'সতর্কতা',fleet:'ড্রেজারের অবস্থা',noAlerts:'কোনো সতর্কতা নেই',
+ brand:'ড্রেজার ম্যানেজার',brandSub:'বালু প্রজেক্ট ব্যবস্থাপনা',role:'মালিক প্যানেল · ডেমো',reset:'ডেমো রিসেট',demo:'ডেমো ডেটা',
+ nav:{dashboard:'ড্যাশবোর্ড',project:'প্রজেক্ট হিসাব',dredgers:'ড্রেজার',bulkheads:'বলগেট',entry:'দৈনিক এন্ট্রি',workers:'শ্রমিক ও কাজ',payroll:'বেতন',expenses:'খরচ ও মেরামত',reports:'লাভ-ক্ষতি'},
+ sub:{dashboard:'আজকের লোড, আনলোড, তেল আর প্রজেক্টের বাকি এক নজরে',project:'মোট পরিমাণ থেকে প্রতিদিন কত পড়ল, কত বাকি (প্লাস-মাইনাস)',dredgers:'লোড ও আনলোড ড্রেজারের অবস্থা, ইতিহাস ও ক্রু',bulkheads:'প্রতিটি বলগেটের ট্রিপ আর অটোমেটিক বিল',entry:'কোন ড্রেজার কোন বলগেটে কত লোড/আনলোড দিল, কত তেল গেল',workers:'কে কোন ড্রেজারে, কোন কাজ করছে',payroll:'মাসিক বেতন হিসাব ও পরিশোধ',expenses:'পার্টস, মেরামত, বাজার ও অন্যান্য খরচ',reports:'ড্রেজার ও বলগেট অনুযায়ী বিল, খরচ ও লাভ'},
+ kind:{load:'লোড ড্রেজার',unload:'আনলোড ড্রেজার'},kindShort:{load:'লোড',unload:'আনলোড'},
+ vol:{load:'লোড দিয়েছে',unload:'আনলোড করেছে'},
+ fuel:'তেল',hours:'চলার সময়',trips:'ট্রিপ',bh:'বলগেট',note:'মন্তব্য',date:'তারিখ',dredger:'ড্রেজার',eff:'দক্ষতা',bill:'বিল',qty:'পরিমাণ',
+ u_cft:'স্কয়ার ফিট',u_l:'লিটার',u_h:'ঘণ্টা',u_eff:'স্ক.ফি./লি.',u_in:'ইঞ্চি',lakh:' লাখ',thou:' হা.',
+ k_load:'আজ লোড',k_unload:'আজ আনলোড',k_fuel:'আজ তেল খরচ',k_left:'প্রজেক্টে বাকি',vsY:'গতকালের তুলনায়',tripsToday:n=>`${n}টা ট্রিপ`,fuelSplit:(a,b)=>`লোড ${a} লি. · আনলোড ${b} লি.`,doneOf:(p,tot)=>`${tot}-এর মধ্যে ${p}% শেষ`,
+ ch_daily:'গত ১৪ দিন: লোড বনাম আনলোড',ch_eff:'তেল-দক্ষতা',ch_effNote:'বার = গত ৫ দিনের গড়, কালো দাগ = আগের গড়। দক্ষতা কমা মানে বেশি তেল যাচ্ছে।',
+ alerts:'সতর্কতা',fleet:'ড্রেজারের অবস্থা',noAlerts:'কোনো সতর্কতা নেই',running:'চালু',
  st:{run:'চালু',repair:'মেরামতে'},
  al_fuel:(n,p)=>`${n}: গত ৫ দিনে স্বাভাবিকের চেয়ে ${p}% বেশি তেল লাগছে। চুরি, লিক বা ইঞ্জিন সমস্যা দেখুন।`,
- al_repair:(n,d)=>`${n}: ${d} দিন ধরে মেরামতে, উৎপাদন বন্ধ।`,
+ al_repair:(n,d)=>`${n}: ${d} দিন ধরে মেরামতে।`,
  al_svc:(n,h)=>`${n}: ইঞ্জিন সার্ভিসের আর ${h} ঘণ্টা বাকি।`,
- al_due:(b,a)=>`${b}-এর কাছে ${a} বকেয়া।`,
+ al_proj:(q,d)=>`প্রজেক্টে আর ${q} স্কয়ার ফিট বাকি। এই গতিতে প্রায় ${d} দিনে শেষ হবে।`,
+ al_bh:(b,a)=>`${b}-এর বিলের ${a} এখনো বাকি।`,
  al_pay:c=>`${c} জনের গত মাসের বেতন এখনো বাকি।`,
- loc:'অবস্থান',pipe:'পাইপ সাইজ',engine:'ইঞ্জিন ঘণ্টা',nextSvc:'সার্ভিস বাকি',crew:'ক্রু',history:'গত ১৪ দিনের হিসাব',total:'মোট',noLog:'মেরামত চলছে, এন্ট্রি নেই',todayCut:'আজ কাটা',avgEff:'গড় দক্ষতা',
- e_title:'নতুন দৈনিক এন্ট্রি',e_save:'এন্ট্রি সেভ করুন',e_saved:'এন্ট্রি সেভ হয়েছে',e_recent:'সাম্প্রতিক এন্ট্রি',e_hint:'সেভ করার আগেই সিস্টেম তেলের হিসাব মিলিয়ে দেখে।',e_err:'কাটা ও তেলের পরিমাণ দিন।',
- e_ok:(e,b)=>`দক্ষতা ${e} ঘনফুট/লিটার, এই ড্রেজারের স্বাভাবিক ${b}। হিসাব ঠিক আছে।`,
- e_bad:(e,b,p)=>`সাবধান: দক্ষতা ${e} ঘনফুট/লিটার, স্বাভাবিক ${b}। প্রায় ${p}% বেশি তেল দেখানো হচ্ছে।`,
- e_load:'লোডের চেয়ে সাপ্লাই বেশি হতে পারে না।',e_cutload:'কাটার চেয়ে লোড বেশি হতে পারে না।',
+ loc:'অবস্থান',pipe:'পাইপ সাইজ',engine:'ইঞ্জিন ঘণ্টা',nextSvc:'সার্ভিস বাকি',crew:'ক্রু',history:'গত ৩০ দিনের হিসাব',total:'মোট',noLog:'মেরামত চলছে, এন্ট্রি নেই',today:'আজ',avgEff:'গড় দক্ষতা',billRate:'বিলের দর',perCft:'/স্ক.ফি.',bill30:'বিল (৩০ দিন)',
+ e_title:'নতুন দৈনিক এন্ট্রি',e_save:'এন্ট্রি সেভ করুন',e_saved:'এন্ট্রি সেভ হয়েছে',e_recent:'সাম্প্রতিক এন্ট্রি',e_hint:'বলগেট আর ট্রিপ দিলে পরিমাণ নিজে বসে যায়। সেভের আগে তেলের হিসাবও মিলিয়ে দেখে।',e_err:'পরিমাণ ও তেল দিন।',e_vol:'পরিমাণ',
+ e_ok:(e,b)=>`দক্ষতা ${e} স্ক.ফি./লিটার, এই ড্রেজারের স্বাভাবিক ${b}। হিসাব ঠিক আছে।`,
+ e_bad:(e,b,p)=>`সাবধান: দক্ষতা ${e} স্ক.ফি./লিটার, স্বাভাবিক ${b}। প্রায় ${p}% বেশি তেল দেখানো হচ্ছে।`,
+ e_bill:(a,q,r)=>`এই এন্ট্রির বিল: ${a} (${q} স্কয়ার ফিট × ${r})`,
+ h_count:'মোট বলগেট',h_trips:'৩০ দিনে মোট ট্রিপ',h_bill:'৩০ দিনের মোট বিল',h_due:'বিল বাকি',h_cap:'প্রতি ট্রিপে',h_rate:'দর',h_qty:'মোট স্কয়ার ফিট',h_paid:'পরিশোধ',h_left:'বাকি',h_recv:'পরিশোধ লিখুন',h_formula:'বিল = ট্রিপ × প্রতি ট্রিপের স্কয়ার ফিট × দর। আনলোড এন্ট্রি থেকে ট্রিপ নিজে থেকে গোনা হয়।',h_done:(n,a)=>`${n}: ${a} পরিশোধ লেখা হয়েছে`,h_add:'নতুন বলগেট যোগ করুন',h_name:'বলগেটের নাম',h_capL:'প্রতি ট্রিপে কত স্কয়ার ফিট',h_rateL:'দর (৳/স্কয়ার ফিট)',h_save:'বলগেট যোগ করুন',h_added:n=>`${n} যোগ হয়েছে`,h_err:'বলগেটের নাম দিন।',h_daily:'গত ১৪ দিনের ট্রিপ',
+ pj_total:'মোট চুক্তি',pj_done:'পড়েছে',pj_left:'বাকি',pj_eta:'শেষ হবে (আনুমানিক)',pj_totalL:'প্রজেক্টের মোট পরিমাণ (স্কয়ার ফিট)',pj_start:'শুরু',pj_ledger:'প্লাস-মাইনাস খাতা',pj_desc:'বিবরণ',pj_plus:'প্লাস (+)',pj_minus:'মাইনাস (−)',pj_bal:'বাকি',pj_open:'প্রজেক্ট শুরু, মোট চুক্তি',pj_day:n=>`আনলোড, ${n}টা ট্রিপ`,pj_adj:'সমন্বয় যোগ করুন',pj_sign:'ধরন',pj_signP:'+ বাকি বাড়বে',pj_signM:'− বাকি কমবে',pj_amt:'পরিমাণ (স্কয়ার ফিট)',pj_save:'যোগ করুন',pj_saved:'সমন্বয় যোগ হয়েছে',pj_err:'পরিমাণ দিন।',pj_adjHint:'মাপে কম-বেশি হলে বা চুক্তি বাড়লে এখানে প্লাস-মাইনাস করুন।',pj_perDay:n=>`গত ৭ দিনে গড়ে দিনে ${n} স্কয়ার ফিট`,
  w_add:'নতুন শ্রমিক যোগ করুন',w_name:'নাম',w_role:'পদ',w_type:'বেতনের ধরন',w_rate:'হার (৳)',w_daily:'দৈনিক',w_monthly:'মাসিক',w_save:'যোগ করুন',w_added:'শ্রমিক যোগ হয়েছে',w_list:'শ্রমিকের তালিকা',w_total:'মোট শ্রমিক',w_tasks:'কাজ',w_task:'আজকের কাজ',w_status:'কাজের অবস্থা',office:'অফিস / সব',all:'সব',filter:'ড্রেজার বাছুন',
- att:{P:'উপস্থিত',A:'অনুপস্থিত',L:'ছুটি'},ts:{todo:'বাকি',doing:'চলছে',done:'শেষ'},taskHint:'কাজের অবস্থা বদলাতে পিলে চাপুন',
+ ts:{todo:'বাকি',doing:'চলছে',done:'শেষ'},taskHint:'কাজের অবস্থা বদলাতে পিলে চাপুন',
  roles:{manager:'ম্যানেজার',accountant:'হিসাবরক্ষক',operator:'অপারেটর',asst:'সহকারী অপারেটর',lascar:'লস্কর',mechanic:'মেকানিক',guard:'পাহারাদার'},
  p_days:'কাজের দিন',p_daysHint:'দৈনিক শ্রমিকদের মাসে কত দিন কাজ করেছেন, এখানে লিখুন। বেতন নিজে থেকে হিসাব হবে।',p_rate:'হার',p_gross:'মোট বেতন',p_adv:'অগ্রিম কাটা',p_net:'প্রাপ্য',p_pay:'পরিশোধ',p_paid:'পরিশোধিত',p_payAll:'সবাইকে পরিশোধ',p_totalNet:'মোট প্রাপ্য',p_paidSum:'পরিশোধ হয়েছে',p_due:'বাকি আছে',p_done:n=>`${n}-কে বেতন দেওয়া হয়েছে`,p_allDone:'সবার বেতন পরিশোধ হয়েছে',p_perDay:'/দিন',p_perMonth:'/মাস',p_month:'মাসের বেতন',
- b_cft:'নেওয়া বালু',b_bill:'বিল',b_paid:'জমা',b_due:'বকেয়া',b_recv:'জমা নিন',b_done:(n,a)=>`${n} থেকে ${a} জমা হয়েছে`,b_rateNote:r=>`গত ১৪ দিনের সাপ্লাই, প্রতি ঘনফুট ${r} দরে`,b_totalDue:'মোট বকেয়া',b_totalBill:'মোট বিল',b_totalPaid:'মোট জমা',b_ph:'টাকা',
  x_add:'নতুন খরচ লিখুন',x_cat:'খাত',x_amt:'টাকা',x_save:'খরচ যোগ করুন',x_saved:'খরচ যোগ হয়েছে',x_list:'সাম্প্রতিক খরচ',x_byCat:'খাত অনুযায়ী (১৪ দিন)',x_err:'টাকার পরিমাণ দিন।',x_total:'১৪ দিনে মোট খরচ',
  cats:{parts:'পার্টস',repair:'মেরামত',food:'বাজার / খাবার',transport:'পরিবহন',other:'অন্যান্য'},
- r_rate:'বালুর দর (৳/ঘনফুট)',r_diesel:'ডিজেলের দর (৳/লিটার)',r_period:'সময়কাল',r_days:n=>`গত ${n} দিন`,r_rev:'আয়',r_fuel:'তেল খরচ',r_labor:'শ্রমিক খরচ',r_other:'অন্যান্য খরচ',r_net:'নিট লাভ',r_overhead:'অফিস ও সাধারণ',r_note:'শ্রমিক খরচ আনুমানিক, দৈনিক শ্রমিকরা মাসে গড়ে ২৭ দিন কাজ করেন ধরে। দর বদলালে সঙ্গে সঙ্গে সব হিসাব বদলে যায়।',r_netAll:'নিট লাভ',r_revAll:'মোট আয়',r_costAll:'মোট খরচ',
+ r_diesel:'ডিজেলের দর (৳/লিটার)',r_period:'সময়কাল',r_days:n=>`গত ${n} দিন`,r_bill:'বিল',r_fuel:'তেল খরচ',r_labor:'শ্রমিক খরচ',r_other:'অন্যান্য খরচ',r_net:'নিট',r_overhead:'অফিস ও সাধারণ',r_bulks:n=>`বলগেট (${n}টা)`,r_note:'ড্রেজার ও বলগেটের বিল আয় হিসেবে ধরা হয়েছে (ক্লায়েন্টের সাথে নিশ্চিত করতে হবে)। শ্রমিক খরচ আনুমানিক।',r_netAll:'নিট লাভ',r_revAll:'মোট বিল',r_costAll:'মোট খরচ',r_kind:'ধরন',
  resetDone:'ডেমো ডেটা আগের অবস্থায় ফেরানো হয়েছে',
- d_add:'নতুন ড্রেজার যোগ করুন',d_addShort:'নতুন ড্রেজার',d_addHint:'নাম আর ঘাট দিলেই হিসাব শুরু করা যাবে',d_name:'ড্রেজারের নাম',d_loc:'ঘাট / অবস্থান',d_pipe:'পাইপ সাইজ (ইঞ্চি)',d_cap:'ঘণ্টায় কাটার ক্ষমতা (ঘনফুট)',d_eff:'স্বাভাবিক দক্ষতা (ঘনফুট/লিটার)',d_eng:'এখনকার ইঞ্জিন ঘণ্টা',d_svc:'পরের সার্ভিস কত ঘণ্টা পর',d_status:'অবস্থা',d_save:'ড্রেজার যোগ করুন',d_cancel:'বাতিল',d_added:n=>`${n} যোগ হয়েছে`,d_err:'ড্রেজারের নাম দিন।',d_effHint:'দক্ষতা জানা না থাকলে ১০০ রাখুন। কয়েক দিনের এন্ট্রি জমলে সিস্টেম আসল হিসাব থেকে স্বাভাবিক মান বের করে নেবে।',d_noLogYet:'এখনো কোনো এন্ট্রি নেই। প্রথম দিনের হিসাব লিখুন।'
+ d_add:'নতুন ড্রেজার যোগ করুন',d_addShort:'নতুন ড্রেজার',d_addHint:'নাম, ধরন আর বিলের দর দিলেই হিসাব শুরু',d_name:'ড্রেজারের নাম',d_kind:'ধরন',d_loc:'ঘাট / অবস্থান',d_pipe:'পাইপ সাইজ (ইঞ্চি)',d_cap:'ঘণ্টায় ক্ষমতা (স্কয়ার ফিট)',d_eff:'স্বাভাবিক দক্ষতা (স্ক.ফি./লিটার)',d_rate:'বিলের দর (৳/স্কয়ার ফিট)',d_eng:'এখনকার ইঞ্জিন ঘণ্টা',d_svc:'পরের সার্ভিস কত ঘণ্টা পর',d_status:'অবস্থা',d_save:'ড্রেজার যোগ করুন',d_cancel:'বাতিল',d_added:n=>`${n} যোগ হয়েছে`,d_err:'ড্রেজারের নাম দিন।',d_effHint:'দক্ষতা জানা না থাকলে ১০০ রাখুন। কয়েক দিনের এন্ট্রি জমলে সিস্টেম আসল হিসাব থেকে স্বাভাবিক মান বের করে নেবে।',d_noLogYet:'এখনো কোনো এন্ট্রি নেই। প্রথম দিনের হিসাব লিখুন।'
 },
 en:{
- brand:'Dredger Manager',brandSub:'Sand dredging operations',role:'Owner panel · demo',reset:'Reset demo',demo:'Demo data',
- nav:{dashboard:'Dashboard',dredgers:'Dredgers',entry:'Daily entry',workers:'Workers & tasks',payroll:'Payroll',buyers:'Buyers & dues',expenses:'Expenses & repairs',reports:'Profit & loss'},
- sub:{dashboard:'Today at a glance, all dredgers in one place',dredgers:'Status, history and crew for each dredger',entry:'Operator or manager logs the day\'s numbers',workers:'Who works on which dredger and what they are doing',payroll:'Monthly wages and payments',buyers:'Sand taken by each buyer and money owed',expenses:'Parts, repairs, groceries and other costs',reports:'Revenue, cost and profit by dredger'},
- cut:'Cut',fuel:'Fuel',loaded:'Loaded',supplied:'Supplied',stock:'Stock',hours:'Run time',trips:'Bulkhead trips',buyer:'Buyer',note:'Note',date:'Date',dredger:'Dredger',eff:'Efficiency',status:'Status',
+ brand:'Dredger Manager',brandSub:'Sand project operations',role:'Owner panel · demo',reset:'Reset demo',demo:'Demo data',
+ nav:{dashboard:'Dashboard',project:'Project balance',dredgers:'Dredgers',bulkheads:'Bulkheads',entry:'Daily entry',workers:'Workers & tasks',payroll:'Payroll',expenses:'Expenses & repairs',reports:'Profit & loss'},
+ sub:{dashboard:'Today\'s loading, unloading, fuel and project balance at a glance',project:'How much has been delivered against the contract and how much is left',dredgers:'Status, history and crew for load and unload dredgers',bulkheads:'Trips and automatic bills for each bulkhead',entry:'Which dredger loaded or unloaded which bulkhead, and the fuel used',workers:'Who works on which dredger and what they are doing',payroll:'Monthly wages and payments',expenses:'Parts, repairs, groceries and other costs',reports:'Bills, costs and profit by dredger and bulkhead'},
+ kind:{load:'Load dredger',unload:'Unload dredger'},kindShort:{load:'Load',unload:'Unload'},
+ vol:{load:'Loaded',unload:'Unloaded'},
+ fuel:'Fuel',hours:'Run time',trips:'Trips',bh:'Bulkhead',note:'Note',date:'Date',dredger:'Dredger',eff:'Efficiency',bill:'Bill',qty:'Quantity',
  u_cft:'cft',u_l:'L',u_h:'hr',u_eff:'cft/L',u_in:'inch',lakh:'L',thou:'k',
- k_cut:'Cut today',k_sup:'Supplied today',k_fuel:'Fuel used today',k_rev:'Estimated revenue today',vsY:'vs yesterday',fuelCost:'Fuel cost',running:'running',workersN:'workers',stockNow:'Stock at site',
- ch_daily:'Total cut, last 14 days',ch_eff:'Fuel efficiency',ch_effNote:'Bar = average of last 5 days, black mark = average of the 9 days before. Lower efficiency means more fuel per cft.',
- alerts:'Alerts',fleet:'Fleet status',noAlerts:'No alerts',
+ k_load:'Loaded today',k_unload:'Unloaded today',k_fuel:'Fuel used today',k_left:'Left in project',vsY:'vs yesterday',tripsToday:n=>`${n} trips`,fuelSplit:(a,b)=>`Load ${a} L · Unload ${b} L`,doneOf:(p,tot)=>`${p}% of ${tot} done`,
+ ch_daily:'Last 14 days: loaded vs unloaded',ch_eff:'Fuel efficiency',ch_effNote:'Bar = average of last 5 days, black mark = earlier average. Lower efficiency means more fuel per cft.',
+ alerts:'Alerts',fleet:'Fleet status',noAlerts:'No alerts',running:'running',
  st:{run:'Running',repair:'Under repair'},
  al_fuel:(n,p)=>`${n}: using ${p}% more fuel than normal over the last 5 days. Check for theft, leaks or engine trouble.`,
- al_repair:(n,d)=>`${n}: under repair for ${d} days, no production.`,
+ al_repair:(n,d)=>`${n}: under repair for ${d} days.`,
  al_svc:(n,h)=>`${n}: engine service due in ${h} hours.`,
- al_due:(b,a)=>`${b} owes ${a}.`,
+ al_proj:(q,d)=>`${q} cft left in the project. At this pace it finishes in about ${d} days.`,
+ al_bh:(b,a)=>`${b}: ${a} of the bill is still unpaid.`,
  al_pay:c=>`${c} workers have not been paid for last month.`,
- loc:'Location',pipe:'Pipe size',engine:'Engine hours',nextSvc:'Service due in',crew:'Crew',history:'Last 14 days',total:'Total',noLog:'Under repair, no entry',todayCut:'Cut today',avgEff:'Avg efficiency',
- e_title:'New daily entry',e_save:'Save entry',e_saved:'Entry saved',e_recent:'Recent entries',e_hint:'The system checks the fuel numbers before you save.',e_err:'Enter the cut and fuel amounts.',
+ loc:'Location',pipe:'Pipe size',engine:'Engine hours',nextSvc:'Service due in',crew:'Crew',history:'Last 30 days',total:'Total',noLog:'Under repair, no entry',today:'Today',avgEff:'Avg efficiency',billRate:'Bill rate',perCft:'/cft',bill30:'Bill (30 days)',
+ e_title:'New daily entry',e_save:'Save entry',e_saved:'Entry saved',e_recent:'Recent entries',e_hint:'Pick a bulkhead and trips and the quantity fills in. Fuel is checked before you save.',e_err:'Enter the quantity and fuel.',e_vol:'Quantity',
  e_ok:(e,b)=>`Efficiency ${e} cft/L, normal for this dredger is ${b}. Looks right.`,
  e_bad:(e,b,p)=>`Check this: efficiency ${e} cft/L, normal is ${b}. About ${p}% more fuel than expected.`,
- e_load:'Supplied cannot be more than loaded.',e_cutload:'Loaded cannot be more than cut.',
+ e_bill:(a,q,r)=>`Bill for this entry: ${a} (${q} cft × ${r})`,
+ h_count:'Bulkheads',h_trips:'Trips in 30 days',h_bill:'Total bill, 30 days',h_due:'Bill unpaid',h_cap:'Per trip',h_rate:'Rate',h_qty:'Total cft',h_paid:'Paid',h_left:'Unpaid',h_recv:'Record payment',h_formula:'Bill = trips × cft per trip × rate. Trips are counted automatically from unload entries.',h_done:(n,a)=>`${n}: ${a} payment recorded`,h_add:'Add a bulkhead',h_name:'Bulkhead name',h_capL:'Cft per trip',h_rateL:'Rate (৳/cft)',h_save:'Add bulkhead',h_added:n=>`${n} added`,h_err:'Enter a bulkhead name.',h_daily:'Trips, last 14 days',
+ pj_total:'Contract total',pj_done:'Delivered',pj_left:'Left',pj_eta:'Finishes (estimate)',pj_totalL:'Project total (cft)',pj_start:'Started',pj_ledger:'Plus-minus ledger',pj_desc:'Description',pj_plus:'Plus (+)',pj_minus:'Minus (−)',pj_bal:'Left',pj_open:'Project start, contract total',pj_day:n=>`Unloaded, ${n} trips`,pj_adj:'Add an adjustment',pj_sign:'Type',pj_signP:'+ increases what is left',pj_signM:'− reduces what is left',pj_amt:'Quantity (cft)',pj_save:'Add',pj_saved:'Adjustment added',pj_err:'Enter a quantity.',pj_adjHint:'Use this when a measurement comes out higher or lower, or the contract grows.',pj_perDay:n=>`Last 7 days average: ${n} cft a day`,
  w_add:'Add a worker',w_name:'Name',w_role:'Role',w_type:'Pay type',w_rate:'Rate (৳)',w_daily:'Daily',w_monthly:'Monthly',w_save:'Add worker',w_added:'Worker added',w_list:'Worker list',w_total:'Total workers',w_tasks:'Tasks',w_task:'Task today',w_status:'Task status',office:'Office / all',all:'All',filter:'Choose dredger',
- att:{P:'Present',A:'Absent',L:'Leave'},ts:{todo:'To do',doing:'In progress',done:'Done'},taskHint:'Tap a task status to change it',
+ ts:{todo:'To do',doing:'In progress',done:'Done'},taskHint:'Tap a task status to change it',
  roles:{manager:'Manager',accountant:'Accountant',operator:'Operator',asst:'Asst. operator',lascar:'Deckhand',mechanic:'Mechanic',guard:'Guard'},
  p_days:'Days worked',p_daysHint:'Type how many days each daily worker worked this month. Pay is calculated automatically.',p_rate:'Rate',p_gross:'Gross',p_adv:'Advance deducted',p_net:'Payable',p_pay:'Pay',p_paid:'Paid',p_payAll:'Pay everyone',p_totalNet:'Total payable',p_paidSum:'Paid',p_due:'Still due',p_done:n=>`${n} has been paid`,p_allDone:'Everyone has been paid',p_perDay:'/day',p_perMonth:'/month',p_month:'payroll',
- b_cft:'Sand taken',b_bill:'Billed',b_paid:'Received',b_due:'Due',b_recv:'Receive',b_done:(n,a)=>`Received ${a} from ${n}`,b_rateNote:r=>`Supply in the last 14 days, billed at ${r} per cft`,b_totalDue:'Total due',b_totalBill:'Total billed',b_totalPaid:'Total received',b_ph:'Amount',
  x_add:'Log an expense',x_cat:'Category',x_amt:'Amount',x_save:'Add expense',x_saved:'Expense added',x_list:'Recent expenses',x_byCat:'By category (14 days)',x_err:'Enter an amount.',x_total:'Total spent in 14 days',
  cats:{parts:'Parts',repair:'Repair',food:'Groceries / food',transport:'Transport',other:'Other'},
- r_rate:'Sand rate (৳/cft)',r_diesel:'Diesel rate (৳/L)',r_period:'Period',r_days:n=>`Last ${n} days`,r_rev:'Revenue',r_fuel:'Fuel cost',r_labor:'Labour',r_other:'Other costs',r_net:'Net profit',r_overhead:'Office & general',r_note:'Labour cost is an estimate, assuming daily workers work 27 days a month on average. Change a rate and every figure updates.',r_netAll:'Net profit',r_revAll:'Total revenue',r_costAll:'Total cost',
+ r_diesel:'Diesel rate (৳/L)',r_period:'Period',r_days:n=>`Last ${n} days`,r_bill:'Bill',r_fuel:'Fuel cost',r_labor:'Labour',r_other:'Other costs',r_net:'Net',r_overhead:'Office & general',r_bulks:n=>`Bulkheads (${n})`,r_note:'Dredger and bulkhead bills are treated as income (to be confirmed with the client). Labour cost is an estimate.',r_netAll:'Net profit',r_revAll:'Total bills',r_costAll:'Total cost',r_kind:'Type',
  resetDone:'Demo data has been reset',
- d_add:'Add a new dredger',d_addShort:'New dredger',d_addHint:'A name and site are enough to start logging',d_name:'Dredger name',d_loc:'Site / location',d_pipe:'Pipe size (inch)',d_cap:'Cutting capacity per hour (cft)',d_eff:'Normal efficiency (cft/L)',d_eng:'Current engine hours',d_svc:'Next service in (hours)',d_status:'Status',d_save:'Add dredger',d_cancel:'Cancel',d_added:n=>`${n} added`,d_err:'Enter a dredger name.',d_effHint:'If you don\'t know the efficiency, leave it at 100. After a few days of entries the system works out the normal value from real data.',d_noLogYet:'No entries yet. Log the first day.'
+ d_add:'Add a new dredger',d_addShort:'New dredger',d_addHint:'A name, type and bill rate are enough to start',d_name:'Dredger name',d_kind:'Type',d_loc:'Site / location',d_pipe:'Pipe size (inch)',d_cap:'Capacity per hour (cft)',d_eff:'Normal efficiency (cft/L)',d_rate:'Bill rate (৳/cft)',d_eng:'Current engine hours',d_svc:'Next service in (hours)',d_status:'Status',d_save:'Add dredger',d_cancel:'Cancel',d_added:n=>`${n} added`,d_err:'Enter a dredger name.',d_effHint:'If you don\'t know the efficiency, leave it at 100. After a few days of entries the system works it out from real data.',d_noLogYet:'No entries yet. Log the first day.'
 }};
 
 /* ---------- state ---------- */
-const KEY='dredger-demo-v1';
+const KEY='dredger-demo-v2';
 let S; let t;
 function seed(lang){
   const R=rng(11), logs=[];
-  for(let i=13;i>=0;i--){
+  for(let i=29;i>=0;i--){
     const d=iso(dOff(i));
-    DREDGERS.forEach(dr=>{
-      if(dr.repair && i<dr.repair) return;
-      const hours=Math.round((15+R()*5)*2)/2;
-      const cut=Math.round(dr.cap*hours*(.88+R()*.18)/100)*100;
+    const up=dr=>!(dr.repair&&i<dr.repair);
+    const loads=BASE_DREDGERS.filter(x=>x.kind==='load'&&up(x)), unloads=BASE_DREDGERS.filter(x=>x.kind==='unload'&&up(x));
+    const agg={};
+    BASE_BH.filter(()=>R()<.9).forEach((b,k)=>{
+      [loads[(k+i)%loads.length],unloads[(k+i)%unloads.length]].forEach(dr=>{
+        const a=agg[dr.id]||(agg[dr.id]={vol:0,trips:0,bhs:{}});a.vol+=b.cap;a.trips++;a.bhs[b.id]=(a.bhs[b.id]||0)+1;
+      });
+    });
+    BASE_DREDGERS.forEach(dr=>{const a=agg[dr.id];if(!a)return;
       let eff=dr.eff*(.95+R()*.1); if(dr.id===3&&i<5) eff*=.78;
-      const fuel=Math.round(cut/eff);
-      const loaded=Math.round(cut*(.86+R()*.1)/100)*100;
-      const supplied=Math.round(loaded*(.92+R()*.08)/100)*100;
-      logs.push({id:'L'+logs.length,date:d,dr:dr.id,hours,cut,fuel,loaded,supplied,trips:Math.max(1,Math.round(loaded/10000)),buyer:BUYERS[Math.floor(R()*BUYERS.length)].id,note:''});
+      logs.push({id:'L'+logs.length,date:d,dr:dr.id,hours:Math.max(1,Math.round(a.vol/dr.cap*2)/2),vol:a.vol,fuel:Math.round(a.vol/eff),trips:a.trips,bhs:a.bhs,note:''});
     });
   }
-  const todayAtt={W7:'A',W13:'L'};
-  const workers=WORKERS.map(w=>({id:w[0],name:{bn:w[1],en:w[2]},role:w[3],dr:w[4],type:w[5],rate:w[6],adv:w[7],task:w[8],ts:w[9],days:w[5]==='day'?20+Math.floor(R()*9):null,today:todayAtt[w[0]]||'P',paid:false}));
+  const workers=WORKERS.map(w=>({id:w[0],name:{bn:w[1],en:w[2]},role:w[3],dr:w[4],type:w[5],rate:w[6],adv:w[7],task:w[8],ts:w[9],days:w[5]==='day'?20+Math.floor(R()*9):null,paid:false}));
   const expenses=EXP_SEED.map((e,i)=>({id:'X'+i,date:iso(dOff(e[0])),dr:e[1],cat:e[2],amt:e[3],note:e[4]}));
-  const paid={};
-  BUYERS.forEach(b=>{const cft=logs.filter(l=>l.buyer===b.id).reduce((a,l)=>a+l.supplied,0);paid[b.id]=Math.round(cft*5*b.paidFrac/1000)*1000});
-  return {lang:lang||'bn',rate:5,diesel:105,period:14,sel:3,wf:'all',logs,workers,expenses,paid,newDr:[],drForm:false,toast:null};
+  const bhPaid={};
+  BASE_BH.forEach(b=>{const tr=logs.filter(l=>l.dr>3).reduce((a,l)=>a+(l.bhs[b.id]||0),0);bhPaid[b.id]=Math.round(tr*b.cap*b.rate*b.paidFrac/1000)*1000});
+  const adj=[{id:'A0',date:iso(dOff(12)),amt:3000,note:{bn:'সার্ভেয়ারের মাপে কম, সমন্বয়',en:'Surveyor measured less, adjusted'}}];
+  return {lang:lang||'bn',diesel:105,period:30,sel:3,wf:'all',logs,workers,expenses,bhPaid,adj,proj:{total:1000000,start:iso(dOff(29))},newDr:[],newBh:[],drForm:false,toast:null};
 }
-function syncDr(){S.newDr=S.newDr||[];DREDGERS=BASE_DREDGERS.concat(S.newDr)}
+function syncDr(){S.newDr=S.newDr||[];S.newBh=S.newBh||[];DREDGERS=BASE_DREDGERS.concat(S.newDr);BULKS=BASE_BH.concat(S.newBh)}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs&&j.seedDay===iso(TODAY))return j}catch(e){}return null}
 function save(){try{S.seedDay=iso(TODAY);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); syncDr();
@@ -346,40 +373,53 @@ S=load()||seed(); syncDr();
 const loc=()=>S.lang==='bn'?'bn-BD':'en-IN';
 const N=(n,d=0)=>Number(n).toLocaleString(loc(),{maximumFractionDigits:d,minimumFractionDigits:0});
 const TK=n=>'৳'+N(Math.round(n));
+const TKr=n=>'৳'+N(n,2);
 const short=n=>n>=1e5?N(n/1e5,1)+t.lakh:n>=1e3?N(n/1e3,0)+t.thou:N(n);
 const dt=s=>new Date(s+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short'});
 const nm=x=>typeof x==='string'?x:x[S.lang];
-const drName=id=>id?nm(DREDGERS.find(d=>d.id===+id).name):t.office;
-const buyerName=id=>nm(BUYERS.find(b=>b.id===id).name);
+const drOf=id=>DREDGERS.find(d=>d.id===+id);
+const drName=id=>+id?nm(drOf(id).name):t.office;
+const bhOf=id=>BULKS.find(b=>b.id===id);
+const bhName=id=>{const b=bhOf(id);return b?nm(b.name):id};
+const kindOf=id=>(drOf(id)||{}).kind;
+const isLoadLog=l=>kindOf(l.dr)==='load';
 const pct=(a,b)=>b?Math.round((a/b-1)*100):0;
+const bhList=l=>Object.entries(l.bhs||{}).map(([k,n])=>`${esc(bhName(k))} ×${N(n)}`).join(', ');
 
 /* ---------- derived ---------- */
 const logsOn=i=>S.logs.filter(l=>l.date===iso(dOff(i)));
+const inLast=(arr,n)=>arr.filter(x=>daysAgo(x.date)<n);
 const sum=(arr,k)=>arr.reduce((a,x)=>a+(+x[k]||0),0);
+const billOf=l=>l.vol*((drOf(l.dr)||{}).rate||0);
 function effStats(dr){
   const L=S.logs.filter(l=>l.dr===dr.id);
   const rec=L.filter(l=>daysAgo(l.date)<5), base=L.filter(l=>daysAgo(l.date)>=5);
-  const e=a=>sum(a,'fuel')?sum(a,'cut')/sum(a,'fuel'):0;
+  const e=a=>sum(a,'fuel')?sum(a,'vol')/sum(a,'fuel'):0;
   return {recent:e(rec),base:e(base)||dr.eff};
 }
 const isRepair=dr=>!!dr.repair;
+function project(){
+  const unl=S.logs.filter(l=>!isLoadLog(l)&&l.date>=S.proj.start);
+  const delivered=sum(unl,'vol'), adj=sum(S.adj,'amt');
+  const left=S.proj.total-delivered+adj;
+  const pace=sum(inLast(unl,7),'vol')/7;
+  return {delivered,adj,left,pace,done:S.proj.total?Math.min(100,(delivered-adj)/S.proj.total*100):0,days:pace?Math.ceil(Math.max(0,left)/pace):0};
+}
+function bhRows(n=30){
+  const U=inLast(S.logs.filter(l=>!isLoadLog(l)),n);
+  return BULKS.map(b=>{const trips=U.reduce((a,l)=>a+((l.bhs||{})[b.id]||0),0);const qty=trips*b.cap;const bill=qty*b.rate;const paid=S.bhPaid[b.id]||0;return {id:b.id,name:nm(b.name),cap:b.cap,rate:b.rate,trips,qty,bill,paid,due:Math.max(0,bill-paid)}});
+}
 function alerts(){
   const out=[];
-  DREDGERS.forEach(dr=>{
-    const s=effStats(dr);
-    if(s.recent && s.recent<s.base*.88) out.push(['bad',t.al_fuel(nm(dr.name),N(pct(s.base,s.recent)))]);
-  });
+  DREDGERS.forEach(dr=>{const s=effStats(dr);if(s.recent&&s.recent<s.base*.88)out.push(['bad',t.al_fuel(nm(dr.name),N(pct(s.base,s.recent)))])});
   DREDGERS.filter(isRepair).forEach(dr=>out.push(['bad',t.al_repair(nm(dr.name),N(dr.repair))]));
   DREDGERS.forEach(dr=>{const h=dr.svc-dr.eng;if(h<=100&&!isRepair(dr))out.push(['warn',t.al_svc(nm(dr.name),N(h))])});
-  const dues=buyerRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
-  if(dues[0]) out.push(['warn',t.al_due(dues[0].name,TK(dues[0].due))]);
+  const p=project(); if(p.left>0) out.push(['info',t.al_proj(N(p.left),N(p.days))]);
+  const dues=bhRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
+  if(dues[0]) out.push(['warn',t.al_bh(dues[0].name,TK(dues[0].due))]);
   const unpaid=S.workers.filter(w=>!w.paid).length;
   if(unpaid) out.push(['info',t.al_pay(N(unpaid))]);
   return out;
-}
-function buyerRows(){
-  const L=S.logs.filter(l=>daysAgo(l.date)<14);
-  return BUYERS.map(b=>{const cft=sum(L.filter(l=>l.buyer===b.id),'supplied');const bill=cft*S.rate;const paid=S.paid[b.id]||0;return {id:b.id,name:nm(b.name),cft,bill,paid,due:Math.max(0,bill-paid)}});
 }
 function pay(w){const gross=w.type==='day'?w.rate*w.days:w.rate;return {gross,net:Math.max(0,gross-w.adv)}}
 const prevMonth=()=>new Date(TODAY.getFullYear(),TODAY.getMonth()-1,15).toLocaleDateString(loc(),{month:'long',year:'numeric'});
@@ -387,42 +427,42 @@ const prevMonth=()=>new Date(TODAY.getFullYear(),TODAY.getMonth()-1,15).toLocale
 /* ---------- charts ---------- */
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));const m=v/p;return (m<=2?2:m<=5?5:10)*p}
 function chartDaily(){
-  const days=[];for(let i=13;i>=0;i--)days.push({i,label:dt(iso(dOff(i))),v:sum(logsOn(i),'cut')});
-  const W=640,H=230,pl=52,pr=8,pt=12,pb=28,max=niceMax(Math.max(...days.map(d=>d.v)));
+  const days=[];for(let i=13;i>=0;i--){const L=logsOn(i);days.push({i,label:dt(iso(dOff(i))),a:sum(L.filter(isLoadLog),'vol'),b:sum(L.filter(l=>!isLoadLog(l)),'vol')})}
+  const W=640,H=230,pl=52,pr=8,pt=12,pb=28,max=niceMax(Math.max(1,...days.map(d=>Math.max(d.a,d.b))));
   const bw=(W-pl-pr)/days.length, y=v=>pt+(H-pt-pb)*(1-v/max);
   let g='';
   for(let k=0;k<=4;k++){const v=max*k/4,yy=y(v);g+=`<line class="grid-l" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text class="ax" x="${pl-6}" y="${yy+4}" text-anchor="end">${short(v)}</text>`}
-  days.forEach((d,k)=>{const x=pl+k*bw+bw*.18,h=H-pb-y(d.v);
-    g+=`<rect class="bar${d.i===0?' now':''}" x="${x}" y="${y(d.v)}" width="${bw*.64}" height="${h}" rx="2"><title>${d.label}: ${N(d.v)} ${t.u_cft}</title></rect>`;
-    if(k%2===1||d.i===0) g+=`<text class="ax" x="${x+bw*.32}" y="${H-9}" text-anchor="middle">${d.label}</text>`});
-  const last=days[days.length-1];
-  g+=`<text class="lbl" x="${pl+13*bw+bw*.5}" y="${y(last.v)-5}" text-anchor="middle">${short(last.v)}</text>`;
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.ch_daily}">${g}</svg>`;
+  days.forEach((d,k)=>{const x=pl+k*bw+bw*.12,w=bw*.36;
+    g+=`<rect class="bar ld" x="${x}" y="${y(d.a)}" width="${w}" height="${H-pb-y(d.a)}" rx="2"><title>${d.label} · ${t.kindShort.load}: ${N(d.a)} ${t.u_cft}</title></rect>`;
+    g+=`<rect class="bar ul" x="${x+w+bw*.04}" y="${y(d.b)}" width="${w}" height="${H-pb-y(d.b)}" rx="2"><title>${d.label} · ${t.kindShort.unload}: ${N(d.b)} ${t.u_cft}</title></rect>`;
+    if(k%2===1||d.i===0) g+=`<text class="ax" x="${pl+k*bw+bw*.5}" y="${H-9}" text-anchor="middle">${d.label}</text>`});
+  return `<div class="legend"><span><i style="background:var(--sand)"></i>${t.kindShort.load}</span><span><i style="background:var(--river)"></i>${t.kindShort.unload}</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.ch_daily}">${g}</svg>`;
 }
 function chartEff(){
   const rows=DREDGERS.map(dr=>({dr,...effStats(dr)}));
-  const max=130;
+  const max=Math.max(140,...rows.map(r=>Math.max(r.recent,r.base)))*1.05;
   return `<div class="bars">${rows.map(r=>{const bad=r.recent&&r.recent<r.base*.88;const w=Math.min(100,r.recent/max*100),b=Math.min(100,r.base/max*100);
-    return `<div class="bar-row"><span>${nm(r.dr.name)}</span><div class="meter" style="position:relative;overflow:visible"><i style="width:${w}%;background:var(${bad?'--bad':'--river'});border-radius:3px"></i><span style="position:absolute;left:${b}%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></span></div><span class="num ${bad?'down':''}">${r.recent?N(r.recent):'–'}</span></div>`}).join('')}</div>`;
+    return `<div class="bar-row"><span>${esc(nm(r.dr.name))}</span><div class="meter" style="position:relative;overflow:visible"><i style="width:${w}%;background:var(${bad?'--bad':'--river'});border-radius:3px"></i><span style="position:absolute;left:${b}%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></span></div><span class="num ${bad?'down':''}">${r.recent?N(r.recent):'–'}</span></div>`}).join('')}</div>`;
 }
 
 /* ---------- views ---------- */
 const head=v=>`<div class="top"><div><h1>${t.nav[v]}</h1><p>${t.sub[v]}</p></div><div class="top-r"><span class="chip">${t.demo}</span><span class="muted">${TODAY.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</span><div class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="bn" aria-pressed="${S.lang==='bn'}">বাংলা</button><button type="button" data-act="lang" data-v="en" aria-pressed="${S.lang==='en'}">English</button></div></div></div>`;
 const statusPill=dr=>isRepair(dr)?`<span class="pill p-bad">${t.st.repair}</span>`:`<span class="pill p-good">${t.st.run}</span>`;
+const kindPill=k=>`<span class="pill k-${k}">${t.kindShort[k]}</span>`;
 const delta=(a,b)=>{if(!b)return '';const p=pct(a,b);return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${N(Math.abs(p))}%</span> ${t.vsY}`};
+const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`).join('');
 
 const V={};
 V.dashboard=()=>{
   const td=logsOn(0),yd=logsOn(1);
-  const cut=sum(td,'cut'),sup=sum(td,'supplied'),fuel=sum(td,'fuel');
-  const stock=sum(S.logs,'cut')-sum(S.logs,'supplied');
-  const al=alerts();
+  const ld=td.filter(isLoadLog), ul=td.filter(l=>!isLoadLog(l));
+  const p=project(), al=alerts();
   return head('dashboard')+`
   <div class="grid g4">
-    <div class="panel kpi"><span class="lbl">${t.k_cut}</span><span class="val num">${N(cut)}<small>${t.u_cft}</small></span><span class="sub">${delta(cut,sum(yd,'cut'))}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.k_sup}</span><span class="val num">${N(sup)}<small>${t.u_cft}</small></span><span class="sub">${t.stockNow}: ${N(stock)} ${t.u_cft}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.k_fuel}</span><span class="val num">${N(fuel)}<small>${t.u_l}</small></span><span class="sub">${t.fuelCost} ${TK(fuel*S.diesel)}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.k_rev}</span><span class="val num">${TK(sup*S.rate)}</span><span class="sub">${N(DREDGERS.filter(d=>!isRepair(d)).length)}/${N(DREDGERS.length)} ${t.running} · ${N(S.workers.length)} ${t.workersN}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.k_load}</span><span class="val num">${N(sum(ld,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ld,'trips')))} · ${delta(sum(ld,'vol'),sum(yd.filter(isLoadLog),'vol'))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.k_unload}</span><span class="val num">${N(sum(ul,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ul,'trips')))} · ${delta(sum(ul,'vol'),sum(yd.filter(l=>!isLoadLog(l)),'vol'))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.k_fuel}</span><span class="val num">${N(sum(td,'fuel'))}<small>${t.u_l}</small></span><span class="sub">${t.fuelSplit(N(sum(ld,'fuel')),N(sum(ul,'fuel')))}</span></div>
+    <a class="panel kpi kpi-link" href="#project"><span class="lbl">${t.k_left}</span><span class="val num">${N(p.left)}<small>${t.u_cft}</small></span><div class="prog"><i style="width:${p.done}%"></i></div><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></a>
   </div>
   <div class="grid g-wide">
     <div class="panel"><div class="panel-h"><h2>${t.ch_daily}</h2><small>${t.u_cft}</small></div>${chartDaily()}</div>
@@ -431,30 +471,72 @@ V.dashboard=()=>{
   </div>
   <div class="grid g2">
     <div class="panel"><div class="panel-h"><h2>${t.fleet}</h2><a href="#dredgers" class="btn btn-sm">${t.nav.dredgers} →</a></div>
-      <div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${nm(dr.name)}</b><small>${nm(dr.loc)} · ${N(dr.pipe)} ${t.u_in}</small></div><span class="num">${l?N(l.cut)+' '+t.u_cft:'–'}</span>${statusPill(dr)}</div>`}).join('')}</div></div>
+      <div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(nm(dr.loc))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusPill(dr)}</div>`}).join('')}</div></div>
     <div class="panel"><div class="panel-h"><h2>${t.ch_eff}</h2><small>${t.u_eff}</small></div>${chartEff()}<p class="note">${t.ch_effNote}</p></div>
+  </div>`;
+};
+
+V.project=()=>{
+  const p=project();
+  const eta=p.days?new Date(TODAY.getTime()+p.days*DAY).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}):'–';
+  // ledger: oldest first to compute balance, shown newest first
+  const unl=S.logs.filter(l=>!isLoadLog(l)&&l.date>=S.proj.start);
+  const byDay={};unl.forEach(l=>{const d=byDay[l.date]||(byDay[l.date]={vol:0,trips:0});d.vol+=l.vol;d.trips+=l.trips});
+  const rows=[{date:S.proj.start,desc:t.pj_open,plus:S.proj.total,minus:0,o:0}];
+  Object.entries(byDay).forEach(([d,v])=>rows.push({date:d,desc:t.pj_day(N(v.trips)),plus:0,minus:v.vol,o:2}));
+  S.adj.forEach(a=>rows.push({date:a.date,desc:nm(a.note),plus:a.amt>0?a.amt:0,minus:a.amt<0?-a.amt:0,o:1}));
+  rows.sort((a,b)=>a.date.localeCompare(b.date)||a.o-b.o);
+  let bal=0;rows.forEach(r=>{bal+=r.plus-r.minus;r.bal=bal});
+  rows.reverse();
+  return head('project')+`
+  <div class="grid g4">
+    <div class="panel kpi"><span class="lbl">${t.pj_total}</span><span class="val num">${N(S.proj.total)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_start}: ${dt(S.proj.start)}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.pj_done}</span><span class="val num up">${N(p.delivered-p.adj)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_perDay(N(p.pace))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.pj_left}</span><span class="val num ${p.left<0?'down':''}">${N(p.left)}<small>${t.u_cft}</small></span><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.pj_eta}</span><span class="val num" style="font-size:1.3rem">${eta}</span></div>
+  </div>
+  <div class="panel"><div class="prog big"><i style="width:${p.done}%"></i></div></div>
+  <div class="grid g-wide">
+    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2><small>${N(rows.length)}</small></div>
+      <div class="tablewrap" style="max-height:520px;overflow:auto"><table class="data"><thead><tr><th>${t.date}</th><th>${t.pj_desc}</th><th class="r">${t.pj_plus}</th><th class="r">${t.pj_minus}</th><th class="r">${t.pj_bal}</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${dt(r.date)}</td><td>${esc(r.desc)}</td><td class="r up">${r.plus?'+'+N(r.plus):''}</td><td class="r down">${r.minus?'−'+N(r.minus):''}</td><td class="r"><b>${N(r.bal)}</b></td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="panel"><h2>${t.pj_adj}</h2><p class="note">${t.pj_adjHint}</p>
+      <form class="f" id="adj-form" novalidate>
+        <div class="fld"><label for="a-sign">${t.pj_sign}</label><select id="a-sign"><option value="1">${t.pj_signP}</option><option value="-1">${t.pj_signM}</option></select></div>
+        <div class="fld"><label for="a-amt">${t.pj_amt}</label><input id="a-amt" type="number" min="0"></div>
+        <div class="fld"><label for="a-date">${t.date}</label><input id="a-date" type="date" value="${iso(TODAY)}"></div>
+        <div class="fld wide"><label for="a-note">${t.note}</label><input id="a-note" type="text"></div>
+        <div class="f-actions"><button class="btn btn-pri" type="submit">${t.pj_save}</button></div>
+      </form>
+      <form class="f" id="proj-form" novalidate style="border-top:1px solid var(--line);padding-top:12px">
+        <div class="fld wide"><label for="pj-total">${t.pj_totalL}</label><input id="pj-total" type="number" min="0" step="1000" value="${S.proj.total}"></div>
+      </form></div>
   </div>`;
 };
 
 V.dredgers=()=>{
   const dr=DREDGERS.find(d=>d.id===S.sel)||DREDGERS[0];
-  const L=S.logs.filter(l=>l.dr===dr.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const L=inLast(S.logs.filter(l=>l.dr===dr.id),30).sort((a,b)=>b.date.localeCompare(a.date));
   const s=effStats(dr), crew=S.workers.filter(w=>w.dr===dr.id);
   const svcLeft=dr.svc-dr.eng;
   return head('dredgers')+`
   <div class="cards">${DREDGERS.map(d=>{const l=logsOn(0).find(x=>x.dr===d.id);const left=d.svc-d.eng;return `<button type="button" class="dcard" data-act="sel" data-id="${d.id}" aria-pressed="${d.id===dr.id}">
-    <div class="panel-h"><span class="nm">${nm(d.name)}</span>${statusPill(d)}</div>
-    <span class="meta">${nm(d.loc)} · ${N(d.pipe)} ${t.u_in}</span>
-    <span class="num">${t.todayCut}: <b>${l?N(l.cut):'–'}</b> ${t.u_cft}</span>
+    <div class="panel-h"><span class="nm">${esc(nm(d.name))}</span>${statusPill(d)}</div>
+    <span>${kindPill(d.kind)}</span>
+    <span class="meta">${esc(nm(d.loc))}</span>
+    <span class="num">${t.today}: <b>${l?N(l.vol):'–'}</b> ${t.u_cft}</span>
     <div class="meter" title="${t.nextSvc}"><i class="${left<=100?'warn':''}" style="width:${Math.max(4,100-left/5)}%"></i></div>
     <span class="meta">${t.nextSvc}: ${N(left)} ${t.u_h}</span></button>`}).join('')}
     <button type="button" class="dcard add" data-act="newdr"><span class="plus" aria-hidden="true">+</span><span>${t.d_addShort}</span></button></div>
   ${S.drForm?`<div class="panel"><div class="panel-h"><h2>${t.d_add}</h2><small>${t.d_addHint}</small></div>
   <form class="f" id="dr-form" novalidate>
     <div class="fld"><label for="d-name">${t.d_name}</label><input id="d-name" type="text" required></div>
+    <div class="fld"><label for="d-kind">${t.d_kind}</label><select id="d-kind"><option value="load">${t.kind.load}</option><option value="unload">${t.kind.unload}</option></select></div>
+    <div class="fld"><label for="d-rate">${t.d_rate}</label><input id="d-rate" type="number" min="0" step="0.1" value="2"></div>
     <div class="fld"><label for="d-loc">${t.d_loc}</label><input id="d-loc" type="text"></div>
     <div class="fld"><label for="d-pipe">${t.d_pipe}</label><input id="d-pipe" type="number" min="1" value="14"></div>
-    <div class="fld"><label for="d-cap">${t.d_cap}</label><input id="d-cap" type="number" min="0" value="2000"></div>
+    <div class="fld"><label for="d-cap">${t.d_cap}</label><input id="d-cap" type="number" min="0" value="1200"></div>
     <div class="fld"><label for="d-eff">${t.d_eff}</label><input id="d-eff" type="number" min="1" value="100"></div>
     <div class="fld"><label for="d-eng">${t.d_eng}</label><input id="d-eng" type="number" min="0" value="0"></div>
     <div class="fld"><label for="d-svc">${t.d_svc}</label><input id="d-svc" type="number" min="0" value="250"></div>
@@ -463,59 +545,88 @@ V.dredgers=()=>{
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.d_save}</button><button class="btn" type="button" data-act="cancelnewdr">${t.d_cancel}</button><span class="down" id="d-err" aria-live="polite"></span></div>
   </form></div>`:''}
   <div class="panel">
-    <div class="panel-h"><h2>${nm(dr.name)}</h2>${statusPill(dr)}</div>
+    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2>${statusPill(dr)}</div>
     <div class="kv">
-      <div><span>${t.loc}</span><b>${nm(dr.loc)}</b></div>
+      <div><span>${t.loc}</span><b>${esc(nm(dr.loc))}</b></div>
       <div><span>${t.pipe}</span><b>${N(dr.pipe)} ${t.u_in}</b></div>
-      <div><span>${t.engine}</span><b>${N(dr.eng)}</b></div>
+      <div><span>${t.billRate}</span><b>${TKr(dr.rate)}${t.perCft}</b></div>
       <div><span>${t.nextSvc}</span><b class="${svcLeft<=100?'down':''}">${N(svcLeft)} ${t.u_h}</b></div>
       <div><span>${t.avgEff}</span><b class="${s.recent&&s.recent<s.base*.88?'down':''}">${s.recent?N(s.recent):'–'} ${t.u_eff}</b></div>
-      <div><span>${t.cut} (14)</span><b>${N(sum(L,'cut'))} ${t.u_cft}</b></div>
+      <div><span>${t.vol[dr.kind]} (${N(30)})</span><b>${N(sum(L,'vol'))} ${t.u_cft}</b></div>
+      <div><span>${t.bill30}</span><b>${TK(L.reduce((a,l)=>a+billOf(l),0))}</b></div>
     </div>
   </div>
   <div class="grid g-wide">
     <div class="panel"><h2>${t.history}</h2>
       ${isRepair(dr)?`<p class="note">${t.noLog}</p>`:!L.length?`<p class="note">${t.d_noLogYet} <a href="#entry">${t.nav.entry} →</a></p>`:''}
-      <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th class="r">${t.hours}</th><th class="r">${t.cut}</th><th class="r">${t.fuel}</th><th class="r">${t.eff}</th><th class="r">${t.supplied}</th><th class="r">${t.trips}</th></tr></thead><tbody>
-      ${L.map(l=>{const e=l.cut/l.fuel,bad=e<s.base*.88;return `<tr class="${bad?'warnrow':''}"><td>${dt(l.date)}</td><td class="r">${N(l.hours,1)}</td><td class="r">${N(l.cut)}</td><td class="r">${N(l.fuel)}</td><td class="r">${N(e)}</td><td class="r">${N(l.supplied)}</td><td class="r">${N(l.trips)}</td></tr>`}).join('')}
-      </tbody><tfoot><tr><td>${t.total}</td><td class="r">${N(sum(L,'hours'))}</td><td class="r">${N(sum(L,'cut'))}</td><td class="r">${N(sum(L,'fuel'))}</td><td></td><td class="r">${N(sum(L,'supplied'))}</td><td class="r">${N(sum(L,'trips'))}</td></tr></tfoot></table></div></div>
+      <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.bh}</th><th class="r">${t.trips}</th><th class="r">${t.vol[dr.kind]}</th><th class="r">${t.fuel}</th><th class="r">${t.eff}</th><th class="r">${t.bill}</th></tr></thead><tbody>
+      ${L.map(l=>{const e=l.fuel?l.vol/l.fuel:0,bad=e&&e<s.base*.88;return `<tr class="${bad?'warnrow':''}"><td>${dt(l.date)}</td><td>${bhList(l)}</td><td class="r">${N(l.trips)}</td><td class="r">${N(l.vol)}</td><td class="r">${N(l.fuel)}</td><td class="r">${N(e)}</td><td class="r">${TK(billOf(l))}</td></tr>`}).join('')}
+      </tbody><tfoot><tr><td colspan="2">${t.total}</td><td class="r">${N(sum(L,'trips'))}</td><td class="r">${N(sum(L,'vol'))}</td><td class="r">${N(sum(L,'fuel'))}</td><td></td><td class="r">${TK(L.reduce((a,l)=>a+billOf(l),0))}</td></tr></tfoot></table></div></div>
     <div class="panel"><h2>${t.crew}</h2>
-      <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${nm(w.name)}</b><small>${t.roles[w.role]}</small></div><small>${nm(TASKS[w.task]||w.task)}</small><span class="pill ${{todo:'p-mute',doing:'p-warn',done:'p-good'}[w.ts]}">${t.ts[w.ts]}</span></div>`).join('')}</div></div>
+      <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${esc(nm(w.name))}</b><small>${t.roles[w.role]}</small></div><small>${esc(nm(TASKS[w.task]||w.task))}</small><span class="pill ${{todo:'p-mute',doing:'p-warn',done:'p-good'}[w.ts]}">${t.ts[w.ts]}</span></div>`).join('')}</div></div>
+  </div>`;
+};
+
+V.bulkheads=()=>{
+  const rows=bhRows();
+  const days=[];for(let i=13;i>=0;i--)days.push(iso(dOff(i)));
+  const U=S.logs.filter(l=>!isLoadLog(l));
+  const tripOn=(id,d)=>U.filter(l=>l.date===d).reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
+  return head('bulkheads')+`
+  <div class="grid g4">
+    <div class="panel kpi"><span class="lbl">${t.h_count}</span><span class="val num">${N(BULKS.length)}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.h_trips}</span><span class="val num">${N(sum(rows,'trips'))}</span><span class="sub">${N(sum(rows,'qty'))} ${t.u_cft}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.h_bill}</span><span class="val num">${TK(sum(rows,'bill'))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.h_due}</span><span class="val num down">${TK(sum(rows,'due'))}</span></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads} · ${t.r_days(N(30))}</h2><small>${t.h_formula}</small></div>
+  <div class="tablewrap"><table class="data"><thead><tr><th>${t.bh}</th><th class="r">${t.h_cap}</th><th class="r">${t.h_rate}</th><th class="r">${t.trips}</th><th class="r">${t.h_qty}</th><th class="r">${t.bill}</th><th class="r">${t.h_paid}</th><th class="r">${t.h_left}</th><th>${t.h_recv}</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="r">${N(r.cap)}</td><td class="r">${TKr(r.rate)}</td><td class="r"><b>${N(r.trips)}</b></td><td class="r">${N(r.qty)}</td><td class="r"><b>${TK(r.bill)}</b></td><td class="r">${TK(r.paid)}</td><td class="r">${r.due>0?`<span class="pill ${r.due>r.bill*.3?'p-bad':'p-warn'}">${TK(r.due)}</span>`:`<span class="pill p-good">${TK(0)}</span>`}</td>
+   <td>${r.due>0?`<div class="inline"><input id="pay-${r.id}" type="number" min="0" value="${Math.round(r.due)}" aria-label="${t.h_recv}"><button type="button" class="btn btn-sm" data-act="bhpay" data-id="${r.id}">${t.h_recv}</button></div>`:'–'}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">${t.total}</td><td class="r">${N(sum(rows,'trips'))}</td><td class="r">${N(sum(rows,'qty'))}</td><td class="r">${TK(sum(rows,'bill'))}</td><td class="r">${TK(sum(rows,'paid'))}</td><td class="r">${TK(sum(rows,'due'))}</td><td></td></tr></tfoot></table></div></div>
+  <div class="grid g-wide">
+    <div class="panel"><h2>${t.h_daily}</h2>
+      <div class="tablewrap"><table class="data trips"><thead><tr><th>${t.bh}</th>${days.map(d=>`<th class="r">${new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric'})}</th>`).join('')}</tr></thead><tbody>
+      ${BULKS.map(b=>`<tr><td>${esc(nm(b.name))}</td>${days.map(d=>{const n=tripOn(b.id,d);return `<td class="r ${n?'':'muted'}">${n?N(n):'·'}</td>`}).join('')}</tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="panel"><h2>${t.h_add}</h2>
+      <form class="f" id="bh-form" novalidate>
+        <div class="fld wide"><label for="h-name">${t.h_name}</label><input id="h-name" type="text" required></div>
+        <div class="fld"><label for="h-cap">${t.h_capL}</label><input id="h-cap" type="number" min="0" value="3500"></div>
+        <div class="fld"><label for="h-rate">${t.h_rateL}</label><input id="h-rate" type="number" min="0" step="0.1" value="1.2"></div>
+        <div class="f-actions"><button class="btn btn-pri" type="submit">${t.h_save}</button><span class="down" id="h-err" aria-live="polite"></span></div>
+      </form></div>
   </div>`;
 };
 
 V.entry=()=>{
-  const recent=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,10);
-  const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${v==sel?' selected':''}>${esc(l)}</option>`).join('');
+  const recent=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,12);
   return head('entry')+`
   <div class="panel"><div class="panel-h"><h2>${t.e_title}</h2><small>${t.e_hint}</small></div>
   <form class="f" id="entry-form" novalidate>
-    <div class="fld"><label for="e-dr">${t.dredger}</label><select id="e-dr">${opt(DREDGERS.map(d=>[d.id,nm(d.name)]),2)}</select></div>
+    <div class="fld"><label for="e-dr">${t.dredger}</label><select id="e-dr">${opt(DREDGERS.map(d=>[d.id,`${nm(d.name)} (${t.kindShort[d.kind]})`]),2)}</select></div>
     <div class="fld"><label for="e-date">${t.date}</label><input id="e-date" type="date" value="${iso(TODAY)}"></div>
-    <div class="fld"><label for="e-hours">${t.hours} (${t.u_h})</label><input id="e-hours" type="number" step="0.5" min="0" value="17"></div>
-    <div class="fld"><label for="e-cut">${t.cut} (${t.u_cft})</label><input id="e-cut" type="number" min="0" value="44000"></div>
-    <div class="fld"><label for="e-fuel">${t.fuel} (${t.u_l})</label><input id="e-fuel" type="number" min="0" value="520"></div>
-    <div class="fld"><label for="e-loaded">${t.loaded} (${t.u_cft})</label><input id="e-loaded" type="number" min="0" value="39000"></div>
-    <div class="fld"><label for="e-supplied">${t.supplied} (${t.u_cft})</label><input id="e-supplied" type="number" min="0" value="37000"></div>
-    <div class="fld"><label for="e-trips">${t.trips}</label><input id="e-trips" type="number" min="0" value="4"></div>
-    <div class="fld"><label for="e-buyer">${t.buyer}</label><select id="e-buyer">${opt(BUYERS.map(b=>[b.id,nm(b.name)]),'B2')}</select></div>
+    <div class="fld"><label for="e-bh">${t.bh}</label><select id="e-bh">${opt(BULKS.map(b=>[b.id,`${nm(b.name)} (${N(b.cap)})`]),'H2')}</select></div>
+    <div class="fld"><label for="e-trips">${t.trips}</label><input id="e-trips" type="number" min="0" value="2"></div>
+    <div class="fld"><label for="e-vol">${t.e_vol} (${t.u_cft})</label><input id="e-vol" type="number" min="0" value="8000"></div>
+    <div class="fld"><label for="e-fuel">${t.fuel} (${t.u_l})</label><input id="e-fuel" type="number" min="0" value="82"></div>
+    <div class="fld"><label for="e-hours">${t.hours} (${t.u_h})</label><input id="e-hours" type="number" step="0.5" min="0" value="7"></div>
     <div class="fld"><label for="e-note">${t.note}</label><input id="e-note" type="text"></div>
-    <div class="fld wide"><div class="check" id="e-check" aria-live="polite"></div></div>
+    <div class="fld wide"><div class="check" id="e-check" aria-live="polite"></div><div class="check" id="e-bill" style="margin-top:8px"></div></div>
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.e_save}</button></div>
   </form></div>
   <div class="panel"><h2>${t.e_recent}</h2>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.dredger}</th><th class="r">${t.cut}</th><th class="r">${t.fuel}</th><th class="r">${t.loaded}</th><th class="r">${t.supplied}</th><th>${t.buyer}</th><th>${t.note}</th></tr></thead><tbody>
-  ${recent.map(l=>`<tr><td>${dt(l.date)}</td><td>${drName(l.dr)}</td><td class="r">${N(l.cut)}</td><td class="r">${N(l.fuel)}</td><td class="r">${N(l.loaded)}</td><td class="r">${N(l.supplied)}</td><td>${esc(buyerName(l.buyer))}</td><td>${esc(l.note)}</td></tr>`).join('')}
+  <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.dredger}</th><th>${t.d_kind}</th><th>${t.bh}</th><th class="r">${t.trips}</th><th class="r">${t.qty}</th><th class="r">${t.fuel}</th><th class="r">${t.bill}</th><th>${t.note}</th></tr></thead><tbody>
+  ${recent.map(l=>`<tr><td>${dt(l.date)}</td><td>${esc(drName(l.dr))}</td><td>${kindPill(kindOf(l.dr))}</td><td>${bhList(l)}</td><td class="r">${N(l.trips)}</td><td class="r">${N(l.vol)}</td><td class="r">${N(l.fuel)}</td><td class="r">${TK(billOf(l))}</td><td>${esc(l.note)}</td></tr>`).join('')}
   </tbody></table></div></div>`;
 };
 function entryCheck(){
-  const el=document.getElementById('e-check'); if(!el) return;
+  const el=document.getElementById('e-check'), be=document.getElementById('e-bill'); if(!el) return;
   const g=id=>+document.getElementById(id).value||0;
-  const dr=DREDGERS.find(d=>d.id===g('e-dr')), cut=g('e-cut'), fuel=g('e-fuel'), ld=g('e-loaded'), sp=g('e-supplied');
-  if(!cut||!fuel){el.className='check';el.textContent=t.e_err;return}
-  if(ld>cut){el.className='check bad';el.textContent=t.e_cutload;return}
-  if(sp>ld){el.className='check bad';el.textContent=t.e_load;return}
-  const e=cut/fuel, b=effStats(dr).base;
+  const dr=drOf(g('e-dr')), vol=g('e-vol'), fuel=g('e-fuel');
+  be.textContent=vol&&dr?t.e_bill(TK(vol*dr.rate),N(vol),TKr(dr.rate)):'';
+  if(!vol||!fuel){el.className='check';el.textContent=t.e_err;return}
+  const e=vol/fuel, b=effStats(dr).base;
   if(e<b*.88){el.className='check bad';el.textContent=t.e_bad(N(e),N(b),N(pct(b,e)))}
   else{el.className='check ok';el.textContent=t.e_ok(N(e),N(b))}
 }
@@ -531,9 +642,9 @@ V.workers=()=>{
   </div>
   <div class="panel">
     <div class="panel-h"><h2>${t.w_list} · ${N(list.length)}</h2>
-      <div class="fld" style="flex-direction:row;align-items:center;gap:8px"><label for="w-filter">${t.filter}</label><select id="w-filter" style="width:auto">${opts.map(([v,l])=>`<option value="${v}"${v===String(S.wf)?' selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
+      <div class="fld" style="flex-direction:row;align-items:center;gap:8px"><label for="w-filter">${t.filter}</label><select id="w-filter" style="width:auto">${opt(opts,S.wf)}</select></div></div>
     <div class="tablewrap"><table class="data"><thead><tr><th>${t.w_name}</th><th>${t.w_role}</th><th>${t.dredger}</th><th>${t.w_task}</th><th>${t.w_status}</th></tr></thead><tbody>
-    ${list.map(w=>`<tr><td><b>${esc(nm(w.name))}</b></td><td>${t.roles[w.role]}</td><td>${drName(w.dr)}</td>
+    ${list.map(w=>`<tr><td><b>${esc(nm(w.name))}</b></td><td>${t.roles[w.role]}</td><td>${esc(drName(w.dr))}</td>
       <td>${esc(nm(TASKS[w.task]||w.task))}</td>
       <td><button type="button" class="taskbtn" data-act="task" data-id="${w.id}" title="${t.taskHint}"><span class="pill ${tsCls[w.ts]}">${t.ts[w.ts]}</span></button></td></tr>`).join('')}
     </tbody></table></div><p class="note">${t.taskHint}</p>
@@ -542,7 +653,7 @@ V.workers=()=>{
   <form class="f" id="worker-form" novalidate>
     <div class="fld"><label for="w-name">${t.w_name}</label><input id="w-name" type="text" required></div>
     <div class="fld"><label for="w-role">${t.w_role}</label><select id="w-role">${Object.entries(t.roles).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
-    <div class="fld"><label for="w-dr">${t.dredger}</label><select id="w-dr"><option value="0">${t.office}</option>${DREDGERS.map(d=>`<option value="${d.id}">${nm(d.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="w-dr">${t.dredger}</label><select id="w-dr"><option value="0">${t.office}</option>${DREDGERS.map(d=>`<option value="${d.id}">${esc(nm(d.name))}</option>`).join('')}</select></div>
     <div class="fld"><label for="w-type">${t.w_type}</label><select id="w-type"><option value="day">${t.w_daily}</option><option value="month">${t.w_monthly}</option></select></div>
     <div class="fld"><label for="w-rate">${t.w_rate}</label><input id="w-rate" type="number" min="0" value="700"></div>
     <div class="fld"><label for="w-task">${t.w_task}</label><input id="w-task" type="text"></div>
@@ -561,30 +672,15 @@ V.payroll=()=>{
   </div>
   <div class="panel"><div class="panel-h"><h2>${prevMonth()}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="pill p-good">${t.p_allDone}</span>`}</div>
   <div class="tablewrap"><table class="data"><thead><tr><th>${t.w_name}</th><th>${t.w_role}</th><th>${t.dredger}</th><th class="r">${t.p_rate}</th><th class="r">${t.p_days}</th><th class="r">${t.p_gross}</th><th class="r">${t.p_adv}</th><th class="r">${t.p_net}</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(nm(r.w.name))}</b></td><td>${t.roles[r.w.role]}</td><td>${drName(r.w.dr)}</td><td class="r">${TK(r.w.rate)}${r.w.type==='day'?t.p_perDay:t.p_perMonth}</td><td class="r">${r.w.days==null?'–':r.w.paid?N(r.w.days):`<input class="daysin" id="days-${r.w.id}" type="number" min="0" max="31" value="${r.w.days}" aria-label="${t.p_days}: ${esc(nm(r.w.name))}">`}</td><td class="r">${TK(r.gross)}</td><td class="r">${r.w.adv?'−'+TK(r.w.adv):'–'}</td><td class="r"><b>${TK(r.net)}</b></td>
+  ${rows.map(r=>`<tr><td><b>${esc(nm(r.w.name))}</b></td><td>${t.roles[r.w.role]}</td><td>${esc(drName(r.w.dr))}</td><td class="r">${TK(r.w.rate)}${r.w.type==='day'?t.p_perDay:t.p_perMonth}</td><td class="r">${r.w.days==null?'–':r.w.paid?N(r.w.days):`<input class="daysin" id="days-${r.w.id}" type="number" min="0" max="31" value="${r.w.days}" aria-label="${t.p_days}: ${esc(nm(r.w.name))}">`}</td><td class="r">${TK(r.gross)}</td><td class="r">${r.w.adv?'−'+TK(r.w.adv):'–'}</td><td class="r"><b>${TK(r.net)}</b></td>
     <td>${r.w.paid?`<span class="pill p-good">${t.p_paid}</span>`:`<button type="button" class="btn btn-sm" data-act="paysal" data-id="${r.w.id}">${t.p_pay}</button>`}</td></tr>`).join('')}
   </tbody><tfoot><tr><td colspan="5">${t.total}</td><td class="r">${TK(sum(rows,'gross'))}</td><td class="r">−${TK(sum(S.workers,'adv'))}</td><td class="r">${TK(tot)}</td><td></td></tr></tfoot></table></div>
   <p class="note">${t.p_daysHint}</p></div>`;
 };
 
-V.buyers=()=>{
-  const rows=buyerRows();
-  return head('buyers')+`
-  <div class="grid g3">
-    <div class="panel kpi"><span class="lbl">${t.b_totalBill}</span><span class="val num">${TK(sum(rows,'bill'))}</span><span class="sub">${N(sum(rows,'cft'))} ${t.u_cft}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.b_totalPaid}</span><span class="val num up">${TK(sum(rows,'paid'))}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.b_totalDue}</span><span class="val num down">${TK(sum(rows,'due'))}</span></div>
-  </div>
-  <div class="panel"><div class="panel-h"><h2>${t.nav.buyers}</h2><small>${t.b_rateNote(TK(S.rate))}</small></div>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.buyer}</th><th class="r">${t.b_cft}</th><th class="r">${t.b_bill}</th><th class="r">${t.b_paid}</th><th class="r">${t.b_due}</th><th>${t.b_recv}</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="r">${N(r.cft)}</td><td class="r">${TK(r.bill)}</td><td class="r">${TK(r.paid)}</td><td class="r">${r.due>0?`<span class="pill ${r.due>r.bill*.3?'p-bad':'p-warn'}">${TK(r.due)}</span>`:`<span class="pill p-good">৳০</span>`}</td>
-   <td>${r.due>0?`<div class="inline"><input id="pay-${r.id}" type="number" min="0" placeholder="${t.b_ph}" value="${Math.round(r.due)}" aria-label="${t.b_ph}"><button type="button" class="btn btn-sm" data-act="recv" data-id="${r.id}">${t.b_recv}</button></div>`:'–'}</td></tr>`).join('')}
-  </tbody></table></div></div>`;
-};
-
 V.expenses=()=>{
   const L=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date));
-  const in14=L.filter(e=>daysAgo(e.date)<14);
+  const in14=inLast(L,14);
   const tot=sum(in14,'amt');
   const byCat=Object.keys(t.cats).map(k=>[k,sum(in14.filter(e=>e.cat===k),'amt')]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   const mx=Math.max(1,...byCat.map(x=>x[1]));
@@ -593,7 +689,7 @@ V.expenses=()=>{
     <div class="panel"><h2>${t.x_add}</h2>
     <form class="f" id="exp-form" novalidate>
       <div class="fld"><label for="x-date">${t.date}</label><input id="x-date" type="date" value="${iso(TODAY)}"></div>
-      <div class="fld"><label for="x-dr">${t.dredger}</label><select id="x-dr"><option value="0">${t.office}</option>${DREDGERS.map(d=>`<option value="${d.id}">${nm(d.name)}</option>`).join('')}</select></div>
+      <div class="fld"><label for="x-dr">${t.dredger}</label><select id="x-dr"><option value="0">${t.office}</option>${DREDGERS.map(d=>`<option value="${d.id}">${esc(nm(d.name))}</option>`).join('')}</select></div>
       <div class="fld"><label for="x-cat">${t.x_cat}</label><select id="x-cat">${Object.entries(t.cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
       <div class="fld"><label for="x-amt">${t.x_amt} (৳)</label><input id="x-amt" type="number" min="0"></div>
       <div class="fld wide"><label for="x-note">${t.note}</label><input id="x-note" type="text"></div>
@@ -605,48 +701,51 @@ V.expenses=()=>{
   </div>
   <div class="panel"><h2>${t.x_list}</h2>
   <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.dredger}</th><th>${t.x_cat}</th><th>${t.note}</th><th class="r">${t.x_amt}</th></tr></thead><tbody>
-  ${L.map(e=>`<tr><td>${dt(e.date)}</td><td>${drName(e.dr)}</td><td>${t.cats[e.cat]}</td><td>${esc(nm(e.note))}</td><td class="r">${TK(e.amt)}</td></tr>`).join('')}
+  ${L.map(e=>`<tr><td>${dt(e.date)}</td><td>${esc(drName(e.dr))}</td><td>${t.cats[e.cat]}</td><td>${esc(nm(e.note))}</td><td class="r">${TK(e.amt)}</td></tr>`).join('')}
   </tbody></table></div></div>`;
 };
 
 function reportRows(){
-  const P=S.period, L=S.logs.filter(l=>daysAgo(l.date)<P), X=S.expenses.filter(e=>daysAgo(e.date)<P);
+  const P=S.period, L=inLast(S.logs,P), X=inLast(S.expenses,P);
   const laborOf=dr=>S.workers.filter(w=>w.dr===dr).reduce((a,w)=>a+(w.type==='day'?w.rate*.9:w.rate/30)*P,0);
-  const rows=DREDGERS.map(dr=>{const l=L.filter(x=>x.dr===dr.id);const rev=sum(l,'supplied')*S.rate,fuel=sum(l,'fuel')*S.diesel,labor=laborOf(dr.id),other=sum(X.filter(e=>e.dr===dr.id),'amt');
-    return {name:nm(dr.name),cut:sum(l,'cut'),sup:sum(l,'supplied'),rev,fuel,labor,other,net:rev-fuel-labor-other}});
+  const rows=DREDGERS.map(dr=>{const l=L.filter(x=>x.dr===dr.id);const bill=l.reduce((a,x)=>a+billOf(x),0),fuel=sum(l,'fuel')*S.diesel,labor=laborOf(dr.id),other=sum(X.filter(e=>e.dr===dr.id),'amt');
+    return {name:nm(dr.name),kind:dr.kind,vol:sum(l,'vol'),liters:sum(l,'fuel'),bill,fuel,labor,other,net:bill-fuel-labor-other}});
+  const bb=bhRows(P);
+  rows.push({name:t.r_bulks(N(BULKS.length)),kind:'',vol:sum(bb,'qty'),liters:0,bill:sum(bb,'bill'),fuel:0,labor:0,other:0,net:sum(bb,'bill'),bh:true});
   const ol=laborOf(0),oo=sum(X.filter(e=>e.dr===0),'amt');
-  rows.push({name:t.r_overhead,cut:0,sup:0,rev:0,fuel:0,labor:ol,other:oo,net:-ol-oo,oh:true});
+  rows.push({name:t.r_overhead,kind:'',vol:0,liters:0,bill:0,fuel:0,labor:ol,other:oo,net:-ol-oo,oh:true});
   return rows;
 }
 V.reports=()=>{
   const rows=reportRows(), T2=k=>sum(rows,k);
   const cost=T2('fuel')+T2('labor')+T2('other');
+  const dash=v=>v?v:'–';
   return head('reports')+`
   <div class="panel"><form class="f" id="rep-form" novalidate>
-    <div class="fld"><label for="r-rate">${t.r_rate}</label><input id="r-rate" type="number" step="0.5" min="0" value="${S.rate}"></div>
     <div class="fld"><label for="r-diesel">${t.r_diesel}</label><input id="r-diesel" type="number" step="1" min="0" value="${S.diesel}"></div>
-    <div class="fld"><label for="r-period">${t.r_period}</label><select id="r-period">${[7,14].map(n=>`<option value="${n}"${n===S.period?' selected':''}>${t.r_days(N(n))}</option>`).join('')}</select></div>
+    <div class="fld"><label for="r-period">${t.r_period}</label><select id="r-period">${[7,14,30].map(n=>`<option value="${n}"${n===S.period?' selected':''}>${t.r_days(N(n))}</option>`).join('')}</select></div>
   </form></div>
   <div class="grid g3">
-    <div class="panel kpi"><span class="lbl">${t.r_revAll}</span><span class="val num">${TK(T2('rev'))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.r_revAll}</span><span class="val num">${TK(T2('bill'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.r_costAll}</span><span class="val num">${TK(cost)}</span><span class="sub">${t.r_fuel} ${N(cost?T2('fuel')/cost*100:0)}%</span></div>
-    <div class="panel kpi"><span class="lbl">${t.r_netAll}</span><span class="val num ${T2('net')>=0?'up':'down'}">${TK(T2('net'))}</span><span class="sub">${N(T2('rev')?T2('net')/T2('rev')*100:0)}%</span></div>
+    <div class="panel kpi"><span class="lbl">${t.r_netAll}</span><span class="val num ${T2('net')>=0?'up':'down'}">${TK(T2('net'))}</span><span class="sub">${N(T2('bill')?T2('net')/T2('bill')*100:0)}%</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${t.r_days(N(S.period))}</h2></div>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.dredger}</th><th class="r">${t.cut}</th><th class="r">${t.supplied}</th><th class="r">${t.r_rev}</th><th class="r">${t.r_fuel}</th><th class="r">${t.r_labor}</th><th class="r">${t.r_other}</th><th class="r">${t.r_net}</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="r">${r.oh?'–':N(r.cut)}</td><td class="r">${r.oh?'–':N(r.sup)}</td><td class="r">${r.oh?'–':TK(r.rev)}</td><td class="r">${r.oh?'–':TK(r.fuel)}</td><td class="r">${TK(r.labor)}</td><td class="r">${TK(r.other)}</td><td class="r ${r.net>=0?'up':'down'}"><b>${r.net<0?'−':''}${TK(Math.abs(r.net))}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td>${t.total}</td><td class="r">${N(T2('cut'))}</td><td class="r">${N(T2('sup'))}</td><td class="r">${TK(T2('rev'))}</td><td class="r">${TK(T2('fuel'))}</td><td class="r">${TK(T2('labor'))}</td><td class="r">${TK(T2('other'))}</td><td class="r">${TK(T2('net'))}</td></tr></tfoot></table></div>
+  <div class="tablewrap"><table class="data"><thead><tr><th>${t.dredger} / ${t.bh}</th><th>${t.r_kind}</th><th class="r">${t.qty}</th><th class="r">${t.fuel} (${t.u_l})</th><th class="r">${t.r_bill}</th><th class="r">${t.r_fuel}</th><th class="r">${t.r_labor}</th><th class="r">${t.r_other}</th><th class="r">${t.r_net}</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.kind?kindPill(r.kind):''}</td><td class="r">${r.oh?'–':N(r.vol)}</td><td class="r">${dash(r.liters&&N(r.liters))}</td><td class="r">${r.oh?'–':TK(r.bill)}</td><td class="r">${dash(r.fuel&&TK(r.fuel))}</td><td class="r">${dash(r.labor&&TK(r.labor))}</td><td class="r">${dash(r.other&&TK(r.other))}</td><td class="r ${r.net>=0?'up':'down'}"><b>${r.net<0?'−':''}${TK(Math.abs(r.net))}</b></td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">${t.total}</td><td class="r">${N(T2('liters'))}</td><td class="r">${TK(T2('bill'))}</td><td class="r">${TK(T2('fuel'))}</td><td class="r">${TK(T2('labor'))}</td><td class="r">${TK(T2('other'))}</td><td class="r">${TK(T2('net'))}</td></tr></tfoot></table></div>
   <p class="note">${t.r_note}</p></div>`;
 };
 
 /* ---------- render + routing ---------- */
 const ICONS={
  dashboard:'<path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/>',
+ project:'<path d="M4 4h16v16H4zM4 9h16M9 4v16"/>',
  dredgers:'<path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M5 14h11l3-5h-4l-2 3H5z"/>',
+ bulkheads:'<path d="M2 15h20l-3 5H5zM6 15V9h9v6M15 11h3l2 4"/>',
  entry:'<path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6M12 9v6"/>',
  workers:'<path d="M9 11a4 4 0 100-8 4 4 0 000 8zm-7 10v-1a7 7 0 0114 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9"/>',
  payroll:'<path d="M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 9v.01M18 15v.01"/>',
- buyers:'<path d="M3 7h13v10H3zM16 10h3l2 3v4h-5M7 19a2 2 0 100-4 2 2 0 000 4zm11 0a2 2 0 100-4 2 2 0 000 4z"/>',
  expenses:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
  reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
@@ -668,6 +767,7 @@ function render(){
 let toastTimer;
 function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2600)}
 function commit(msg){save();render();if(msg)toast(msg)}
+function keepFocus(id){const el=document.getElementById(id);if(el&&el.tagName==='INPUT'){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}}}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
@@ -681,15 +781,21 @@ document.addEventListener('click',e=>{
   else if(a==='task'){const w=W();w.ts={todo:'doing',doing:'done',done:'todo'}[w.ts];commit()}
   else if(a==='paysal'){const w=W();w.paid=true;commit(t.p_done(nm(w.name)))}
   else if(a==='payall'){S.workers.forEach(w=>w.paid=true);commit(t.p_allDone)}
-  else if(a==='recv'){const inp=document.getElementById('pay-'+id);const v=Math.max(0,+inp.value||0);if(!v)return;S.paid[id]=(S.paid[id]||0)+v;commit(t.b_done(buyerName(id),TK(v)))}
+  else if(a==='bhpay'){const inp=document.getElementById('pay-'+id);const v=Math.max(0,+inp.value||0);if(!v)return;S.bhPaid[id]=(S.bhPaid[id]||0)+v;commit(t.h_done(bhName(id),TK(v)))}
 });
 document.addEventListener('input',e=>{
-  if(e.target.closest('#entry-form')) entryCheck();
-  if(e.target.closest('#rep-form')){const id=e.target.id;const v=+e.target.value;
-    if(id==='r-rate'&&v>0)S.rate=v; if(id==='r-diesel'&&v>0)S.diesel=v; if(id==='r-period')S.period=v;
-    save(); const keep=id; render(); const el=document.getElementById(keep); if(el&&el.tagName==='INPUT'){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}}}
+  const id=e.target.id;
+  if(e.target.closest('#entry-form')){
+    if(id==='e-bh'||id==='e-trips'){const b=bhOf(document.getElementById('e-bh').value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr}
+    entryCheck();
+  }
+  if(e.target.closest('#rep-form')){const v=+e.target.value;
+    if(id==='r-diesel'&&v>0)S.diesel=v; if(id==='r-period')S.period=v;
+    save(); render(); keepFocus(id)}
+  if(id==='pj-total'){const v=+e.target.value;if(v>0){S.proj.total=v;save();render();keepFocus(id)}}
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='e-bh'){const b=bhOf(e.target.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
   if(e.target.id==='w-filter'){S.wf=e.target.value;commit()}
   if(e.target.classList.contains('daysin')){const w=S.workers.find(x=>'days-'+x.id===e.target.id);if(w){w.days=Math.min(31,Math.max(0,Math.round(+e.target.value||0)));commit()}}
 });
@@ -697,12 +803,13 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target, g=id=>document.getElementById(id).value;
   if(f.id==='entry-form'){
-    const cut=+g('e-cut'),fuel=+g('e-fuel');if(!cut||!fuel){entryCheck();return}
-    S.logs.push({id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,cut,fuel,loaded:+g('e-loaded')||0,supplied:+g('e-supplied')||0,trips:+g('e-trips')||0,buyer:g('e-buyer'),note:g('e-note').trim()});
+    const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel){entryCheck();return}
+    const tr=+g('e-trips')||0;
+    S.logs.push({id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr?{[g('e-bh')]:tr}:{},note:g('e-note').trim()});
     commit(t.e_saved);
   } else if(f.id==='worker-form'){
     const name=g('w-name').trim(); if(!name){document.getElementById('w-name').focus();return}
-    S.workers.push({id:'W'+Date.now(),name,role:g('w-role'),dr:+g('w-dr'),type:g('w-type'),rate:+g('w-rate')||0,adv:0,task:g('w-task').trim()||'–',ts:'todo',days:g('w-type')==='day'?0:null,today:'P',paid:false});
+    S.workers.push({id:'W'+Date.now(),name,role:g('w-role'),dr:+g('w-dr'),type:g('w-type'),rate:+g('w-rate')||0,adv:0,task:g('w-task').trim()||'–',ts:'todo',days:g('w-type')==='day'?0:null,paid:false});
     commit(t.w_added);
   } else if(f.id==='exp-form'){
     const amt=+g('x-amt'); if(!amt){toast(t.x_err);return}
@@ -711,9 +818,17 @@ document.addEventListener('submit',e=>{
   } else if(f.id==='dr-form'){
     const name=g('d-name').trim(); if(!name){document.getElementById('d-err').textContent=t.d_err;document.getElementById('d-name').focus();return}
     const id=Math.max(...DREDGERS.map(d=>d.id))+1, eng=+g('d-eng')||0;
-    S.newDr.push({id,name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||0,eff:+g('d-eff')||100,eng,svc:eng+(+g('d-svc')||250),repair:g('d-status')==='repair'?1:0});
+    S.newDr.push({id,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250),repair:g('d-status')==='repair'?1:0});
     syncDr(); S.sel=id; S.drForm=false;
     commit(t.d_added(name));
+  } else if(f.id==='bh-form'){
+    const name=g('h-name').trim(); if(!name){document.getElementById('h-err').textContent=t.h_err;document.getElementById('h-name').focus();return}
+    S.newBh.push({id:'H'+Date.now(),name,cap:+g('h-cap')||0,rate:+g('h-rate')||0});
+    syncDr(); commit(t.h_added(name));
+  } else if(f.id==='adj-form'){
+    const amt=+g('a-amt'); if(!amt){toast(t.pj_err);return}
+    S.adj.push({id:'A'+Date.now(),date:g('a-date')||iso(TODAY),amt:amt*(+g('a-sign')),note:g('a-note').trim()||(+g('a-sign')>0?t.pj_signP:t.pj_signM)});
+    commit(t.pj_saved);
   }
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
