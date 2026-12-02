@@ -2,26 +2,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: deep-river rail on the left for navigation, light work area on the right; on phones the rail becomes a sticky tab strip */
+/* Layout: black rail on the left for navigation, work area on the right; monochrome (black/white) with red and amber only for warnings; on phones the rail becomes a sticky tab strip */
 :root{
-  --bg:#eef2f1; --surface:#ffffff; --sunk:#e5ebe9; --ink:#13211f; --muted:#5a6a67; --line:#d5dedb;
-  --river:#0c6870; --river-soft:#d3eaeb; --sand:#9c6a1c; --sand-soft:#f3e6cf;
-  --good:#2b7d47; --good-soft:#dcefe2; --warn:#9a5c06; --warn-soft:#f8e9cf; --bad:#b33a26; --bad-soft:#f7dcd6;
-  --rail:#0f2b2d; --rail-ink:#d6e9e7; --rail-muted:#8fb0ad; --rail-active:#1d4a4d;
+  --bg:#f4f4f5; --surface:#ffffff; --sunk:#ededef; --ink:#111113; --muted:#68686e; --line:#e1e1e4;
+  --river:#111113; --river-soft:#e8e8ea; --sand:#9a9aa1; --sand-soft:#efeff1;
+  --good:#111113; --good-soft:#e8e8ea; --warn:#9a5800; --warn-soft:#fbeed6; --bad:#c0262d; --bad-soft:#fbe2e3;
+  --rail:#0c0c0e; --rail-ink:#f2f2f3; --rail-muted:#8c8c92; --rail-active:#232327; --mark:#ffffff;
   --f-display:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif;
   --f-body:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1514; --surface:#14201f; --sunk:#1a2928; --ink:#e4eeec; --muted:#93a5a2; --line:#253634;
-  --river:#45b4ba; --river-soft:#183a3c; --sand:#e2ab58; --sand-soft:#3a2d17;
-  --good:#5cc27c; --good-soft:#163522; --warn:#e8a43c; --warn-soft:#3a2a10; --bad:#f07059; --bad-soft:#3d1b15;
-  --rail:#091110; --rail-ink:#d6e9e7; --rail-muted:#7d9a97; --rail-active:#163a3c; color-scheme:dark}}
+  --bg:#09090a; --surface:#141416; --sunk:#1c1c1f; --ink:#f2f2f3; --muted:#9b9ba1; --line:#2a2a2e;
+  --river:#f2f2f3; --river-soft:#252528; --sand:#77777e; --sand-soft:#202023;
+  --good:#f2f2f3; --good-soft:#252528; --warn:#f0a845; --warn-soft:#38290f; --bad:#ff6b6b; --bad-soft:#3b1618;
+  --rail:#000000; --rail-ink:#f2f2f3; --rail-muted:#7c7c82; --rail-active:#1e1e21; --mark:#ffffff; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0d1514; --surface:#14201f; --sunk:#1a2928; --ink:#e4eeec; --muted:#93a5a2; --line:#253634;
-  --river:#45b4ba; --river-soft:#183a3c; --sand:#e2ab58; --sand-soft:#3a2d17;
-  --good:#5cc27c; --good-soft:#163522; --warn:#e8a43c; --warn-soft:#3a2a10; --bad:#f07059; --bad-soft:#3d1b15;
-  --rail:#091110; --rail-ink:#d6e9e7; --rail-muted:#7d9a97; --rail-active:#163a3c; color-scheme:dark}
+  --bg:#09090a; --surface:#141416; --sunk:#1c1c1f; --ink:#f2f2f3; --muted:#9b9ba1; --line:#2a2a2e;
+  --river:#f2f2f3; --river-soft:#252528; --sand:#77777e; --sand-soft:#202023;
+  --good:#f2f2f3; --good-soft:#252528; --warn:#f0a845; --warn-soft:#38290f; --bad:#ff6b6b; --bad-soft:#3b1618;
+  --rail:#000000; --rail-ink:#f2f2f3; --rail-muted:#7c7c82; --rail-active:#1e1e21; --mark:#ffffff; color-scheme:dark}
 
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
@@ -42,7 +42,7 @@ button,input,select{font:inherit;color:inherit}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--rail-ink);text-decoration:none;font-weight:500;white-space:nowrap}
 .nav a:hover{background:var(--rail-active)}
-.nav a[aria-current="page"]{background:var(--rail-active);box-shadow:inset 3px 0 0 var(--sand)}
+.nav a[aria-current="page"]{background:var(--rail-active);box-shadow:inset 3px 0 0 var(--mark)}
 .nav svg{width:18px;height:18px;flex:none;opacity:.85}
 .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:.82rem;color:var(--rail-muted)}
 .rail-foot button{background:transparent;border:1px solid var(--rail-active);color:var(--rail-ink);border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -160,13 +160,11 @@ svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-bo
   .brand small,.rail-foot{display:none}
   .nav{flex-direction:row;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
   .nav a{padding:7px 10px}
-  .nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--sand)}
+  .nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--mark)}
   .g3,.g2{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .val{font-size:1.35rem}.brand b{display:none}.bar-row{grid-template-columns:90px minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:no-preference){.panel,.dcard{transition:border-color .15s}}
-.pill.k-load{background:var(--sand-soft);color:var(--sand)}
-.pill.k-unload{background:var(--river-soft);color:var(--river)}
 .prog{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:4px}
 .prog i{display:block;height:100%;background:var(--river);border-radius:4px}
 .prog.big{height:16px;border-radius:8px;margin:0}
@@ -177,12 +175,74 @@ svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-bo
 svg .bar.ld{fill:var(--sand);opacity:.9}
 svg .bar.ul{fill:var(--river);opacity:.9}
 .data.trips td,.data.trips th{padding:6px 5px}
+.pill.k-load{background:var(--sunk);color:var(--muted)}
+.pill.k-unload{background:var(--ink);color:var(--surface)}
+.pill.k-load::before,.pill.k-unload::before{display:none}
+/* shared data table */
+.tbl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tbl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbl-search{position:relative;flex:1 1 200px;max-width:320px}
+.tbl-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
+.tbl-search input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px 6px 32px}
+.tbl-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbl-exp{display:flex;gap:6px;margin-left:auto}
+.tbl-exp .btn{display:inline-flex;align-items:center;gap:6px}
+.tbl-exp svg{width:14px;height:14px}
+.tbl .tablewrap{border:1px solid var(--line);border-radius:8px;margin:0}
+.tbl table.data thead th{background:var(--sunk);position:sticky;top:0;z-index:1}
+.tbl table.data tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--sunk) 45%,transparent)}
+.tbl table.data tbody tr:hover td{background:var(--river-soft)}
+.tbl table.data td.empty{text-align:center;color:var(--muted);padding:22px}
+.th-sort{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.th-sort:hover{color:var(--ink)}
+.th-sort .ar{font-size:.7rem;opacity:.35}
+.th-sort.on .ar{opacity:1}
+.tbl-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.pager{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pager select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 8px;margin-right:6px}
+.pager .btn{min-width:32px;padding:3px 8px}
+.pager .btn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pager .btn:disabled{opacity:.4;cursor:default}
+.pager .gap{padding:0 4px}
+.filt{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.filt button{border:0;background:var(--surface);padding:5px 11px;cursor:pointer;font-size:.85rem}
+.filt button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+/* status dropdown pills */
+.ssel{appearance:none;-webkit-appearance:none;border:1px solid transparent;border-radius:999px;padding:3px 26px 3px 11px;font-size:.8rem;font-weight:600;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 14px) 52%,calc(100% - 10px) 52%;background-size:4px 4px;background-repeat:no-repeat}
+.ssel.s-ok{background-color:var(--ink);color:var(--surface)}
+.ssel.s-warn{background-color:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.ssel.s-bad{background-color:var(--bad-soft);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.ssel.s-mute{background-color:var(--sunk);color:var(--muted);border-color:var(--line)}
+.ssel option{background:var(--surface);color:var(--ink)}
+.pill.s-ok{background:var(--ink);color:var(--surface)}
+.pill.s-warn{background:var(--warn-soft);color:var(--warn)}
+.pill.s-bad{background:var(--bad-soft);color:var(--bad)}
+.pill.s-mute{background:var(--sunk);color:var(--muted)}
+.pill.s-mute::before{display:none}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 11px;cursor:pointer;font-weight:500}
+.theme-btn svg{width:15px;height:15px}
+.tbl table.data tbody tr.warnrow td{background:var(--bad-soft)}
+#print-area{display:none}
+@media print{
+  body.printing .app,body.printing .toast,body.printing::before{display:none!important}
+  body.printing{background:#fff!important;color:#000!important}
+  body.printing #print-area{display:block}
+  #print-area h1{font-size:15pt;margin:0 0 2mm}
+  #print-area p{margin:0 0 4mm;font-size:9pt;color:#444}
+  #print-area table{width:100%;border-collapse:collapse;font-size:9pt}
+  #print-area th{background:#eee;font-weight:600}
+  #print-area th,#print-area td{border:1px solid #999;padding:3px 6px;text-align:left}
+  #print-area .r{text-align:right}
+  @page{size:A4 landscape;margin:12mm}
+}
 </style>
 
 <div class="app">
   <aside class="rail">
     <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#1d4a4d"/><path d="M5 22c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2" stroke="#7fd0d4" stroke-width="2" fill="none"/><path d="M9 17h13l3-5h-5l-2 3H9z" fill="#e2ab58"/><path d="M22 12l5-5" stroke="#e2ab58" stroke-width="2"/></svg>
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#232327"/><path d="M5 22c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2" stroke="#9a9aa1" stroke-width="2" fill="none"/><path d="M9 17h13l3-5h-5l-2 3H9z" fill="#ffffff"/><path d="M22 12l5-5" stroke="#ffffff" stroke-width="2"/></svg>
       <div><b id="brand-name"></b><small id="brand-sub"></small></div>
     </div>
     <nav class="nav" id="nav"></nav>
@@ -191,6 +251,7 @@ svg .bar.ul{fill:var(--river);opacity:.9}
   <main class="main"><div class="wrap" id="view"></div></main>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* ---------- helpers ---------- */
 const DAY=864e5; const TODAY=new Date(); TODAY.setHours(12,0,0,0);
@@ -337,10 +398,29 @@ en:{
  d_add:'Add a new dredger',d_addShort:'New dredger',d_addHint:'A name, type and bill rate are enough to start',d_name:'Dredger name',d_kind:'Type',d_loc:'Site / location',d_pipe:'Pipe size (inch)',d_cap:'Capacity per hour (cft)',d_eff:'Normal efficiency (cft/L)',d_rate:'Bill rate (৳/cft)',d_eng:'Current engine hours',d_svc:'Next service in (hours)',d_status:'Status',d_save:'Add dredger',d_cancel:'Cancel',d_added:n=>`${n} added`,d_err:'Enter a dredger name.',d_effHint:'If you don\'t know the efficiency, leave it at 100. After a few days of entries the system works it out from real data.',d_noLogYet:'No entries yet. Log the first day.'
 }};
 
+Object.assign(T.bn,{
+ search:'খুঁজুন…',noRows:'কিছু পাওয়া যায়নি',showing:(a,b,n)=>`মোট ${n}টার মধ্যে ${a}–${b}`,perPage:'প্রতি পাতায়',rowsPer:n=>`${n}টা করে`,prev:'আগের পাতা',next:'পরের পাতা',
+ xls:'Excel',pdf:'PDF',xlsDone:'Excel ফাইল নামানো হয়েছে',csvDone:'Excel-এ খোলার মতো CSV ফাইল নামানো হয়েছে',printed:'প্রিন্ট উইন্ডো খোলা হয়েছে, "Save as PDF" বাছুন',
+ status:'অবস্থা',stChanged:(n,s)=>`${n}: অবস্থা এখন "${s}"`,
+ stl:{dr:{run:'চালু',idle:'বসে আছে',repair:'মেরামতে'},bh:{run:'চলছে',idle:'বসে আছে',repair:'মেরামতে'},en:{ok:'ঠিক আছে',pending:'যাচাই বাকি',flag:'সন্দেহজনক'},ts:{todo:'বাকি',doing:'চলছে',done:'শেষ'}},
+ themeDark:'ডার্ক',themeLight:'লাইট',themeTo:'থিম বদলান',
+ allEntries:'সব এন্ট্রি',allKinds:'সব',al_pending:n=>`${n}টা এন্ট্রি যাচাই বাকি। দৈনিক এন্ট্রি পাতায় দেখে "ঠিক আছে" করুন।`,
+ dredgerList:'ড্রেজারের তালিকা',repairDays:'মেরামতে',paidStatus:{full:'পরিশোধিত',part:'আংশিক',none:'বাকি'},billStatus:'বিলের অবস্থা',printedOn:d=>`প্রিন্টের তারিখ: ${d}`
+});
+Object.assign(T.en,{
+ search:'Search…',noRows:'Nothing found',showing:(a,b,n)=>`${a}–${b} of ${n}`,perPage:'Rows per page',rowsPer:n=>`${n} rows`,prev:'Previous page',next:'Next page',
+ xls:'Excel',pdf:'PDF',xlsDone:'Excel file downloaded',csvDone:'CSV file for Excel downloaded',printed:'Print window opened, choose "Save as PDF"',
+ status:'Status',stChanged:(n,s)=>`${n}: status is now "${s}"`,
+ stl:{dr:{run:'Running',idle:'Idle',repair:'Under repair'},bh:{run:'Running',idle:'Idle',repair:'Under repair'},en:{ok:'Checked',pending:'To check',flag:'Suspicious'},ts:{todo:'To do',doing:'In progress',done:'Done'}},
+ themeDark:'Dark',themeLight:'Light',themeTo:'Switch theme',
+ allEntries:'All entries',allKinds:'All',al_pending:n=>`${n} entries are waiting to be checked. Mark them on the Daily entry page.`,
+ dredgerList:'Dredger list',repairDays:'Under repair',paidStatus:{full:'Paid',part:'Part paid',none:'Unpaid'},billStatus:'Bill status',printedOn:d=>`Printed on ${d}`
+});
+
 /* ---------- state ---------- */
-const KEY='dredger-demo-v2';
+const KEY='dredger-demo-v3';
 let S; let t;
-function seed(lang){
+function seed(lang,theme){
   const R=rng(11), logs=[];
   for(let i=29;i>=0;i--){
     const d=iso(dOff(i));
@@ -353,8 +433,8 @@ function seed(lang){
       });
     });
     BASE_DREDGERS.forEach(dr=>{const a=agg[dr.id];if(!a)return;
-      let eff=dr.eff*(.95+R()*.1); if(dr.id===3&&i<5) eff*=.78;
-      logs.push({id:'L'+logs.length,date:d,dr:dr.id,hours:Math.max(1,Math.round(a.vol/dr.cap*2)/2),vol:a.vol,fuel:Math.round(a.vol/eff),trips:a.trips,bhs:a.bhs,note:''});
+      let eff=dr.eff*(.95+R()*.1); const odd=dr.id===3&&i<5; if(odd) eff*=.78;
+      logs.push({id:'L'+String(logs.length).padStart(4,'0'),date:d,dr:dr.id,hours:Math.max(1,Math.round(a.vol/dr.cap*2)/2),vol:a.vol,fuel:Math.round(a.vol/eff),trips:a.trips,bhs:a.bhs,note:'',st:odd?'flag':i===0?'pending':'ok'});
     });
   }
   const workers=WORKERS.map(w=>({id:w[0],name:{bn:w[1],en:w[2]},role:w[3],dr:w[4],type:w[5],rate:w[6],adv:w[7],task:w[8],ts:w[9],days:w[5]==='day'?20+Math.floor(R()*9):null,paid:false}));
@@ -362,9 +442,10 @@ function seed(lang){
   const bhPaid={};
   BASE_BH.forEach(b=>{const tr=logs.filter(l=>l.dr>3).reduce((a,l)=>a+(l.bhs[b.id]||0),0);bhPaid[b.id]=Math.round(tr*b.cap*b.rate*b.paidFrac/1000)*1000});
   const adj=[{id:'A0',date:iso(dOff(12)),amt:3000,note:{bn:'সার্ভেয়ারের মাপে কম, সমন্বয়',en:'Surveyor measured less, adjusted'}}];
-  return {lang:lang||'bn',diesel:105,period:30,sel:3,wf:'all',logs,workers,expenses,bhPaid,adj,proj:{total:1000000,start:iso(dOff(29))},newDr:[],newBh:[],drForm:false,toast:null};
+  return {lang:lang||'bn',theme:theme||null,diesel:105,period:30,sel:3,wf:'all',ef:'all',logs,workers,expenses,bhPaid,adj,proj:{total:1000000,start:iso(dOff(29))},
+    drSt:{},bhSt:{H6:'idle'},tb:{},newDr:[],newBh:[],drForm:false};
 }
-function syncDr(){S.newDr=S.newDr||[];S.newBh=S.newBh||[];DREDGERS=BASE_DREDGERS.concat(S.newDr);BULKS=BASE_BH.concat(S.newBh)}
+function syncDr(){S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};DREDGERS=BASE_DREDGERS.concat(S.newDr);BULKS=BASE_BH.concat(S.newBh)}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs&&j.seedDay===iso(TODAY))return j}catch(e){}return null}
 function save(){try{S.seedDay=iso(TODAY);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); syncDr();
@@ -384,20 +465,24 @@ const bhName=id=>{const b=bhOf(id);return b?nm(b.name):id};
 const kindOf=id=>(drOf(id)||{}).kind;
 const isLoadLog=l=>kindOf(l.dr)==='load';
 const pct=(a,b)=>b?Math.round((a/b-1)*100):0;
-const bhList=l=>Object.entries(l.bhs||{}).map(([k,n])=>`${esc(bhName(k))} ×${N(n)}`).join(', ');
+const bhTxt=l=>Object.entries(l.bhs||{}).map(([k,n])=>`${bhName(k)} ×${N(n)}`).join(', ');
+const bhCell=l=>{const e=Object.entries(l.bhs||{});const f=e.map(([k,n])=>`${bhName(k)} ×${N(n)}`);return e.length>2?`<span title="${esc(f.join(', '))}">${esc(f.slice(0,2).join(', '))} <span class="pill s-mute">+${N(e.length-2)}</span></span>`:esc(f.join(', '))};
 
 /* ---------- derived ---------- */
 const logsOn=i=>S.logs.filter(l=>l.date===iso(dOff(i)));
 const inLast=(arr,n)=>arr.filter(x=>daysAgo(x.date)<n);
 const sum=(arr,k)=>arr.reduce((a,x)=>a+(+x[k]||0),0);
 const billOf=l=>l.vol*((drOf(l.dr)||{}).rate||0);
+const effOf=l=>l.fuel?l.vol/l.fuel:0;
+const drStatus=dr=>S.drSt[dr.id]||(dr.repair?'repair':'run');
+const bhStatus=b=>S.bhSt[b.id]||'run';
+const isRepair=dr=>drStatus(dr)==='repair';
 function effStats(dr){
   const L=S.logs.filter(l=>l.dr===dr.id);
   const rec=L.filter(l=>daysAgo(l.date)<5), base=L.filter(l=>daysAgo(l.date)>=5);
   const e=a=>sum(a,'fuel')?sum(a,'vol')/sum(a,'fuel'):0;
   return {recent:e(rec),base:e(base)||dr.eff};
 }
-const isRepair=dr=>!!dr.repair;
 function project(){
   const unl=S.logs.filter(l=>!isLoadLog(l)&&l.date>=S.proj.start);
   const delivered=sum(unl,'vol'), adj=sum(S.adj,'amt');
@@ -407,13 +492,15 @@ function project(){
 }
 function bhRows(n=30){
   const U=inLast(S.logs.filter(l=>!isLoadLog(l)),n);
-  return BULKS.map(b=>{const trips=U.reduce((a,l)=>a+((l.bhs||{})[b.id]||0),0);const qty=trips*b.cap;const bill=qty*b.rate;const paid=S.bhPaid[b.id]||0;return {id:b.id,name:nm(b.name),cap:b.cap,rate:b.rate,trips,qty,bill,paid,due:Math.max(0,bill-paid)}});
+  return BULKS.map(b=>{const trips=U.reduce((a,l)=>a+((l.bhs||{})[b.id]||0),0);const qty=trips*b.cap;const bill=qty*b.rate;const paid=S.bhPaid[b.id]||0;const due=Math.max(0,bill-paid);
+    return {id:b.id,b,name:nm(b.name),st:bhStatus(b),cap:b.cap,rate:b.rate,trips,qty,bill,paid,due,ps:due<=0?'full':paid>0?'part':'none'}});
 }
 function alerts(){
   const out=[];
   DREDGERS.forEach(dr=>{const s=effStats(dr);if(s.recent&&s.recent<s.base*.88)out.push(['bad',t.al_fuel(nm(dr.name),N(pct(s.base,s.recent)))])});
-  DREDGERS.filter(isRepair).forEach(dr=>out.push(['bad',t.al_repair(nm(dr.name),N(dr.repair))]));
+  DREDGERS.filter(isRepair).forEach(dr=>out.push(['bad',t.al_repair(nm(dr.name),N(dr.repair||1))]));
   DREDGERS.forEach(dr=>{const h=dr.svc-dr.eng;if(h<=100&&!isRepair(dr))out.push(['warn',t.al_svc(nm(dr.name),N(h))])});
+  const pend=S.logs.filter(l=>l.st==='pending').length; if(pend) out.push(['warn',t.al_pending(N(pend))]);
   const p=project(); if(p.left>0) out.push(['info',t.al_proj(N(p.left),N(p.days))]);
   const dues=bhRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
   if(dues[0]) out.push(['warn',t.al_bh(dues[0].name,TK(dues[0].due))]);
@@ -423,6 +510,78 @@ function alerts(){
 }
 function pay(w){const gross=w.type==='day'?w.rate*w.days:w.rate;return {gross,net:Math.max(0,gross-w.adv)}}
 const prevMonth=()=>new Date(TODAY.getFullYear(),TODAY.getMonth()-1,15).toLocaleDateString(loc(),{month:'long',year:'numeric'});
+
+/* ---------- status pills ---------- */
+const STC={dr:{run:'ok',idle:'mute',repair:'bad'},bh:{run:'ok',idle:'mute',repair:'bad'},en:{ok:'ok',pending:'warn',flag:'bad'},ts:{todo:'mute',doing:'warn',done:'ok'}};
+const statusSel=(kind,id,val,label)=>`<select class="ssel s-${STC[kind][val]}" data-st="${kind}" data-id="${id}" aria-label="${esc(label||t.status)}">${Object.keys(STC[kind]).map(k=>`<option value="${k}"${k===val?' selected':''}>${t.stl[kind][k]}</option>`).join('')}</select>`;
+const statusPill=dr=>{const s=drStatus(dr);return `<span class="pill s-${STC.dr[s]}">${t.stl.dr[s]}</span>`};
+const kindPill=k=>k?`<span class="pill k-${k}">${t.kindShort[k]}</span>`:'';
+
+/* ---------- shared table: search, sort, pagination, export ---------- */
+const TBL={};
+const ICO={
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ xls:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h11l5 5v13H4zM8 12l4 5M12 12l-4 5M14 13h3M14 16h3"/></svg>',
+ pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>',
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+};
+const tbState=id=>S.tb[id]||(S.tb[id]={page:1,size:10,q:'',sort:null,dir:1});
+function pageNums(p,n){if(n<=7)return Array.from({length:n},(_,i)=>i+1);const out=[1];if(p>3)out.push('…');for(let i=Math.max(2,p-1);i<=Math.min(n-1,p+1);i++)out.push(i);if(p<n-2)out.push('…');out.push(n);return out}
+// cols: {l:label, v:row=>raw value (search, sort, export), h:row=>html (optional), r:right-align, x:false to leave out of export}
+function table(id,title,cols,rows,o={}){
+  const st=tbState(id);
+  let R=rows;
+  if(st.q){const q=st.q.toLowerCase();R=R.filter(r=>cols.some(c=>String(c.v(r)??'').toLowerCase().includes(q)))}
+  if(st.sort!=null&&cols[st.sort]){const c=cols[st.sort];R=[...R].sort((a,b)=>{const x=c.v(a),y=c.v(b);return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*st.dir})}
+  const total=R.length,pages=Math.max(1,Math.ceil(total/st.size));if(st.page>pages)st.page=pages;
+  const start=(st.page-1)*st.size,P=R.slice(start,start+st.size);
+  TBL[id]={title,cols,rows:R,foot:o.foot?o.foot(R):null};
+  const cell=(c,r)=>c.h?c.h(r):esc(typeof c.v(r)==='number'?N(c.v(r)):c.v(r));
+  return `<div class="tbl">
+  <div class="tbl-bar">
+    <label class="tbl-search">${ICO.search}<input type="search" id="q-${id}" data-tq="${id}" value="${esc(st.q)}" placeholder="${t.search}" aria-label="${t.search}"></label>
+    ${o.tools?`<div class="tbl-tools">${o.tools}</div>`:''}
+    <div class="tbl-exp"><button type="button" class="btn btn-sm" data-act="xls" data-id="${id}">${ICO.xls}${t.xls}</button><button type="button" class="btn btn-sm" data-act="pdf" data-id="${id}">${ICO.pdf}${t.pdf}</button></div>
+  </div>
+  <div class="tablewrap"><table class="data"><thead><tr>${cols.map((c,i)=>`<th class="${c.r?'r':''}">${c.nosort?c.l:`<button type="button" class="th-sort${st.sort===i?' on':''}" data-act="sort" data-id="${id}" data-i="${i}">${c.l}<span class="ar">${st.sort===i?(st.dir>0?'▲':'▼'):'↕'}</span></button>`}</th>`).join('')}</tr></thead>
+  <tbody>${P.length?P.map(r=>`<tr class="${o.rowCls?o.rowCls(r):''}">${cols.map(c=>`<td class="${c.r?'r':''}">${cell(c,r)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">${t.noRows}</td></tr>`}</tbody>
+  ${o.foot&&P.length?`<tfoot><tr>${o.foot(R).map((f,i)=>`<td class="${cols[i]&&cols[i].r?'r':''}">${f==null?'':esc(f)}</td>`).join('')}</tr></tfoot>`:''}</table></div>
+  <div class="tbl-foot"><span>${t.showing(N(total?start+1:0),N(Math.min(start+st.size,total)),N(total))}</span>
+    <div class="pager"><select data-tsize="${id}" aria-label="${t.perPage}">${[10,25,50].map(n=>`<option value="${n}"${n===st.size?' selected':''}>${t.rowsPer(N(n))}</option>`).join('')}</select>
+    <button type="button" class="btn btn-sm" data-act="pg" data-id="${id}" data-p="${st.page-1}" aria-label="${t.prev}"${st.page<=1?' disabled':''}>‹</button>
+    ${pageNums(st.page,pages).map(p=>p==='…'?'<span class="gap">…</span>':`<button type="button" class="btn btn-sm${p===st.page?' on':''}" data-act="pg" data-id="${id}" data-p="${p}"${p===st.page?' aria-current="page"':''}>${N(p)}</button>`).join('')}
+    <button type="button" class="btn btn-sm" data-act="pg" data-id="${id}" data-p="${st.page+1}" aria-label="${t.next}"${st.page>=pages?' disabled':''}>›</button></div></div>
+  </div>`;
+}
+function exportCols(id){const T2=TBL[id];return T2.cols.filter(c=>c.x!==false)}
+function exportXls(id){
+  const T2=TBL[id]; if(!T2) return;
+  const cols=exportCols(id);
+  const aoa=[cols.map(c=>c.l.replace(/<[^>]+>/g,''))].concat(T2.rows.map(r=>cols.map(c=>{const v=c.v(r);return v==null?'':v})));
+  if(T2.foot){const f=T2.foot;aoa.push(T2.cols.map((c,i)=>c.x===false?null:f[i]).filter((_,i)=>T2.cols[i].x!==false).map(v=>v==null?'':v))}
+  const fname=`${T2.title} ${iso(TODAY)}`.replace(/[\\/:*?"<>|]/g,'-');
+  if(window.XLSX){
+    const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=cols.map(()=>({wch:18}));
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Sheet1'); XLSX.writeFile(wb,fname+'.xlsx'); toast(t.xlsDone);
+  } else {
+    const csv='﻿'+aoa.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=fname+'.csv'; document.body.appendChild(a); a.click(); a.remove(); toast(t.csvDone);
+  }
+}
+function exportPdf(id){
+  const T2=TBL[id]; if(!T2) return;
+  const cols=exportCols(id);
+  const txt=v=>v==null?'':typeof v==='number'?N(v,2):esc(v);
+  let el=document.getElementById('print-area'); if(!el){el=document.createElement('div');el.id='print-area';document.body.appendChild(el)}
+  el.innerHTML=`<h1>${esc(t.brand)} · ${esc(T2.title)}</h1><p>${esc(t.printedOn(TODAY.toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})))}</p>
+  <table><thead><tr>${cols.map(c=>`<th class="${c.r?'r':''}">${c.l}</th>`).join('')}</tr></thead><tbody>${T2.rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.r?'r':''}">${txt(c.v(r))}</td>`).join('')}</tr>`).join('')}</tbody>
+  ${T2.foot?`<tfoot><tr>${T2.cols.map((c,i)=>c.x===false?null:`<td class="${c.r?'r':''}"><b>${T2.foot[i]==null?'':esc(T2.foot[i])}</b></td>`).filter(Boolean).join('')}</tr></tfoot>`:''}</table>`;
+  document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done); setTimeout(done,60000);
+  try{window.print();toast(t.printed)}catch(e){done()}
+}
 
 /* ---------- charts ---------- */
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));const m=v/p;return (m<=2?2:m<=5?5:10)*p}
@@ -442,13 +601,14 @@ function chartEff(){
   const rows=DREDGERS.map(dr=>({dr,...effStats(dr)}));
   const max=Math.max(140,...rows.map(r=>Math.max(r.recent,r.base)))*1.05;
   return `<div class="bars">${rows.map(r=>{const bad=r.recent&&r.recent<r.base*.88;const w=Math.min(100,r.recent/max*100),b=Math.min(100,r.base/max*100);
-    return `<div class="bar-row"><span>${esc(nm(r.dr.name))}</span><div class="meter" style="position:relative;overflow:visible"><i style="width:${w}%;background:var(${bad?'--bad':'--river'});border-radius:3px"></i><span style="position:absolute;left:${b}%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></span></div><span class="num ${bad?'down':''}">${r.recent?N(r.recent):'–'}</span></div>`}).join('')}</div>`;
+    return `<div class="bar-row"><span>${esc(nm(r.dr.name))}</span><div class="meter" style="position:relative;overflow:visible"><i style="width:${w}%;background:var(${bad?'--bad':'--river'});border-radius:3px"></i><span style="position:absolute;left:${b}%;top:-3px;bottom:-3px;width:2px;background:var(--sand)"></span></div><span class="num ${bad?'down':''}">${r.recent?N(r.recent):'–'}</span></div>`}).join('')}</div>`;
 }
 
 /* ---------- views ---------- */
-const head=v=>`<div class="top"><div><h1>${t.nav[v]}</h1><p>${t.sub[v]}</p></div><div class="top-r"><span class="chip">${t.demo}</span><span class="muted">${TODAY.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</span><div class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="bn" aria-pressed="${S.lang==='bn'}">বাংলা</button><button type="button" data-act="lang" data-v="en" aria-pressed="${S.lang==='en'}">English</button></div></div></div>`;
-const statusPill=dr=>isRepair(dr)?`<span class="pill p-bad">${t.st.repair}</span>`:`<span class="pill p-good">${t.st.run}</span>`;
-const kindPill=k=>`<span class="pill k-${k}">${t.kindShort[k]}</span>`;
+const isDark=()=>S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const head=v=>`<div class="top"><div><h1>${t.nav[v]}</h1><p>${t.sub[v]}</p></div><div class="top-r"><span class="chip">${t.demo}</span><span class="muted">${TODAY.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</span>
+  <button type="button" class="theme-btn" data-act="theme" aria-label="${t.themeTo}">${isDark()?ICO.sun+t.themeLight:ICO.moon+t.themeDark}</button>
+  <div class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="bn" aria-pressed="${S.lang==='bn'}">বাংলা</button><button type="button" data-act="lang" data-v="en" aria-pressed="${S.lang==='en'}">English</button></div></div></div>`;
 const delta=(a,b)=>{if(!b)return '';const p=pct(a,b);return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${N(Math.abs(p))}%</span> ${t.vsY}`};
 const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`).join('');
 
@@ -471,7 +631,7 @@ V.dashboard=()=>{
   </div>
   <div class="grid g2">
     <div class="panel"><div class="panel-h"><h2>${t.fleet}</h2><a href="#dredgers" class="btn btn-sm">${t.nav.dredgers} →</a></div>
-      <div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(nm(dr.loc))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusPill(dr)}</div>`}).join('')}</div></div>
+      <div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(nm(dr.loc))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
     <div class="panel"><div class="panel-h"><h2>${t.ch_eff}</h2><small>${t.u_eff}</small></div>${chartEff()}<p class="note">${t.ch_effNote}</p></div>
   </div>`;
 };
@@ -479,7 +639,6 @@ V.dashboard=()=>{
 V.project=()=>{
   const p=project();
   const eta=p.days?new Date(TODAY.getTime()+p.days*DAY).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}):'–';
-  // ledger: oldest first to compute balance, shown newest first
   const unl=S.logs.filter(l=>!isLoadLog(l)&&l.date>=S.proj.start);
   const byDay={};unl.forEach(l=>{const d=byDay[l.date]||(byDay[l.date]={vol:0,trips:0});d.vol+=l.vol;d.trips+=l.trips});
   const rows=[{date:S.proj.start,desc:t.pj_open,plus:S.proj.total,minus:0,o:0}];
@@ -488,19 +647,23 @@ V.project=()=>{
   rows.sort((a,b)=>a.date.localeCompare(b.date)||a.o-b.o);
   let bal=0;rows.forEach(r=>{bal+=r.plus-r.minus;r.bal=bal});
   rows.reverse();
+  const cols=[
+    {l:t.date,v:r=>r.date,h:r=>dt(r.date)},
+    {l:t.pj_desc,v:r=>r.desc},
+    {l:t.pj_plus,r:1,v:r=>r.plus,h:r=>r.plus?`<span class="up">+${N(r.plus)}</span>`:''},
+    {l:t.pj_minus,r:1,v:r=>r.minus,h:r=>r.minus?`<span class="down">−${N(r.minus)}</span>`:''},
+    {l:t.pj_bal,r:1,v:r=>r.bal,h:r=>`<b>${N(r.bal)}</b>`}
+  ];
   return head('project')+`
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.pj_total}</span><span class="val num">${N(S.proj.total)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_start}: ${dt(S.proj.start)}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.pj_done}</span><span class="val num up">${N(p.delivered-p.adj)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_perDay(N(p.pace))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.pj_done}</span><span class="val num">${N(p.delivered-p.adj)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_perDay(N(p.pace))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.pj_left}</span><span class="val num ${p.left<0?'down':''}">${N(p.left)}<small>${t.u_cft}</small></span><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.pj_eta}</span><span class="val num" style="font-size:1.3rem">${eta}</span></div>
   </div>
   <div class="panel"><div class="prog big"><i style="width:${p.done}%"></i></div></div>
   <div class="grid g-wide">
-    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2><small>${N(rows.length)}</small></div>
-      <div class="tablewrap" style="max-height:520px;overflow:auto"><table class="data"><thead><tr><th>${t.date}</th><th>${t.pj_desc}</th><th class="r">${t.pj_plus}</th><th class="r">${t.pj_minus}</th><th class="r">${t.pj_bal}</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td>${dt(r.date)}</td><td>${esc(r.desc)}</td><td class="r up">${r.plus?'+'+N(r.plus):''}</td><td class="r down">${r.minus?'−'+N(r.minus):''}</td><td class="r"><b>${N(r.bal)}</b></td></tr>`).join('')}
-      </tbody></table></div></div>
+    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2></div>${table('ledger',t.pj_ledger,cols,rows)}</div>
     <div class="panel"><h2>${t.pj_adj}</h2><p class="note">${t.pj_adjHint}</p>
       <form class="f" id="adj-form" novalidate>
         <div class="fld"><label for="a-sign">${t.pj_sign}</label><select id="a-sign"><option value="1">${t.pj_signP}</option><option value="-1">${t.pj_signM}</option></select></div>
@@ -520,6 +683,16 @@ V.dredgers=()=>{
   const L=inLast(S.logs.filter(l=>l.dr===dr.id),30).sort((a,b)=>b.date.localeCompare(a.date));
   const s=effStats(dr), crew=S.workers.filter(w=>w.dr===dr.id);
   const svcLeft=dr.svc-dr.eng;
+  const cols=[
+    {l:t.date,v:l=>l.date,h:l=>dt(l.date)},
+    {l:t.bh,v:l=>bhTxt(l),h:l=>bhCell(l)},
+    {l:t.trips,r:1,v:l=>l.trips},
+    {l:t.vol[dr.kind],r:1,v:l=>l.vol},
+    {l:t.fuel,r:1,v:l=>l.fuel},
+    {l:t.eff,r:1,v:l=>Math.round(effOf(l))},
+    {l:t.bill,r:1,v:l=>Math.round(billOf(l)),h:l=>TK(billOf(l))},
+    {l:t.status,v:l=>t.stl.en[l.st],h:l=>statusSel('en',l.id,l.st)}
+  ];
   return head('dredgers')+`
   <div class="cards">${DREDGERS.map(d=>{const l=logsOn(0).find(x=>x.dr===d.id);const left=d.svc-d.eng;return `<button type="button" class="dcard" data-act="sel" data-id="${d.id}" aria-pressed="${d.id===dr.id}">
     <div class="panel-h"><span class="nm">${esc(nm(d.name))}</span>${statusPill(d)}</div>
@@ -540,12 +713,12 @@ V.dredgers=()=>{
     <div class="fld"><label for="d-eff">${t.d_eff}</label><input id="d-eff" type="number" min="1" value="100"></div>
     <div class="fld"><label for="d-eng">${t.d_eng}</label><input id="d-eng" type="number" min="0" value="0"></div>
     <div class="fld"><label for="d-svc">${t.d_svc}</label><input id="d-svc" type="number" min="0" value="250"></div>
-    <div class="fld"><label for="d-status">${t.d_status}</label><select id="d-status"><option value="run">${t.st.run}</option><option value="repair">${t.st.repair}</option></select></div>
+    <div class="fld"><label for="d-status">${t.d_status}</label><select id="d-status">${Object.keys(STC.dr).map(k=>`<option value="${k}">${t.stl.dr[k]}</option>`).join('')}</select></div>
     <p class="note fld wide">${t.d_effHint}</p>
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.d_save}</button><button class="btn" type="button" data-act="cancelnewdr">${t.d_cancel}</button><span class="down" id="d-err" aria-live="polite"></span></div>
   </form></div>`:''}
   <div class="panel">
-    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2>${statusPill(dr)}</div>
+    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>
     <div class="kv">
       <div><span>${t.loc}</span><b>${esc(nm(dr.loc))}</b></div>
       <div><span>${t.pipe}</span><b>${N(dr.pipe)} ${t.u_in}</b></div>
@@ -559,11 +732,9 @@ V.dredgers=()=>{
   <div class="grid g-wide">
     <div class="panel"><h2>${t.history}</h2>
       ${isRepair(dr)?`<p class="note">${t.noLog}</p>`:!L.length?`<p class="note">${t.d_noLogYet} <a href="#entry">${t.nav.entry} →</a></p>`:''}
-      <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.bh}</th><th class="r">${t.trips}</th><th class="r">${t.vol[dr.kind]}</th><th class="r">${t.fuel}</th><th class="r">${t.eff}</th><th class="r">${t.bill}</th></tr></thead><tbody>
-      ${L.map(l=>{const e=l.fuel?l.vol/l.fuel:0,bad=e&&e<s.base*.88;return `<tr class="${bad?'warnrow':''}"><td>${dt(l.date)}</td><td>${bhList(l)}</td><td class="r">${N(l.trips)}</td><td class="r">${N(l.vol)}</td><td class="r">${N(l.fuel)}</td><td class="r">${N(e)}</td><td class="r">${TK(billOf(l))}</td></tr>`}).join('')}
-      </tbody><tfoot><tr><td colspan="2">${t.total}</td><td class="r">${N(sum(L,'trips'))}</td><td class="r">${N(sum(L,'vol'))}</td><td class="r">${N(sum(L,'fuel'))}</td><td></td><td class="r">${TK(L.reduce((a,l)=>a+billOf(l),0))}</td></tr></tfoot></table></div></div>
+      ${table('drh-'+dr.id,`${nm(dr.name)} · ${t.history}`,cols,L,{rowCls:l=>effOf(l)&&effOf(l)<s.base*.88?'warnrow':'',foot:R=>[t.total,null,N(sum(R,'trips')),N(sum(R,'vol')),N(sum(R,'fuel')),null,TK(R.reduce((a,l)=>a+billOf(l),0)),null]})}</div>
     <div class="panel"><h2>${t.crew}</h2>
-      <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${esc(nm(w.name))}</b><small>${t.roles[w.role]}</small></div><small>${esc(nm(TASKS[w.task]||w.task))}</small><span class="pill ${{todo:'p-mute',doing:'p-warn',done:'p-good'}[w.ts]}">${t.ts[w.ts]}</span></div>`).join('')}</div></div>
+      <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${esc(nm(w.name))}</b><small>${t.roles[w.role]}</small></div><small>${esc(nm(TASKS[w.task]||w.task))}</small>${statusSel('ts',w.id,w.ts,nm(w.name))}</div>`).join('')}</div></div>
   </div>`;
 };
 
@@ -572,18 +743,29 @@ V.bulkheads=()=>{
   const days=[];for(let i=13;i>=0;i--)days.push(iso(dOff(i)));
   const U=S.logs.filter(l=>!isLoadLog(l));
   const tripOn=(id,d)=>U.filter(l=>l.date===d).reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
+  const PS={full:'ok',part:'warn',none:'bad'};
+  const cols=[
+    {l:t.bh,v:r=>r.name,h:r=>`<b>${esc(r.name)}</b>`},
+    {l:t.status,v:r=>t.stl.bh[r.st],h:r=>statusSel('bh',r.id,r.st,r.name)},
+    {l:t.h_cap,r:1,v:r=>r.cap},
+    {l:t.h_rate,r:1,v:r=>r.rate,h:r=>TKr(r.rate)},
+    {l:t.trips,r:1,v:r=>r.trips,h:r=>`<b>${N(r.trips)}</b>`},
+    {l:t.h_qty,r:1,v:r=>r.qty},
+    {l:t.bill,r:1,v:r=>Math.round(r.bill),h:r=>`<b>${TK(r.bill)}</b>`},
+    {l:t.h_paid,r:1,v:r=>r.paid,h:r=>TK(r.paid)},
+    {l:t.h_left,r:1,v:r=>Math.round(r.due),h:r=>TK(r.due)},
+    {l:t.billStatus,v:r=>t.paidStatus[r.ps],h:r=>`<span class="pill s-${PS[r.ps]}">${t.paidStatus[r.ps]}</span>`},
+    {l:t.h_recv,nosort:1,x:false,v:()=>'',h:r=>r.due>0?`<div class="inline"><input id="pay-${r.id}" type="number" min="0" value="${Math.round(r.due)}" aria-label="${t.h_recv}: ${esc(r.name)}"><button type="button" class="btn btn-sm" data-act="bhpay" data-id="${r.id}">${t.h_recv}</button></div>`:'–'}
+  ];
   return head('bulkheads')+`
   <div class="grid g4">
-    <div class="panel kpi"><span class="lbl">${t.h_count}</span><span class="val num">${N(BULKS.length)}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.h_count}</span><span class="val num">${N(BULKS.length)}</span><span class="sub">${N(rows.filter(r=>r.st==='run').length)} ${t.stl.bh.run}</span></div>
     <div class="panel kpi"><span class="lbl">${t.h_trips}</span><span class="val num">${N(sum(rows,'trips'))}</span><span class="sub">${N(sum(rows,'qty'))} ${t.u_cft}</span></div>
     <div class="panel kpi"><span class="lbl">${t.h_bill}</span><span class="val num">${TK(sum(rows,'bill'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.h_due}</span><span class="val num down">${TK(sum(rows,'due'))}</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads} · ${t.r_days(N(30))}</h2><small>${t.h_formula}</small></div>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.bh}</th><th class="r">${t.h_cap}</th><th class="r">${t.h_rate}</th><th class="r">${t.trips}</th><th class="r">${t.h_qty}</th><th class="r">${t.bill}</th><th class="r">${t.h_paid}</th><th class="r">${t.h_left}</th><th>${t.h_recv}</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="r">${N(r.cap)}</td><td class="r">${TKr(r.rate)}</td><td class="r"><b>${N(r.trips)}</b></td><td class="r">${N(r.qty)}</td><td class="r"><b>${TK(r.bill)}</b></td><td class="r">${TK(r.paid)}</td><td class="r">${r.due>0?`<span class="pill ${r.due>r.bill*.3?'p-bad':'p-warn'}">${TK(r.due)}</span>`:`<span class="pill p-good">${TK(0)}</span>`}</td>
-   <td>${r.due>0?`<div class="inline"><input id="pay-${r.id}" type="number" min="0" value="${Math.round(r.due)}" aria-label="${t.h_recv}"><button type="button" class="btn btn-sm" data-act="bhpay" data-id="${r.id}">${t.h_recv}</button></div>`:'–'}</td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="3">${t.total}</td><td class="r">${N(sum(rows,'trips'))}</td><td class="r">${N(sum(rows,'qty'))}</td><td class="r">${TK(sum(rows,'bill'))}</td><td class="r">${TK(sum(rows,'paid'))}</td><td class="r">${TK(sum(rows,'due'))}</td><td></td></tr></tfoot></table></div></div>
+  ${table('bulk',`${t.nav.bulkheads} · ${t.r_days(N(30))}`,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'paid')),TK(sum(R,'due')),null,null]})}</div>
   <div class="grid g-wide">
     <div class="panel"><h2>${t.h_daily}</h2>
       <div class="tablewrap"><table class="data trips"><thead><tr><th>${t.bh}</th>${days.map(d=>`<th class="r">${new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric'})}</th>`).join('')}</tr></thead><tbody>
@@ -600,7 +782,23 @@ V.bulkheads=()=>{
 };
 
 V.entry=()=>{
-  const recent=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,12);
+  let all=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(S.ef!=='all') all=S.ef==='pending'?all.filter(l=>l.st!=='ok'):all.filter(l=>kindOf(l.dr)===S.ef);
+  const cols=[
+    {l:t.date,v:l=>l.date,h:l=>dt(l.date)},
+    {l:t.dredger,v:l=>drName(l.dr)},
+    {l:t.d_kind,v:l=>t.kindShort[kindOf(l.dr)],h:l=>kindPill(kindOf(l.dr))},
+    {l:t.bh,v:l=>bhTxt(l),h:l=>bhCell(l)},
+    {l:t.trips,r:1,v:l=>l.trips},
+    {l:t.qty,r:1,v:l=>l.vol},
+    {l:t.fuel,r:1,v:l=>l.fuel},
+    {l:t.eff,r:1,v:l=>Math.round(effOf(l))},
+    {l:t.bill,r:1,v:l=>Math.round(billOf(l)),h:l=>TK(billOf(l))},
+    {l:t.status,v:l=>t.stl.en[l.st],h:l=>statusSel('en',l.id,l.st)},
+    {l:t.note,v:l=>l.note||''}
+  ];
+  const nPend=S.logs.filter(l=>l.st!=='ok').length;
+  const tools=`<div class="filt" role="group">${[['all',t.allKinds],['load',t.kindShort.load],['unload',t.kindShort.unload],['pending',`${t.stl.en.pending} (${N(nPend)})`]].map(([k,l])=>`<button type="button" data-act="ef" data-v="${k}" aria-pressed="${S.ef===k}">${l}</button>`).join('')}</div>`;
   return head('entry')+`
   <div class="panel"><div class="panel-h"><h2>${t.e_title}</h2><small>${t.e_hint}</small></div>
   <form class="f" id="entry-form" novalidate>
@@ -615,40 +813,37 @@ V.entry=()=>{
     <div class="fld wide"><div class="check" id="e-check" aria-live="polite"></div><div class="check" id="e-bill" style="margin-top:8px"></div></div>
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.e_save}</button></div>
   </form></div>
-  <div class="panel"><h2>${t.e_recent}</h2>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.dredger}</th><th>${t.d_kind}</th><th>${t.bh}</th><th class="r">${t.trips}</th><th class="r">${t.qty}</th><th class="r">${t.fuel}</th><th class="r">${t.bill}</th><th>${t.note}</th></tr></thead><tbody>
-  ${recent.map(l=>`<tr><td>${dt(l.date)}</td><td>${esc(drName(l.dr))}</td><td>${kindPill(kindOf(l.dr))}</td><td>${bhList(l)}</td><td class="r">${N(l.trips)}</td><td class="r">${N(l.vol)}</td><td class="r">${N(l.fuel)}</td><td class="r">${TK(billOf(l))}</td><td>${esc(l.note)}</td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  <div class="panel"><div class="panel-h"><h2>${t.allEntries}</h2></div>
+  ${table('entries',t.allEntries,cols,all,{tools,rowCls:l=>l.st==='flag'?'warnrow':''})}</div>`;
 };
 function entryCheck(){
   const el=document.getElementById('e-check'), be=document.getElementById('e-bill'); if(!el) return;
   const g=id=>+document.getElementById(id).value||0;
   const dr=drOf(g('e-dr')), vol=g('e-vol'), fuel=g('e-fuel');
   be.textContent=vol&&dr?t.e_bill(TK(vol*dr.rate),N(vol),TKr(dr.rate)):'';
-  if(!vol||!fuel){el.className='check';el.textContent=t.e_err;return}
+  if(!vol||!fuel){el.className='check';el.textContent=t.e_err;return 'none'}
   const e=vol/fuel, b=effStats(dr).base;
-  if(e<b*.88){el.className='check bad';el.textContent=t.e_bad(N(e),N(b),N(pct(b,e)))}
-  else{el.className='check ok';el.textContent=t.e_ok(N(e),N(b))}
+  if(e<b*.88){el.className='check bad';el.textContent=t.e_bad(N(e),N(b),N(pct(b,e)));return 'bad'}
+  el.className='check ok';el.textContent=t.e_ok(N(e),N(b));return 'ok';
 }
 
 V.workers=()=>{
   const list=S.workers.filter(w=>S.wf==='all'||String(w.dr)===String(S.wf));
-  const tsCls={todo:'p-mute',doing:'p-warn',done:'p-good'};
   const opts=[['all',t.all],['0',t.office],...DREDGERS.map(d=>[String(d.id),nm(d.name)])];
+  const cols=[
+    {l:t.w_name,v:w=>nm(w.name),h:w=>`<b>${esc(nm(w.name))}</b>`},
+    {l:t.w_role,v:w=>t.roles[w.role]},
+    {l:t.dredger,v:w=>drName(w.dr)},
+    {l:t.w_task,v:w=>nm(TASKS[w.task]||w.task)},
+    {l:t.w_status,v:w=>t.stl.ts[w.ts],h:w=>statusSel('ts',w.id,w.ts,nm(w.name))}
+  ];
+  const tools=`<select id="w-filter" aria-label="${t.filter}" class="pager-sel" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px">${opt(opts,S.wf)}</select>`;
   return head('workers')+`
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.w_total}</span><span class="val num">${N(S.workers.length)}</span></div>
     ${['todo','doing','done'].map(k=>`<div class="panel kpi"><span class="lbl">${t.w_tasks}: ${t.ts[k]}</span><span class="val num">${N(S.workers.filter(w=>w.ts===k).length)}</span></div>`).join('')}
   </div>
-  <div class="panel">
-    <div class="panel-h"><h2>${t.w_list} · ${N(list.length)}</h2>
-      <div class="fld" style="flex-direction:row;align-items:center;gap:8px"><label for="w-filter">${t.filter}</label><select id="w-filter" style="width:auto">${opt(opts,S.wf)}</select></div></div>
-    <div class="tablewrap"><table class="data"><thead><tr><th>${t.w_name}</th><th>${t.w_role}</th><th>${t.dredger}</th><th>${t.w_task}</th><th>${t.w_status}</th></tr></thead><tbody>
-    ${list.map(w=>`<tr><td><b>${esc(nm(w.name))}</b></td><td>${t.roles[w.role]}</td><td>${esc(drName(w.dr))}</td>
-      <td>${esc(nm(TASKS[w.task]||w.task))}</td>
-      <td><button type="button" class="taskbtn" data-act="task" data-id="${w.id}" title="${t.taskHint}"><span class="pill ${tsCls[w.ts]}">${t.ts[w.ts]}</span></button></td></tr>`).join('')}
-    </tbody></table></div><p class="note">${t.taskHint}</p>
-  </div>
+  <div class="panel"><div class="panel-h"><h2>${t.w_list}</h2></div>${table('workers',t.w_list,cols,list,{tools})}</div>
   <div class="panel"><h2>${t.w_add}</h2>
   <form class="f" id="worker-form" novalidate>
     <div class="fld"><label for="w-name">${t.w_name}</label><input id="w-name" type="text" required></div>
@@ -664,17 +859,25 @@ V.workers=()=>{
 V.payroll=()=>{
   const rows=S.workers.map(w=>({w,...pay(w)}));
   const tot=sum(rows,'net'),pd=sum(rows.filter(r=>r.w.paid),'net');
+  const cols=[
+    {l:t.w_name,v:r=>nm(r.w.name),h:r=>`<b>${esc(nm(r.w.name))}</b>`},
+    {l:t.w_role,v:r=>t.roles[r.w.role]},
+    {l:t.dredger,v:r=>drName(r.w.dr)},
+    {l:t.p_rate,r:1,v:r=>r.w.rate,h:r=>`${TK(r.w.rate)}${r.w.type==='day'?t.p_perDay:t.p_perMonth}`},
+    {l:t.p_days,r:1,v:r=>r.w.days==null?'':r.w.days,h:r=>r.w.days==null?'–':r.w.paid?N(r.w.days):`<input class="daysin" id="days-${r.w.id}" type="number" min="0" max="31" value="${r.w.days}" aria-label="${t.p_days}: ${esc(nm(r.w.name))}">`},
+    {l:t.p_gross,r:1,v:r=>r.gross,h:r=>TK(r.gross)},
+    {l:t.p_adv,r:1,v:r=>r.w.adv,h:r=>r.w.adv?'−'+TK(r.w.adv):'–'},
+    {l:t.p_net,r:1,v:r=>r.net,h:r=>`<b>${TK(r.net)}</b>`},
+    {l:t.status,v:r=>r.w.paid?t.p_paid:t.p_due,h:r=>r.w.paid?`<span class="pill s-ok">${t.p_paid}</span>`:`<button type="button" class="btn btn-sm" data-act="paysal" data-id="${r.w.id}">${t.p_pay}</button>`}
+  ];
   return head('payroll')+`
   <div class="grid g3">
     <div class="panel kpi"><span class="lbl">${t.p_totalNet}</span><span class="val num">${TK(tot)}</span><span class="sub">${prevMonth()} ${t.p_month}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.p_paidSum}</span><span class="val num up">${TK(pd)}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.p_paidSum}</span><span class="val num">${TK(pd)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.p_due}</span><span class="val num ${tot-pd>0?'down':''}">${TK(tot-pd)}</span></div>
   </div>
-  <div class="panel"><div class="panel-h"><h2>${prevMonth()}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="pill p-good">${t.p_allDone}</span>`}</div>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.w_name}</th><th>${t.w_role}</th><th>${t.dredger}</th><th class="r">${t.p_rate}</th><th class="r">${t.p_days}</th><th class="r">${t.p_gross}</th><th class="r">${t.p_adv}</th><th class="r">${t.p_net}</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(nm(r.w.name))}</b></td><td>${t.roles[r.w.role]}</td><td>${esc(drName(r.w.dr))}</td><td class="r">${TK(r.w.rate)}${r.w.type==='day'?t.p_perDay:t.p_perMonth}</td><td class="r">${r.w.days==null?'–':r.w.paid?N(r.w.days):`<input class="daysin" id="days-${r.w.id}" type="number" min="0" max="31" value="${r.w.days}" aria-label="${t.p_days}: ${esc(nm(r.w.name))}">`}</td><td class="r">${TK(r.gross)}</td><td class="r">${r.w.adv?'−'+TK(r.w.adv):'–'}</td><td class="r"><b>${TK(r.net)}</b></td>
-    <td>${r.w.paid?`<span class="pill p-good">${t.p_paid}</span>`:`<button type="button" class="btn btn-sm" data-act="paysal" data-id="${r.w.id}">${t.p_pay}</button>`}</td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="5">${t.total}</td><td class="r">${TK(sum(rows,'gross'))}</td><td class="r">−${TK(sum(S.workers,'adv'))}</td><td class="r">${TK(tot)}</td><td></td></tr></tfoot></table></div>
+  <div class="panel"><div class="panel-h"><h2>${prevMonth()}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="pill s-ok">${t.p_allDone}</span>`}</div>
+  ${table('payroll',`${t.nav.payroll} · ${prevMonth()}`,cols,rows,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'−'+TK(R.reduce((a,r)=>a+r.w.adv,0)),TK(sum(R,'net')),null]})}
   <p class="note">${t.p_daysHint}</p></div>`;
 };
 
@@ -684,6 +887,13 @@ V.expenses=()=>{
   const tot=sum(in14,'amt');
   const byCat=Object.keys(t.cats).map(k=>[k,sum(in14.filter(e=>e.cat===k),'amt')]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   const mx=Math.max(1,...byCat.map(x=>x[1]));
+  const cols=[
+    {l:t.date,v:e=>e.date,h:e=>dt(e.date)},
+    {l:t.dredger,v:e=>drName(e.dr)},
+    {l:t.x_cat,v:e=>t.cats[e.cat]},
+    {l:t.note,v:e=>nm(e.note)},
+    {l:t.x_amt,r:1,v:e=>e.amt,h:e=>TK(e.amt)}
+  ];
   return head('expenses')+`
   <div class="grid g-wide">
     <div class="panel"><h2>${t.x_add}</h2>
@@ -697,12 +907,9 @@ V.expenses=()=>{
     </form></div>
     <div class="panel"><div class="panel-h"><h2>${t.x_byCat}</h2></div>
       <div class="kpi" style="display:flex;flex-direction:column"><span class="lbl">${t.x_total}</span><span class="val num">${TK(tot)}</span></div>
-      <div class="bars">${byCat.map(([k,v])=>`<div class="bar-row"><span>${t.cats[k]}</span><div class="meter"><i style="width:${v/mx*100}%;background:var(--sand)"></i></div><span class="num">${TK(v)}</span></div>`).join('')}</div></div>
+      <div class="bars">${byCat.map(([k,v])=>`<div class="bar-row"><span>${t.cats[k]}</span><div class="meter"><i style="width:${v/mx*100}%"></i></div><span class="num">${TK(v)}</span></div>`).join('')}</div></div>
   </div>
-  <div class="panel"><h2>${t.x_list}</h2>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.date}</th><th>${t.dredger}</th><th>${t.x_cat}</th><th>${t.note}</th><th class="r">${t.x_amt}</th></tr></thead><tbody>
-  ${L.map(e=>`<tr><td>${dt(e.date)}</td><td>${esc(drName(e.dr))}</td><td>${t.cats[e.cat]}</td><td>${esc(nm(e.note))}</td><td class="r">${TK(e.amt)}</td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  <div class="panel"><div class="panel-h"><h2>${t.x_list}</h2></div>${table('expenses',t.x_list,cols,L,{foot:R=>[t.total,null,null,null,TK(sum(R,'amt'))]})}</div>`;
 };
 
 function reportRows(){
@@ -719,7 +926,18 @@ function reportRows(){
 V.reports=()=>{
   const rows=reportRows(), T2=k=>sum(rows,k);
   const cost=T2('fuel')+T2('labor')+T2('other');
-  const dash=v=>v?v:'–';
+  const money=k=>r=>r[k]?TK(r[k]):'–';
+  const cols=[
+    {l:`${t.dredger} / ${t.bh}`,v:r=>r.name,h:r=>`<b>${esc(r.name)}</b>`},
+    {l:t.r_kind,v:r=>r.kind?t.kindShort[r.kind]:'',h:r=>kindPill(r.kind)},
+    {l:t.qty,r:1,v:r=>Math.round(r.vol),h:r=>r.oh?'–':N(r.vol)},
+    {l:`${t.fuel} (${t.u_l})`,r:1,v:r=>r.liters,h:r=>r.liters?N(r.liters):'–'},
+    {l:t.r_bill,r:1,v:r=>Math.round(r.bill),h:money('bill')},
+    {l:t.r_fuel,r:1,v:r=>Math.round(r.fuel),h:money('fuel')},
+    {l:t.r_labor,r:1,v:r=>Math.round(r.labor),h:money('labor')},
+    {l:t.r_other,r:1,v:r=>Math.round(r.other),h:money('other')},
+    {l:t.r_net,r:1,v:r=>Math.round(r.net),h:r=>`<b class="${r.net<0?'down':''}">${r.net<0?'−':''}${TK(Math.abs(r.net))}</b>`}
+  ];
   return head('reports')+`
   <div class="panel"><form class="f" id="rep-form" novalidate>
     <div class="fld"><label for="r-diesel">${t.r_diesel}</label><input id="r-diesel" type="number" step="1" min="0" value="${S.diesel}"></div>
@@ -728,12 +946,10 @@ V.reports=()=>{
   <div class="grid g3">
     <div class="panel kpi"><span class="lbl">${t.r_revAll}</span><span class="val num">${TK(T2('bill'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.r_costAll}</span><span class="val num">${TK(cost)}</span><span class="sub">${t.r_fuel} ${N(cost?T2('fuel')/cost*100:0)}%</span></div>
-    <div class="panel kpi"><span class="lbl">${t.r_netAll}</span><span class="val num ${T2('net')>=0?'up':'down'}">${TK(T2('net'))}</span><span class="sub">${N(T2('bill')?T2('net')/T2('bill')*100:0)}%</span></div>
+    <div class="panel kpi"><span class="lbl">${t.r_netAll}</span><span class="val num ${T2('net')<0?'down':''}">${TK(T2('net'))}</span><span class="sub">${N(T2('bill')?T2('net')/T2('bill')*100:0)}%</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${t.r_days(N(S.period))}</h2></div>
-  <div class="tablewrap"><table class="data"><thead><tr><th>${t.dredger} / ${t.bh}</th><th>${t.r_kind}</th><th class="r">${t.qty}</th><th class="r">${t.fuel} (${t.u_l})</th><th class="r">${t.r_bill}</th><th class="r">${t.r_fuel}</th><th class="r">${t.r_labor}</th><th class="r">${t.r_other}</th><th class="r">${t.r_net}</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.kind?kindPill(r.kind):''}</td><td class="r">${r.oh?'–':N(r.vol)}</td><td class="r">${dash(r.liters&&N(r.liters))}</td><td class="r">${r.oh?'–':TK(r.bill)}</td><td class="r">${dash(r.fuel&&TK(r.fuel))}</td><td class="r">${dash(r.labor&&TK(r.labor))}</td><td class="r">${dash(r.other&&TK(r.other))}</td><td class="r ${r.net>=0?'up':'down'}"><b>${r.net<0?'−':''}${TK(Math.abs(r.net))}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="3">${t.total}</td><td class="r">${N(T2('liters'))}</td><td class="r">${TK(T2('bill'))}</td><td class="r">${TK(T2('fuel'))}</td><td class="r">${TK(T2('labor'))}</td><td class="r">${TK(T2('other'))}</td><td class="r">${TK(T2('net'))}</td></tr></tfoot></table></div>
+  ${table('report',`${t.nav.reports} · ${t.r_days(N(S.period))}`,cols,rows,{foot:R=>[t.total,null,null,N(sum(R,'liters')),TK(sum(R,'bill')),TK(sum(R,'fuel')),TK(sum(R,'labor')),TK(sum(R,'other')),TK(sum(R,'net'))]})}
   <p class="note">${t.r_note}</p></div>`;
 };
 
@@ -751,8 +967,9 @@ const ICONS={
 };
 const VIEWS=Object.keys(ICONS);
 const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
+function applyTheme(){const r=document.documentElement;if(S.theme)r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme')}
 function render(){
-  t=T[S.lang];
+  t=T[S.lang]; applyTheme();
   document.documentElement.lang=S.lang;
   document.getElementById('brand-name').textContent=t.brand;
   document.getElementById('brand-sub').textContent=t.brandSub;
@@ -765,26 +982,32 @@ function render(){
   const a=document.querySelector('.nav a[aria-current]'); if(a&&a.scrollIntoView&&window.innerWidth<860) a.scrollIntoView({block:'nearest',inline:'center'});
 }
 let toastTimer;
-function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2600)}
+function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800)}
 function commit(msg){save();render();if(msg)toast(msg)}
 function keepFocus(id){const el=document.getElementById(id);if(el&&el.tagName==='INPUT'){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}}}
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]'); if(!b) return;
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
   const a=b.dataset.act, id=b.dataset.id;
   const W=()=>S.workers.find(w=>w.id===id);
   if(a==='lang'){S.lang=b.dataset.v;commit()}
-  else if(a==='reset'){S=seed(S.lang);syncDr();t=T[S.lang];commit(t.resetDone)}
+  else if(a==='theme'){S.theme=isDark()?'light':'dark';commit()}
+  else if(a==='reset'){S=seed(S.lang,S.theme);syncDr();t=T[S.lang];commit(t.resetDone)}
   else if(a==='newdr'){S.drForm=true;commit();const n=document.getElementById('d-name');if(n){n.scrollIntoView({block:'center'});n.focus()}}
   else if(a==='cancelnewdr'){S.drForm=false;commit()}
   else if(a==='sel'){S.sel=+id;commit()}
-  else if(a==='task'){const w=W();w.ts={todo:'doing',doing:'done',done:'todo'}[w.ts];commit()}
   else if(a==='paysal'){const w=W();w.paid=true;commit(t.p_done(nm(w.name)))}
   else if(a==='payall'){S.workers.forEach(w=>w.paid=true);commit(t.p_allDone)}
   else if(a==='bhpay'){const inp=document.getElementById('pay-'+id);const v=Math.max(0,+inp.value||0);if(!v)return;S.bhPaid[id]=(S.bhPaid[id]||0)+v;commit(t.h_done(bhName(id),TK(v)))}
+  else if(a==='ef'){S.ef=b.dataset.v;tbState('entries').page=1;commit()}
+  else if(a==='sort'){const st=tbState(id),i=+b.dataset.i;if(st.sort===i)st.dir=-st.dir;else{st.sort=i;st.dir=1}st.page=1;commit()}
+  else if(a==='pg'){tbState(id).page=Math.max(1,+b.dataset.p);commit()}
+  else if(a==='xls'){exportXls(id)}
+  else if(a==='pdf'){exportPdf(id)}
 });
 document.addEventListener('input',e=>{
   const id=e.target.id;
+  if(e.target.dataset&&e.target.dataset.tq){const st=tbState(e.target.dataset.tq);st.q=e.target.value;st.page=1;save();render();keepFocus(id);return}
   if(e.target.closest('#entry-form')){
     if(id==='e-bh'||id==='e-trips'){const b=bhOf(document.getElementById('e-bh').value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr}
     entryCheck();
@@ -795,17 +1018,28 @@ document.addEventListener('input',e=>{
   if(id==='pj-total'){const v=+e.target.value;if(v>0){S.proj.total=v;save();render();keepFocus(id)}}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='e-bh'){const b=bhOf(e.target.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
-  if(e.target.id==='w-filter'){S.wf=e.target.value;commit()}
-  if(e.target.classList.contains('daysin')){const w=S.workers.find(x=>'days-'+x.id===e.target.id);if(w){w.days=Math.min(31,Math.max(0,Math.round(+e.target.value||0)));commit()}}
+  const el=e.target;
+  if(el.dataset&&el.dataset.st){
+    const kind=el.dataset.st,id=el.dataset.id,v=el.value;let name='';
+    if(kind==='dr'){S.drSt[id]=v;name=nm(drOf(id).name)}
+    else if(kind==='bh'){S.bhSt[id]=v;name=bhName(id)}
+    else if(kind==='en'){const l=S.logs.find(x=>x.id===id);l.st=v;name=`${drName(l.dr)} · ${dt(l.date)}`}
+    else if(kind==='ts'){const w=S.workers.find(x=>x.id===id);w.ts=v;name=nm(w.name)}
+    commit(t.stChanged(name,t.stl[kind][v]));return;
+  }
+  if(el.dataset&&el.dataset.tsize){const st=tbState(el.dataset.tsize);st.size=+el.value;st.page=1;commit();return}
+  if(el.id==='e-bh'){const b=bhOf(el.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
+  if(el.id==='w-filter'){S.wf=el.value;tbState('workers').page=1;commit()}
+  if(el.classList.contains('daysin')){const w=S.workers.find(x=>'days-'+x.id===el.id);if(w){w.days=Math.min(31,Math.max(0,Math.round(+el.value||0)));commit()}}
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target, g=id=>document.getElementById(id).value;
   if(f.id==='entry-form'){
-    const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel){entryCheck();return}
+    const res=entryCheck();
+    const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel)return;
     const tr=+g('e-trips')||0;
-    S.logs.push({id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr?{[g('e-bh')]:tr}:{},note:g('e-note').trim()});
+    S.logs.push({id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr?{[g('e-bh')]:tr}:{},note:g('e-note').trim(),st:res==='bad'?'flag':'pending'});
     commit(t.e_saved);
   } else if(f.id==='worker-form'){
     const name=g('w-name').trim(); if(!name){document.getElementById('w-name').focus();return}
@@ -818,7 +1052,8 @@ document.addEventListener('submit',e=>{
   } else if(f.id==='dr-form'){
     const name=g('d-name').trim(); if(!name){document.getElementById('d-err').textContent=t.d_err;document.getElementById('d-name').focus();return}
     const id=Math.max(...DREDGERS.map(d=>d.id))+1, eng=+g('d-eng')||0;
-    S.newDr.push({id,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250),repair:g('d-status')==='repair'?1:0});
+    S.newDr.push({id,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250)});
+    S.drSt[id]=g('d-status');
     syncDr(); S.sel=id; S.drForm=false;
     commit(t.d_added(name));
   } else if(f.id==='bh-form'){
@@ -832,5 +1067,6 @@ document.addEventListener('submit',e=>{
   }
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!S.theme)render()});
 render();
 </script>
