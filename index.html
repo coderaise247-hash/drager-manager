@@ -7,7 +7,7 @@
   --bg:#f4f4f5; --surface:#ffffff; --sunk:#ededef; --ink:#111113; --muted:#68686e; --line:#e1e1e4;
   --river:#111113; --river-soft:#e8e8ea; --sand:#9a9aa1; --sand-soft:#efeff1;
   --good:#111113; --good-soft:#e8e8ea; --warn:#9a5800; --warn-soft:#fbeed6; --bad:#c0262d; --bad-soft:#fbe2e3;
-  --rail:#0c0c0e; --rail-ink:#f2f2f3; --rail-muted:#8c8c92; --rail-active:#232327; --mark:#ffffff;
+  --rail:#ffffff; --rail-ink:#111113; --rail-muted:#68686e; --rail-active:#ededef; --mark:#111113;
   --f-display:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif;
   --f-body:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:10px;
@@ -35,6 +35,7 @@ button,input,select{font:inherit;color:inherit}
 
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
 .rail{background:var(--rail);color:var(--rail-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px;padding-block:22px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;overflow-y:auto}
+.rail{border-right:1px solid var(--line)}
 .brand{display:flex;gap:10px;align-items:center}
 .brand svg{flex:none}
 .brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
@@ -45,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 .nav a[aria-current="page"]{background:var(--rail-active);box-shadow:inset 3px 0 0 var(--mark)}
 .nav svg{width:18px;height:18px;flex:none;opacity:.85}
 .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:.82rem;color:var(--rail-muted)}
-.rail-foot button{background:transparent;border:1px solid var(--rail-active);color:var(--rail-ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.rail-foot button{background:transparent;border:1px solid var(--line);color:var(--rail-ink);border-radius:8px;padding:6px 10px;cursor:pointer}
 
 .main{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
@@ -157,6 +158,7 @@ svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-bo
   .app{grid-template-columns:minmax(0,1fr)}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--rail)}
   .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;z-index:9;flex-direction:row;align-items:center;gap:12px;padding-block:10px;padding-right:max(16px,env(safe-area-inset-right,0px));overflow:visible}
+  .rail{border-right:0;border-bottom:1px solid var(--line)}
   .brand small,.rail-foot{display:none}
   .nav{flex-direction:row;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
   .nav a{padding:7px 10px}
