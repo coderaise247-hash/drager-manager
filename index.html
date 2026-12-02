@@ -1,6 +1,11 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dredger Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: black rail on the left for navigation, work area on the right; monochrome (black/white) with red and amber only for warnings; on phones the rail becomes a sticky tab strip */
 :root{
@@ -8,8 +13,8 @@
   --river:#111113; --river-soft:#e8e8ea; --sand:#9a9aa1; --sand-soft:#efeff1;
   --good:#111113; --good-soft:#e8e8ea; --warn:#9a5800; --warn-soft:#fbeed6; --bad:#c0262d; --bad-soft:#fbe2e3;
   --rail:#ffffff; --rail-ink:#111113; --rail-muted:#68686e; --rail-active:#ededef; --mark:#111113;
-  --f-display:"Baloo Da 2","Hind Siliguri",system-ui,sans-serif;
-  --f-body:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Inter","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -24,7 +29,7 @@
   --rail:#000000; --rail-ink:#f2f2f3; --rail-muted:#7c7c82; --rail-active:#1e1e21; --mark:#ffffff; color-scheme:dark}
 
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
 h1{font-size:1.65rem;font-weight:700}
@@ -103,6 +108,9 @@ table.data{width:100%;border-collapse:collapse;font-size:.9rem}
 
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:500}
 .btn:hover{border-color:var(--river)}
+.main a,.main a:visited{color:var(--ink)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+a.btn:hover{background:var(--sunk)}
 .btn-pri{background:var(--river);border-color:var(--river);color:var(--surface)}
 .btn-pri:hover{filter:brightness(1.08)}
 .btn-sm{padding:3px 9px;font-size:.82rem}
@@ -145,8 +153,7 @@ form.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));ga
 svg.chart{width:100%;height:auto;display:block}
 svg .ax{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
 svg .grid-l{stroke:var(--line);stroke-width:1}
-svg .bar{fill:var(--river);opacity:.5}
-svg .bar.now{opacity:1}
+svg .bar{fill:var(--river)}
 svg .bar.bad{fill:var(--bad);opacity:1}
 svg .base{stroke:var(--ink);stroke-width:2}
 svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-body)}
@@ -154,18 +161,29 @@ svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-bo
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font-weight:500;z-index:50;max-width:calc(100% - 32px)}
 
 @media (max-width:1050px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-wide{grid-template-columns:minmax(0,1fr)}}
+.mtop,.scrim,.drawer-x{display:none}
 @media (max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
-  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--rail)}
-  .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;z-index:9;flex-direction:row;align-items:center;gap:12px;padding-block:10px;padding-right:max(16px,env(safe-area-inset-right,0px));overflow:visible}
-  .rail{border-right:0;border-bottom:1px solid var(--line)}
-  .brand small,.rail-foot{display:none}
-  .nav{flex-direction:row;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
-  .nav a{padding:7px 10px}
-  .nav a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--mark)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:25;background:var(--surface)}
+  .mtop{display:flex;align-items:center;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .mtop .brand-m{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:1.1rem;font-weight:600;min-width:0}
+  .mtop .brand-m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .burger{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;cursor:pointer}
+  .burger svg,.drawer-x svg{width:20px;height:20px}
+  .rail{position:fixed;top:0;bottom:0;left:0;width:min(84vw,290px);height:auto;z-index:40;border-right:1px solid var(--line);
+    padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
+    transform:translateX(-102%);visibility:hidden;transition:transform .24s ease,visibility 0s linear .24s}
+  body.drawer-open .rail{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.35);transition:transform .24s ease}
+  .drawer-x{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;width:36px;height:36px;border:1px solid var(--line);background:transparent;color:var(--rail-ink);border-radius:9px;cursor:pointer}
+  .scrim{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.drawer-open .scrim{opacity:1;pointer-events:auto}
+  body.drawer-open{overflow:hidden}
+  .nav a{padding:11px 12px}
+  .main{padding-top:16px}
   .g3,.g2{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .val{font-size:1.35rem}.brand b{display:none}.bar-row{grid-template-columns:90px minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){.rail,.scrim{transition:none!important}}
+@media (max-width:520px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .val{font-size:1.35rem}.bar-row{grid-template-columns:90px minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:no-preference){.panel,.dcard{transition:border-color .15s}}
 .prog{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:4px}
 .prog i{display:block;height:100%;background:var(--river);border-radius:4px}
@@ -174,8 +192,8 @@ svg .lbl{fill:var(--ink);font-size:11.5px;font-weight:600;font-family:var(--f-bo
 .kpi-link:hover{border-color:var(--river)}
 .legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-svg .bar.ld{fill:var(--sand);opacity:.9}
-svg .bar.ul{fill:var(--river);opacity:.9}
+svg .bar.ld{fill:var(--sand)}
+svg .bar.ul{fill:var(--river)}
 .data.trips td,.data.trips th{padding:6px 5px}
 .pill.k-load{background:var(--sunk);color:var(--muted)}
 .pill.k-unload{background:var(--ink);color:var(--surface)}
@@ -201,9 +219,11 @@ svg .bar.ul{fill:var(--river);opacity:.9}
 .th-sort.on .ar{opacity:1}
 .tbl-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--muted)}
 .pager{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.pager select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 8px;margin-right:6px}
-.pager .btn{min-width:32px;padding:3px 8px}
-.pager .btn.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pager select{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:34px;padding:0 8px;margin-right:6px}
+.pager .btn{min-width:36px;height:34px;padding:0 10px;font-size:.95rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pager .btn.nav-b{font-weight:500;font-size:.88rem}
+.pg-of{color:var(--ink);font-weight:600}
+.pager .btn.on{background:var(--ink);color:var(--surface);border-color:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--ink)}
 .pager .btn:disabled{opacity:.4;cursor:default}
 .pager .gap{padding:0 4px}
 .filt{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -226,6 +246,24 @@ svg .bar.ul{fill:var(--river);opacity:.9}
 .theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 11px;cursor:pointer;font-weight:500}
 .theme-btn svg{width:15px;height:15px}
 .tbl table.data tbody tr.warnrow td{background:var(--bad-soft)}
+.ch-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.legend button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--ink)}
+.legend button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid currentColor}
+.sw.ld{background:var(--sand)}
+.sw.ul{background:var(--river)}
+.chart-box{position:relative}
+svg .hit{fill:transparent;cursor:pointer;outline:none}
+svg .hit.hot,svg .hit:focus-visible{fill:var(--sunk)}
+svg .bar{pointer-events:none;transition:opacity .12s}
+svg.hovering .bar{opacity:.28}
+svg.hovering .bar.hot{opacity:1}
+.ctip{position:absolute;top:4px;z-index:5;pointer-events:none;transform:translateX(-50%);background:var(--ink);color:var(--surface);border-radius:9px;padding:9px 11px;font-size:.8rem;line-height:1.5;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ctip b{display:block;margin-bottom:3px;font-size:.84rem}
+.ctip .row{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.ctip .row span:first-child{display:inline-flex;align-items:center;gap:6px}
+.ctip .dim{opacity:.65;margin-top:3px;font-size:.74rem}
+.ctip .sw.ul{background:var(--surface)}
 #print-area{display:none}
 @media print{
   body.printing .app,body.printing .toast,body.printing::before{display:none!important}
@@ -241,11 +279,14 @@ svg .bar.ul{fill:var(--river);opacity:.9}
 }
 </style>
 
+<header class="mtop"><button type="button" class="burger" id="burger" data-act="drawer" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="brand-m"><svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#232327"/><path d="M5 22c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2" stroke="#9a9aa1" stroke-width="2" fill="none"/><path d="M9 17h13l3-5h-5l-2 3H9z" fill="#ffffff"/><path d="M22 12l5-5" stroke="#ffffff" stroke-width="2"/></svg><span id="mbrand"></span></div></header>
+<div class="scrim" data-act="drawer-close"></div>
 <div class="app">
-  <aside class="rail">
+  <aside class="rail" id="rail">
     <div class="brand">
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#232327"/><path d="M5 22c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2" stroke="#9a9aa1" stroke-width="2" fill="none"/><path d="M9 17h13l3-5h-5l-2 3H9z" fill="#ffffff"/><path d="M22 12l5-5" stroke="#ffffff" stroke-width="2"/></svg>
       <div><b id="brand-name"></b><small id="brand-sub"></small></div>
+      <button type="button" class="drawer-x" id="drawer-x" data-act="drawer-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="rail-foot"><span id="role"></span><button type="button" id="reset-btn" data-act="reset"></button></div>
@@ -401,6 +442,9 @@ en:{
 }};
 
 Object.assign(T.bn,{
+ prevShort:'আগের',nextShort:'পরের',pageOf:(p,n)=>`পাতা ${p} / ${n}`,
+ ch_title:'লোড বনাম আনলোড',ch_diff:'পার্থক্য (লোড − আনলোড)',ch_click:'চাপ দিলে সেই দিনের এন্ট্রি দেখাবে',ch_hint:'কোনো দিনের ওপর মাউস রাখুন বা চাপুন। উপরের বোতাম দিয়ে লোড বা আনলোড লুকানো যায়।',
+ menu:'মেনু খুলুন',menuClose:'মেনু বন্ধ করুন',
  search:'খুঁজুন…',noRows:'কিছু পাওয়া যায়নি',showing:(a,b,n)=>`মোট ${n}টার মধ্যে ${a}–${b}`,perPage:'প্রতি পাতায়',rowsPer:n=>`${n}টা করে`,prev:'আগের পাতা',next:'পরের পাতা',
  xls:'Excel',pdf:'PDF',xlsDone:'Excel ফাইল নামানো হয়েছে',csvDone:'Excel-এ খোলার মতো CSV ফাইল নামানো হয়েছে',printed:'প্রিন্ট উইন্ডো খোলা হয়েছে, "Save as PDF" বাছুন',
  status:'অবস্থা',stChanged:(n,s)=>`${n}: অবস্থা এখন "${s}"`,
@@ -410,6 +454,9 @@ Object.assign(T.bn,{
  dredgerList:'ড্রেজারের তালিকা',repairDays:'মেরামতে',paidStatus:{full:'পরিশোধিত',part:'আংশিক',none:'বাকি'},billStatus:'বিলের অবস্থা',printedOn:d=>`প্রিন্টের তারিখ: ${d}`
 });
 Object.assign(T.en,{
+ prevShort:'Prev',nextShort:'Next',pageOf:(p,n)=>`Page ${p} of ${n}`,
+ ch_title:'Loaded vs unloaded',ch_diff:'Difference (load − unload)',ch_click:'Click to see that day\'s entries',ch_hint:'Hover or tap a day for details. Use the buttons above to hide load or unload.',
+ menu:'Open menu',menuClose:'Close menu',
  search:'Search…',noRows:'Nothing found',showing:(a,b,n)=>`${a}–${b} of ${n}`,perPage:'Rows per page',rowsPer:n=>`${n} rows`,prev:'Previous page',next:'Next page',
  xls:'Excel',pdf:'PDF',xlsDone:'Excel file downloaded',csvDone:'CSV file for Excel downloaded',printed:'Print window opened, choose "Save as PDF"',
  status:'Status',stChanged:(n,s)=>`${n}: status is now "${s}"`,
@@ -549,11 +596,11 @@ function table(id,title,cols,rows,o={}){
   <div class="tablewrap"><table class="data"><thead><tr>${cols.map((c,i)=>`<th class="${c.r?'r':''}">${c.nosort?c.l:`<button type="button" class="th-sort${st.sort===i?' on':''}" data-act="sort" data-id="${id}" data-i="${i}">${c.l}<span class="ar">${st.sort===i?(st.dir>0?'▲':'▼'):'↕'}</span></button>`}</th>`).join('')}</tr></thead>
   <tbody>${P.length?P.map(r=>`<tr class="${o.rowCls?o.rowCls(r):''}">${cols.map(c=>`<td class="${c.r?'r':''}">${cell(c,r)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">${t.noRows}</td></tr>`}</tbody>
   ${o.foot&&P.length?`<tfoot><tr>${o.foot(R).map((f,i)=>`<td class="${cols[i]&&cols[i].r?'r':''}">${f==null?'':esc(f)}</td>`).join('')}</tr></tfoot>`:''}</table></div>
-  <div class="tbl-foot"><span>${t.showing(N(total?start+1:0),N(Math.min(start+st.size,total)),N(total))}</span>
+  <div class="tbl-foot"><span>${t.showing(N(total?start+1:0),N(Math.min(start+st.size,total)),N(total))} · <b class="pg-of">${t.pageOf(N(st.page),N(pages))}</b></span>
     <div class="pager"><select data-tsize="${id}" aria-label="${t.perPage}">${[10,25,50].map(n=>`<option value="${n}"${n===st.size?' selected':''}>${t.rowsPer(N(n))}</option>`).join('')}</select>
-    <button type="button" class="btn btn-sm" data-act="pg" data-id="${id}" data-p="${st.page-1}" aria-label="${t.prev}"${st.page<=1?' disabled':''}>‹</button>
+    <button type="button" class="btn btn-sm nav-b" data-act="pg" data-id="${id}" data-p="${st.page-1}" aria-label="${t.prev}"${st.page<=1?' disabled':''}>‹ ${t.prevShort}</button>
     ${pageNums(st.page,pages).map(p=>p==='…'?'<span class="gap">…</span>':`<button type="button" class="btn btn-sm${p===st.page?' on':''}" data-act="pg" data-id="${id}" data-p="${p}"${p===st.page?' aria-current="page"':''}>${N(p)}</button>`).join('')}
-    <button type="button" class="btn btn-sm" data-act="pg" data-id="${id}" data-p="${st.page+1}" aria-label="${t.next}"${st.page>=pages?' disabled':''}>›</button></div></div>
+    <button type="button" class="btn btn-sm nav-b" data-act="pg" data-id="${id}" data-p="${st.page+1}" aria-label="${t.next}"${st.page>=pages?' disabled':''}>${t.nextShort} ›</button></div></div>
   </div>`;
 }
 function exportCols(id){const T2=TBL[id];return T2.cols.filter(c=>c.x!==false)}
@@ -587,18 +634,62 @@ function exportPdf(id){
 
 /* ---------- charts ---------- */
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));const m=v/p;return (m<=2?2:m<=5?5:10)*p}
+let CH=[];
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));const m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
 function chartDaily(){
-  const days=[];for(let i=13;i>=0;i--){const L=logsOn(i);days.push({i,label:dt(iso(dOff(i))),a:sum(L.filter(isLoadLog),'vol'),b:sum(L.filter(l=>!isLoadLog(l)),'vol')})}
-  const W=640,H=230,pl=52,pr=8,pt=12,pb=28,max=niceMax(Math.max(1,...days.map(d=>Math.max(d.a,d.b))));
-  const bw=(W-pl-pr)/days.length, y=v=>pt+(H-pt-pb)*(1-v/max);
+  const nd=S.chartDays||14, hide=S.chartHide||{};
+  const days=[];
+  for(let i=nd-1;i>=0;i--){const L=logsOn(i);const ld=L.filter(isLoadLog),ul=L.filter(l=>!isLoadLog(l));
+    days.push({i,date:iso(dOff(i)),label:dt(iso(dOff(i))),a:sum(ld,'vol'),b:sum(ul,'vol'),ta:sum(ld,'trips'),tb:sum(ul,'trips'),fuel:sum(L,'fuel')})}
+  CH=days;
+  const W=640,H=240,pl=48,pr=8,pt=14,pb=28;
+  const top=Math.max(1,...days.map(d=>Math.max(hide.ld?0:d.a,hide.ul?0:d.b)));
+  const step=niceStep(top/4), max=Math.ceil(top/step)*step;
+  const bw=(W-pl-pr)/nd, y=v=>pt+(H-pt-pb)*(1-v/max);
+  const both=!hide.ld&&!hide.ul;
   let g='';
-  for(let k=0;k<=4;k++){const v=max*k/4,yy=y(v);g+=`<line class="grid-l" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text class="ax" x="${pl-6}" y="${yy+4}" text-anchor="end">${short(v)}</text>`}
-  days.forEach((d,k)=>{const x=pl+k*bw+bw*.12,w=bw*.36;
-    g+=`<rect class="bar ld" x="${x}" y="${y(d.a)}" width="${w}" height="${H-pb-y(d.a)}" rx="2"><title>${d.label} · ${t.kindShort.load}: ${N(d.a)} ${t.u_cft}</title></rect>`;
-    g+=`<rect class="bar ul" x="${x+w+bw*.04}" y="${y(d.b)}" width="${w}" height="${H-pb-y(d.b)}" rx="2"><title>${d.label} · ${t.kindShort.unload}: ${N(d.b)} ${t.u_cft}</title></rect>`;
-    if(k%2===1||d.i===0) g+=`<text class="ax" x="${pl+k*bw+bw*.5}" y="${H-9}" text-anchor="middle">${d.label}</text>`});
-  return `<div class="legend"><span><i style="background:var(--sand)"></i>${t.kindShort.load}</span><span><i style="background:var(--river)"></i>${t.kindShort.unload}</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.ch_daily}">${g}</svg>`;
+  for(let v=0;v<=max+1e-6;v+=step){const yy=y(v);g+=`<line class="grid-l" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text class="ax" x="${pl-6}" y="${yy+4}" text-anchor="end">${v>=1e5?N(v/1e5,1)+t.lakh:v>=1e3?N(v/1e3,1)+t.thou:N(v)}</text>`}
+  days.forEach((d,k)=>{g+=`<rect class="hit" data-ci="${k}" x="${pl+k*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" tabindex="0" role="button" aria-label="${d.label}: ${t.kindShort.load} ${N(d.a)}, ${t.kindShort.unload} ${N(d.b)} ${t.u_cft}"/>`});
+  days.forEach((d,k)=>{
+    const x0=pl+k*bw;
+    if(both){const w=bw*.34;
+      g+=`<rect class="bar ld" data-ci="${k}" x="${x0+bw*.14}" y="${y(d.a)}" width="${w}" height="${H-pb-y(d.a)}" rx="2"/>`;
+      g+=`<rect class="bar ul" data-ci="${k}" x="${x0+bw*.52}" y="${y(d.b)}" width="${w}" height="${H-pb-y(d.b)}" rx="2"/>`;
+    } else if(!hide.ld||!hide.ul){const v=hide.ld?d.b:d.a,w=bw*.56;
+      g+=`<rect class="bar ${hide.ld?'ul':'ld'}" data-ci="${k}" x="${x0+bw*.22}" y="${y(v)}" width="${w}" height="${H-pb-y(v)}" rx="2"/>`}
+    const every=nd<=7?1:nd<=14?2:5;
+    if((nd-1-k)%every===0) g+=`<text class="ax" x="${x0+bw*.5}" y="${H-9}" text-anchor="middle">${d.label}</text>`;
+  });
+  const sb=(k,cls)=>`<button type="button" data-act="series" data-k="${k}" aria-pressed="${!hide[k]}"><i class="sw ${cls}"></i>${t.kindShort[k==='ld'?'load':'unload']}</button>`;
+  return `<div class="ch-head"><div class="legend">${sb('ld','ld')}${sb('ul','ul')}</div>
+    <div class="filt" role="group" aria-label="${t.r_period}">${[7,14,30].map(n=>`<button type="button" data-act="chdays" data-v="${n}" aria-pressed="${nd===n}">${t.r_days(N(n))}</button>`).join('')}</div></div>
+  <div class="chart-box" id="chart-box"><svg class="chart" id="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.ch_title}">${g}</svg><div class="ctip" id="ctip" hidden></div></div>
+  <p class="note">${t.ch_hint}</p>`;
 }
+function showTip(k){
+  const d=CH[k],box=document.getElementById('chart-box'),tip=document.getElementById('ctip'),svg=document.getElementById('chart-svg');
+  if(!d||!box||!tip)return;
+  const hit=svg.querySelector(`.hit[data-ci="${k}"]`);
+  svg.classList.add('hovering');svg.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));svg.querySelectorAll(`[data-ci="${k}"]`).forEach(e=>e.classList.add('hot'));
+  const diff=d.a-d.b;
+  tip.innerHTML=`<b>${new Date(d.date+'T12:00:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</b>
+   <div class="row"><span><i class="sw ld"></i>${t.kindShort.load}</span><span>${N(d.a)} · ${t.tripsToday(N(d.ta))}</span></div>
+   <div class="row"><span><i class="sw ul"></i>${t.kindShort.unload}</span><span>${N(d.b)} · ${t.tripsToday(N(d.tb))}</span></div>
+   <div class="row"><span>${t.ch_diff}</span><span>${diff>0?'+':diff<0?'−':''}${N(Math.abs(diff))}</span></div>
+   <div class="row"><span>${t.fuel}</span><span>${N(d.fuel)} ${t.u_l}</span></div>
+   <div class="row dim"><span>${t.ch_click}</span></div>`;
+  tip.hidden=false;
+  const r=hit.getBoundingClientRect(),br=box.getBoundingClientRect(),tw=tip.offsetWidth;
+  let left=r.left-br.left+r.width/2;left=Math.max(tw/2,Math.min(br.width-tw/2,left));
+  tip.style.left=left+'px';
+}
+function hideTip(){const tip=document.getElementById('ctip'),svg=document.getElementById('chart-svg');if(tip)tip.hidden=true;if(svg){svg.classList.remove('hovering');svg.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'))}}
+document.addEventListener('pointerover',e=>{const h=e.target.closest&&e.target.closest('#chart-svg .hit');if(h)showTip(+h.dataset.ci)});
+document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('#chart-svg')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#chart-svg')))hideTip()});
+document.addEventListener('focusin',e=>{const h=e.target.closest&&e.target.closest('#chart-svg .hit');if(h)showTip(+h.dataset.ci)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#chart-svg .hit'))hideTip()});
+function openDay(k){const d=CH[k];if(!d)return;const st=tbState('entries');st.q=d.date;st.page=1;S.ef='all';save();location.hash='entry'}
+document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('#chart-svg .hit');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDay(+h.dataset.ci)}});
 function chartEff(){
   const rows=DREDGERS.map(dr=>({dr,...effStats(dr)}));
   const max=Math.max(140,...rows.map(r=>Math.max(r.recent,r.base)))*1.05;
@@ -627,7 +718,7 @@ V.dashboard=()=>{
     <a class="panel kpi kpi-link" href="#project"><span class="lbl">${t.k_left}</span><span class="val num">${N(p.left)}<small>${t.u_cft}</small></span><div class="prog"><i style="width:${p.done}%"></i></div><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></a>
   </div>
   <div class="grid g-wide">
-    <div class="panel"><div class="panel-h"><h2>${t.ch_daily}</h2><small>${t.u_cft}</small></div>${chartDaily()}</div>
+    <div class="panel"><div class="panel-h"><h2>${t.ch_title}</h2><small>${t.u_cft}</small></div>${chartDaily()}</div>
     <div class="panel"><div class="panel-h"><h2>${t.alerts}</h2><small>${N(al.length)}</small></div>
       ${al.length?`<ul class="alerts">${al.map(a=>`<li class="${a[0]}"><span>${esc(a[1])}</span></li>`).join('')}</ul>`:`<p class="muted">${t.noAlerts}</p>`}</div>
   </div>
@@ -977,21 +1068,30 @@ function render(){
   document.getElementById('brand-sub').textContent=t.brandSub;
   document.getElementById('role').textContent=t.role;
   document.getElementById('reset-btn').textContent=t.reset;
+  document.getElementById('mbrand').textContent=t.brand;
+  document.getElementById('burger').setAttribute('aria-label',t.menu);
+  document.getElementById('drawer-x').setAttribute('aria-label',t.menuClose);
   const v=cur();
   document.getElementById('nav').innerHTML=VIEWS.map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>${t.nav[k]}</a>`).join('');
   document.getElementById('view').innerHTML=V[v]();
   if(v==='entry') entryCheck();
-  const a=document.querySelector('.nav a[aria-current]'); if(a&&a.scrollIntoView&&window.innerWidth<860) a.scrollIntoView({block:'nearest',inline:'center'});
 }
 let toastTimer;
 function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800)}
 function commit(msg){save();render();if(msg)toast(msg)}
+function setDrawer(open){document.body.classList.toggle('drawer-open',open);const bt=document.getElementById('burger');bt.setAttribute('aria-expanded',String(open));if(open){const c=document.querySelector('.nav a[aria-current]')||document.getElementById('drawer-x');c&&c.focus()}else if(document.activeElement&&document.getElementById('rail').contains(document.activeElement))bt.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('drawer-open'))setDrawer(false)});
 function keepFocus(id){const el=document.getElementById(id);if(el&&el.tagName==='INPUT'){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}}}
 
 document.addEventListener('click',e=>{
+  const hc=e.target.closest&&e.target.closest('#chart-svg .hit');if(hc){openDay(+hc.dataset.ci);return}
   const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
   const a=b.dataset.act, id=b.dataset.id;
   const W=()=>S.workers.find(w=>w.id===id);
+  if(a==='drawer'){setDrawer(!document.body.classList.contains('drawer-open'));return}
+  if(a==='drawer-close'){setDrawer(false);return}
+  if(a==='series'){S.chartHide=S.chartHide||{};const k=b.dataset.k,o=k==='ld'?'ul':'ld';if(!S.chartHide[k]&&S.chartHide[o])S.chartHide[o]=false;S.chartHide[k]=!S.chartHide[k];commit();return}
+  if(a==='chdays'){S.chartDays=+b.dataset.v;commit();return}
   if(a==='lang'){S.lang=b.dataset.v;commit()}
   else if(a==='theme'){S.theme=isDark()?'light':'dark';commit()}
   else if(a==='reset'){S=seed(S.lang,S.theme);syncDr();t=T[S.lang];commit(t.resetDone)}
@@ -1068,7 +1168,7 @@ document.addEventListener('submit',e=>{
     commit(t.pj_saved);
   }
 });
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{setDrawer(false);render();window.scrollTo(0,0)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!S.theme)render()});
 render();
 </script>
