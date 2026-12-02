@@ -264,6 +264,10 @@ svg.hovering .bar.hot{opacity:1}
 .ctip .row span:first-child{display:inline-flex;align-items:center;gap:6px}
 .ctip .dim{opacity:.65;margin-top:3px;font-size:.74rem}
 .ctip .sw.ul{background:var(--surface)}
+.fmeter{display:flex;align-items:center;gap:8px;min-width:120px}
+.fmeter .meter{flex:1;height:8px}
+.fmeter .meter i.bad{background:var(--bad)}
+.fmeter span{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
 #print-area{display:none}
 @media print{
   body.printing .app,body.printing .toast,body.printing::before{display:none!important}
@@ -324,6 +328,7 @@ const BASE_BH=[
  {id:'H6',name:{bn:'এমভি সাগর',en:'MV Sagor'},cap:3000,rate:1.2,paidFrac:.75},
  {id:'H7',name:{bn:'এমভি জান্নাত',en:'MV Jannat'},cap:4000,rate:1.2,paidFrac:.7}
 ];
+BASE_DREDGERS.forEach(d=>{d.tank=d.kind==='load'?2000:1500});
 let DREDGERS=BASE_DREDGERS, BULKS=BASE_BH;
 const TASKS={
  pipe:{bn:'পাইপলাইন ৩০০ ফুট বাড়ানো',en:'Extend pipeline by 300 ft'},
@@ -442,6 +447,18 @@ en:{
 }};
 
 Object.assign(T.bn,{
+ f_total:'মোট তেল মজুদ',f_cap:n=>`সব ট্যাংক মিলিয়ে ধারণক্ষমতা ${n} লি.`,f_useDay:'দিনে গড় খরচ (৭ দিন)',f_lasts:n=>`এই মজুদে প্রায় ${n} দিন চলবে`,f_bought30:'৩০ দিনে ডিজেল কেনা',f_gapTotal:'মাপে কম (৩০ দিন)',f_gapCost:a=>`প্রায় ${a}-এর তেল`,
+ f_byDr:'ড্রেজার অনুযায়ী তেলের মজুদ',f_hint:'মজুদ = আগের মাপা তেল + কেনা − খরচ। মাপা অবশিষ্ট হিসাবের চেয়ে কম হলে গরমিল ধরা পড়ে।',
+ f_stock:'মজুদ / ট্যাংক (লি.)',f_level:'ট্যাংক',f_use7:'দিনে খরচ (লি.)',f_days:'কত দিন চলবে',f_last:'শেষ মাপা',f_gap30:'মাপে কম (৩০ দিন)',f_st:{ok:'ঠিক আছে',low:'তেল কম',gap:'গরমিল'},
+ f_recvT:'ডিজেল গ্রহণ',f_liters:'কত লিটার',f_rateL:'দর (৳/লিটার)',f_sup:'কার কাছ থেকে / মন্তব্য',f_recvSave:'ডিজেল গ্রহণ লিখুন',f_recvDone:(d,l)=>`${d}: ${l} লিটার ডিজেল যোগ হয়েছে`,
+ f_after:(b,a,c)=>`এখন আছে ${b} লি., গ্রহণের পর হবে ${a} লি. · দাম ${c}`,f_over:(a,c)=>`সাবধান: গ্রহণের পর ${a} লি. হবে, কিন্তু ট্যাংকে ধরে ${c} লি.।`,
+ f_chkT:'অবশিষ্ট তেল মাপা',f_chkHint:'ট্যাংকে এখন আসলে কত লিটার আছে মেপে লিখুন। হিসাবের সাথে না মিললে লাল দেখাবে।',f_remL:'মাপা অবশিষ্ট (লিটার)',f_chkSave:'মাপা তেল লিখুন',f_chkDone:(d,l)=>`${d}: অবশিষ্ট ${l} লিটার লেখা হয়েছে`,
+ f_expNow:n=>`হিসাবে এখন থাকার কথা ${n} লিটার।`,f_short:(e,r,g)=>`গরমিল: হিসাবে থাকার কথা ${e} লি., মাপে পাওয়া গেছে ${r} লি.। ${g} লিটার কম।`,f_match:(e,r)=>`হিসাবে ${e} লি., মাপে ${r} লি.। মিলে গেছে।`,f_err:'লিটারের পরিমাণ দিন।',
+ f_ledger:'তেলের খাতা',f_ledgerHint:'প্রতিটি গ্রহণ, খরচ আর মাপা তেল, তারিখ অনুযায়ী',f_kind:'ধরন',f_k:{in:'গ্রহণ',use:'খরচ',chk:'মাপা'},f_in:'এসেছে (+)',f_out:'খরচ (−)',f_exp:'হিসাবে থাকার কথা',f_rem:'মাপা অবশিষ্ট',f_gap:'গরমিল',
+ e_rem:'দিনের শেষে অবশিষ্ট তেল (লিটার)',e_remPh:'ট্যাংক মেপে লিখুন',e_remExp:n=>`এই খরচের পর ট্যাংকে থাকার কথা প্রায় ${n} লিটার। মেপে লিখুন, না মিললে ধরা পড়বে।`,
+ stockLine:n=>`মজুদ আছে ${n} লি.`,fuelLeft:n=>`তেল ${n} লি.`,
+ al_fuelLow:(n,l,d)=>`${n}: তেল আছে মাত্র ${l} লিটার, প্রায় ${d} দিন চলবে। ডিজেল পাঠান।`,al_fuelGap:(n,l,a)=>`${n}: গত ৩০ দিনে মাপে ${l} লিটার তেল কম পাওয়া গেছে (প্রায় ${a})।`,
+ d_tank:'ট্যাংকের ধারণক্ষমতা (লিটার)',d_fuel0:'এখন ট্যাংকে তেল (লিটার)',
  prevShort:'আগের',nextShort:'পরের',pageOf:(p,n)=>`পাতা ${p} / ${n}`,
  ch_title:'লোড বনাম আনলোড',ch_diff:'পার্থক্য (লোড − আনলোড)',ch_click:'চাপ দিলে সেই দিনের এন্ট্রি দেখাবে',ch_hint:'কোনো দিনের ওপর মাউস রাখুন বা চাপুন। উপরের বোতাম দিয়ে লোড বা আনলোড লুকানো যায়।',
  menu:'মেনু খুলুন',menuClose:'মেনু বন্ধ করুন',
@@ -454,6 +471,18 @@ Object.assign(T.bn,{
  dredgerList:'ড্রেজারের তালিকা',repairDays:'মেরামতে',paidStatus:{full:'পরিশোধিত',part:'আংশিক',none:'বাকি'},billStatus:'বিলের অবস্থা',printedOn:d=>`প্রিন্টের তারিখ: ${d}`
 });
 Object.assign(T.en,{
+ f_total:'Total fuel in stock',f_cap:n=>`All tanks together hold ${n} L`,f_useDay:'Average use per day (7 days)',f_lasts:n=>`This stock lasts about ${n} days`,f_bought30:'Diesel bought, 30 days',f_gapTotal:'Short on measurement (30 days)',f_gapCost:a=>`About ${a} of fuel`,
+ f_byDr:'Fuel stock by dredger',f_hint:'Stock = last measured fuel + received − used. If the measured amount is lower than expected, the gap is flagged.',
+ f_stock:'Stock / tank (L)',f_level:'Tank',f_use7:'Use per day (L)',f_days:'Days left',f_last:'Last measured',f_gap30:'Short (30 days)',f_st:{ok:'OK',low:'Low fuel',gap:'Gap'},
+ f_recvT:'Diesel received',f_liters:'Liters',f_rateL:'Rate (৳/L)',f_sup:'Supplier / note',f_recvSave:'Record diesel received',f_recvDone:(d,l)=>`${d}: ${l} L of diesel added`,
+ f_after:(b,a,c)=>`Now ${b} L, after receiving ${a} L · cost ${c}`,f_over:(a,c)=>`Check: that makes ${a} L but the tank holds ${c} L.`,
+ f_chkT:'Measure remaining fuel',f_chkHint:'Measure how many liters are actually in the tank. If it does not match the books it shows red.',f_remL:'Measured remaining (L)',f_chkSave:'Record measured fuel',f_chkDone:(d,l)=>`${d}: ${l} L remaining recorded`,
+ f_expNow:n=>`The books say ${n} L should be in the tank now.`,f_short:(e,r,g)=>`Gap: books say ${e} L, measured ${r} L. ${g} L missing.`,f_match:(e,r)=>`Books ${e} L, measured ${r} L. Matches.`,f_err:'Enter the liters.',
+ f_ledger:'Fuel ledger',f_ledgerHint:'Every delivery, use and measurement by date',f_kind:'Type',f_k:{in:'Received',use:'Used',chk:'Measured'},f_in:'In (+)',f_out:'Used (−)',f_exp:'Should be',f_rem:'Measured left',f_gap:'Gap',
+ e_rem:'Fuel left at day end (L)',e_remPh:'Measure the tank',e_remExp:n=>`After this use the tank should have about ${n} L. Measure and enter it; a mismatch gets flagged.`,
+ stockLine:n=>`${n} L in stock`,fuelLeft:n=>`fuel ${n} L`,
+ al_fuelLow:(n,l,d)=>`${n}: only ${l} L of fuel left, about ${d} days. Send diesel.`,al_fuelGap:(n,l,a)=>`${n}: measured ${l} L less fuel than expected in the last 30 days (about ${a}).`,
+ d_tank:'Tank capacity (L)',d_fuel0:'Fuel in tank now (L)',
  prevShort:'Prev',nextShort:'Next',pageOf:(p,n)=>`Page ${p} of ${n}`,
  ch_title:'Loaded vs unloaded',ch_diff:'Difference (load − unload)',ch_click:'Click to see that day\'s entries',ch_hint:'Hover or tap a day for details. Use the buttons above to hide load or unload.',
  menu:'Open menu',menuClose:'Close menu',
@@ -466,8 +495,10 @@ Object.assign(T.en,{
  dredgerList:'Dredger list',repairDays:'Under repair',paidStatus:{full:'Paid',part:'Part paid',none:'Unpaid'},billStatus:'Bill status',printedOn:d=>`Printed on ${d}`
 });
 
+T.bn.nav.fuel='তেলের হিসাব';T.bn.sub.fuel='কোন ড্রেজারে কত তেল আছে, কত দিন চলবে, মাপে কম পড়ছে কিনা';
+T.en.nav.fuel='Fuel stock';T.en.sub.fuel='Fuel left in each dredger, how long it lasts, and any shortfall';
 /* ---------- state ---------- */
-const KEY='dredger-demo-v3';
+const KEY='dredger-demo-v4';
 let S; let t;
 function seed(lang,theme){
   const R=rng(11), logs=[];
@@ -486,15 +517,26 @@ function seed(lang,theme){
       logs.push({id:'L'+String(logs.length).padStart(4,'0'),date:d,dr:dr.id,hours:Math.max(1,Math.round(a.vol/dr.cap*2)/2),vol:a.vol,fuel:Math.round(a.vol/eff),trips:a.trips,bhs:a.bhs,note:'',st:odd?'flag':i===0?'pending':'ok'});
     });
   }
+  const fuelIn=[], fuelOpen={};
+  const SUP=[{bn:'মেসার্স হক ফিলিং স্টেশন',en:'M/s Haque Filling Station'},{bn:'রহমান অয়েল এজেন্সি',en:'Rahman Oil Agency'},{bn:'নদী ঘাট ডিজেল সাপ্লাই',en:'River Ghat Diesel Supply'}];
+  BASE_DREDGERS.forEach(dr=>{
+    const tank=dr.tank; let st=Math.round(tank*.7/10)*10; fuelOpen[dr.id]=st;
+    for(let i=29;i>=0;i--){
+      const d=iso(dOff(i)); const lg=logs.find(l=>l.dr===dr.id&&l.date===d); const need=lg?lg.fuel:0;
+      const refill=st<tank*(dr.id===5?.25:.35)||st-need<60;
+      if(refill){const q=Math.round((tank-st)/50)*50;fuelIn.push({id:'F'+String(fuelIn.length).padStart(3,'0'),date:d,dr:dr.id,liters:q,rate:104+Math.round(R()*2),note:SUP[fuelIn.length%3]});st+=q}
+      if(lg){let rem=st-lg.fuel+Math.round(R()*6-3);if(dr.id===2&&i<6)rem-=25+Math.round(R()*20);rem=Math.max(0,Math.round(rem/5)*5);lg.rem=rem;st=rem}
+    }
+  });
   const workers=WORKERS.map(w=>({id:w[0],name:{bn:w[1],en:w[2]},role:w[3],dr:w[4],type:w[5],rate:w[6],adv:w[7],task:w[8],ts:w[9],days:w[5]==='day'?20+Math.floor(R()*9):null,paid:false}));
   const expenses=EXP_SEED.map((e,i)=>({id:'X'+i,date:iso(dOff(e[0])),dr:e[1],cat:e[2],amt:e[3],note:e[4]}));
   const bhPaid={};
   BASE_BH.forEach(b=>{const tr=logs.filter(l=>l.dr>3).reduce((a,l)=>a+(l.bhs[b.id]||0),0);bhPaid[b.id]=Math.round(tr*b.cap*b.rate*b.paidFrac/1000)*1000});
   const adj=[{id:'A0',date:iso(dOff(12)),amt:3000,note:{bn:'সার্ভেয়ারের মাপে কম, সমন্বয়',en:'Surveyor measured less, adjusted'}}];
   return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:3,wf:'all',ef:'all',logs,workers,expenses,bhPaid,adj,proj:{total:1000000,start:iso(dOff(29))},
-    drSt:{},bhSt:{H6:'idle'},tb:{},newDr:[],newBh:[],drForm:false};
+    drSt:{},bhSt:{H6:'idle'},tb:{},fuelIn,fuelOpen,fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
 }
-function syncDr(){S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};DREDGERS=BASE_DREDGERS.concat(S.newDr);BULKS=BASE_BH.concat(S.newBh)}
+function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};DREDGERS=BASE_DREDGERS.concat(S.newDr);BULKS=BASE_BH.concat(S.newBh)}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs&&j.seedDay===iso(TODAY))return j}catch(e){}return null}
 function save(){try{S.seedDay=iso(TODAY);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); S.theme=S.theme||'light'; syncDr();
@@ -526,6 +568,35 @@ const effOf=l=>l.fuel?l.vol/l.fuel:0;
 const drStatus=dr=>S.drSt[dr.id]||(dr.repair?'repair':'run');
 const bhStatus=b=>S.bhSt[b.id]||'run';
 const isRepair=dr=>drStatus(dr)==='repair';
+const tankOf=dr=>dr.tank||(dr.kind==='load'?2000:1500);
+const hasRem=v=>v!=null&&v!=='';
+function fuelLedger(drId){
+  const ev=[];
+  S.fuelIn.filter(f=>f.dr===drId).forEach(f=>ev.push({date:f.date,o:0,k:'in',f}));
+  S.logs.filter(l=>l.dr===drId).forEach(l=>ev.push({date:l.date,o:1,k:'use',l}));
+  S.fuelChk.filter(c=>c.dr===drId).forEach(c=>ev.push({date:c.date,o:2,k:'chk',c}));
+  const ts=e=>(e.l||e.f||e.c).ts||0;
+  ev.sort((a,b)=>a.date.localeCompare(b.date)||ts(a)-ts(b)||a.o-b.o||String((a.l||a.f||a.c).id).localeCompare(String((b.l||b.f||b.c).id)));
+  let bal=S.fuelOpen[drId]||0; const rows=[];
+  ev.forEach(e=>{
+    let r;
+    if(e.k==='in'){bal+=e.f.liters;r={k:'in',inL:e.f.liters,out:0,exp:bal,rem:null,gap:0,note:nm(e.f.note),cost:e.f.liters*e.f.rate,rate:e.f.rate}}
+    else if(e.k==='use'){const exp=bal-e.l.fuel,m=hasRem(e.l.rem);r={k:'use',inL:0,out:e.l.fuel,exp,rem:m?+e.l.rem:null,gap:m?+e.l.rem-exp:0,note:''};bal=m?+e.l.rem:exp}
+    else {const exp=bal;r={k:'chk',inL:0,out:0,exp,rem:+e.c.rem,gap:+e.c.rem-exp,note:nm(e.c.note||'')};bal=+e.c.rem}
+    r.date=e.date;r.dr=drId;r.bal=bal;r.id=(e.l||e.f||e.c).id;rows.push(r);
+  });
+  return {rows,bal};
+}
+function fuelStat(dr){
+  const {rows,bal}=fuelLedger(dr.id);
+  const use7=sum(inLast(S.logs.filter(l=>l.dr===dr.id),7),'fuel')/7;
+  const gap=inLast(rows,30).reduce((a,r)=>a+Math.min(0,r.gap),0);
+  const last=[...rows].reverse().find(r=>r.rem!=null);
+  const days=use7?bal/use7:null;
+  const st=gap<=-50?'gap':(days!=null&&days<3&&!isRepair(dr))?'low':'ok';
+  return {dr,bal,tank:tankOf(dr),use7,days,gap,last:last?last.date:null,st};
+}
+function fuelBefore(drId,date){const {rows}=fuelLedger(drId);const r=rows.filter(x=>x.date<=date);return r.length?r[r.length-1].bal:(S.fuelOpen[drId]||0)}
 function effStats(dr){
   const L=S.logs.filter(l=>l.dr===dr.id);
   const rec=L.filter(l=>daysAgo(l.date)<5), base=L.filter(l=>daysAgo(l.date)>=5);
@@ -549,6 +620,9 @@ function alerts(){
   DREDGERS.forEach(dr=>{const s=effStats(dr);if(s.recent&&s.recent<s.base*.88)out.push(['bad',t.al_fuel(nm(dr.name),N(pct(s.base,s.recent)))])});
   DREDGERS.filter(isRepair).forEach(dr=>out.push(['bad',t.al_repair(nm(dr.name),N(dr.repair||1))]));
   DREDGERS.forEach(dr=>{const h=dr.svc-dr.eng;if(h<=100&&!isRepair(dr))out.push(['warn',t.al_svc(nm(dr.name),N(h))])});
+  DREDGERS.forEach(dr=>{const f=fuelStat(dr);
+    if(f.st==='low')out.push(['bad',t.al_fuelLow(nm(dr.name),N(f.bal),N(f.days,1))]);
+    if(f.gap<=-50)out.push(['warn',t.al_fuelGap(nm(dr.name),N(-f.gap),TK(-f.gap*S.diesel))]);});
   const pend=S.logs.filter(l=>l.st==='pending').length; if(pend) out.push(['warn',t.al_pending(N(pend))]);
   const p=project(); if(p.left>0) out.push(['info',t.al_proj(N(p.left),N(p.days))]);
   const dues=bhRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
@@ -714,7 +788,7 @@ V.dashboard=()=>{
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.k_load}</span><span class="val num">${N(sum(ld,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ld,'trips')))} · ${delta(sum(ld,'vol'),sum(yd.filter(isLoadLog),'vol'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.k_unload}</span><span class="val num">${N(sum(ul,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ul,'trips')))} · ${delta(sum(ul,'vol'),sum(yd.filter(l=>!isLoadLog(l)),'vol'))}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.k_fuel}</span><span class="val num">${N(sum(td,'fuel'))}<small>${t.u_l}</small></span><span class="sub">${t.fuelSplit(N(sum(ld,'fuel')),N(sum(ul,'fuel')))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.k_fuel}</span><span class="val num">${N(sum(td,'fuel'))}<small>${t.u_l}</small></span><span class="sub">${t.stockLine(N(DREDGERS.reduce((a,d)=>a+fuelStat(d).bal,0)))} · <a href="#fuel">${t.nav.fuel} →</a></span></div>
     <a class="panel kpi kpi-link" href="#project"><span class="lbl">${t.k_left}</span><span class="val num">${N(p.left)}<small>${t.u_cft}</small></span><div class="prog"><i style="width:${p.done}%"></i></div><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></a>
   </div>
   <div class="grid g-wide">
@@ -724,7 +798,7 @@ V.dashboard=()=>{
   </div>
   <div class="grid g2">
     <div class="panel"><div class="panel-h"><h2>${t.fleet}</h2><a href="#dredgers" class="btn btn-sm">${t.nav.dredgers} →</a></div>
-      <div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(nm(dr.loc))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
+      <div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(nm(dr.loc))} · ${t.fuelLeft(N(fuelStat(dr).bal))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
     <div class="panel"><div class="panel-h"><h2>${t.ch_eff}</h2><small>${t.u_eff}</small></div>${chartEff()}<p class="note">${t.ch_effNote}</p></div>
   </div>`;
 };
@@ -806,6 +880,8 @@ V.dredgers=()=>{
     <div class="fld"><label for="d-eff">${t.d_eff}</label><input id="d-eff" type="number" min="1" value="100"></div>
     <div class="fld"><label for="d-eng">${t.d_eng}</label><input id="d-eng" type="number" min="0" value="0"></div>
     <div class="fld"><label for="d-svc">${t.d_svc}</label><input id="d-svc" type="number" min="0" value="250"></div>
+    <div class="fld"><label for="d-tank">${t.d_tank}</label><input id="d-tank" type="number" min="0" value="1500"></div>
+    <div class="fld"><label for="d-fuel0">${t.d_fuel0}</label><input id="d-fuel0" type="number" min="0" value="0"></div>
     <div class="fld"><label for="d-status">${t.d_status}</label><select id="d-status">${Object.keys(STC.dr).map(k=>`<option value="${k}">${t.stl.dr[k]}</option>`).join('')}</select></div>
     <p class="note fld wide">${t.d_effHint}</p>
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.d_save}</button><button class="btn" type="button" data-act="cancelnewdr">${t.d_cancel}</button><span class="down" id="d-err" aria-live="polite"></span></div>
@@ -830,6 +906,82 @@ V.dredgers=()=>{
       <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${esc(nm(w.name))}</b><small>${t.roles[w.role]}</small></div><small>${esc(nm(TASKS[w.task]||w.task))}</small>${statusSel('ts',w.id,w.ts,nm(w.name))}</div>`).join('')}</div></div>
   </div>`;
 };
+
+V.fuel=()=>{
+  const stats=DREDGERS.map(fuelStat);
+  const total=sum(stats,'bal'), use=sum(stats,'use7');
+  const in30=inLast(S.fuelIn,30), gap=sum(stats,'gap');
+  const STF={ok:'ok',low:'bad',gap:'warn'};
+  const meter=f=>{const p=Math.max(0,Math.min(100,f.bal/f.tank*100));return `<div class="fmeter"><div class="meter"><i class="${p<20?'bad':p<40?'warn':''}" style="width:${p}%"></i></div><span>${N(p)}%</span></div>`};
+  const cols=[
+    {l:t.dredger,v:f=>nm(f.dr.name),h:f=>`<b>${esc(nm(f.dr.name))}</b>`},
+    {l:t.d_kind,v:f=>t.kindShort[f.dr.kind],h:f=>kindPill(f.dr.kind)},
+    {l:t.f_stock,r:1,v:f=>f.bal,h:f=>`<b>${N(f.bal)}</b> / ${N(f.tank)}`},
+    {l:t.f_level,nosort:1,x:false,v:f=>f.bal/f.tank,h:meter},
+    {l:t.f_use7,r:1,v:f=>Math.round(f.use7)},
+    {l:t.f_days,r:1,v:f=>f.days==null?'':Math.round(f.days*10)/10,h:f=>f.days==null?'–':`<b class="${f.days<3?'down':''}">${N(f.days,1)}</b>`},
+    {l:t.f_last,v:f=>f.last||'',h:f=>f.last?dt(f.last):'–'},
+    {l:t.f_gap30,r:1,v:f=>Math.round(f.gap),h:f=>f.gap<0?`<span class="down">−${N(-f.gap)}</span>`:N(0)},
+    {l:t.status,v:f=>t.f_st[f.st],h:f=>`<span class="pill s-${STF[f.st]}">${t.f_st[f.st]}</span>`}
+  ];
+  let led=[];DREDGERS.forEach(d=>{if(S.ff==='all'||String(d.id)===String(S.ff))led=led.concat(fuelLedger(d.id).rows)});
+  led.sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  const lcols=[
+    {l:t.date,v:r=>r.date,h:r=>dt(r.date)},
+    {l:t.dredger,v:r=>drName(r.dr)},
+    {l:t.f_kind,v:r=>t.f_k[r.k],h:r=>`<span class="pill s-${r.k==='in'?'ok':r.k==='chk'?'warn':'mute'}">${t.f_k[r.k]}</span>`},
+    {l:t.f_in,r:1,v:r=>r.inL||'',h:r=>r.inL?`<span class="up">+${N(r.inL)}</span>`:''},
+    {l:t.f_out,r:1,v:r=>r.out||'',h:r=>r.out?`<span>−${N(r.out)}</span>`:''},
+    {l:t.f_exp,r:1,v:r=>r.exp},
+    {l:t.f_rem,r:1,v:r=>r.rem==null?'':r.rem,h:r=>r.rem==null?'–':`<b>${N(r.rem)}</b>`},
+    {l:t.f_gap,r:1,v:r=>r.gap||'',h:r=>r.gap<-10?`<span class="pill s-bad">−${N(-r.gap)}</span>`:r.gap<0?`<span class="down">−${N(-r.gap)}</span>`:r.gap>0?`+${N(r.gap)}`:''},
+    {l:t.note,v:r=>r.note||''}
+  ];
+  const fopts=[['all',t.all],...DREDGERS.map(d=>[String(d.id),nm(d.name)])];
+  const tools=`<select id="f-filter" aria-label="${t.filter}" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px">${opt(fopts,S.ff)}</select>`;
+  const drOpts=opt(DREDGERS.map(d=>[d.id,nm(d.name)]),1);
+  return head('fuel')+`
+  <div class="grid g4">
+    <div class="panel kpi"><span class="lbl">${t.f_total}</span><span class="val num">${N(total)}<small>${t.u_l}</small></span><span class="sub">${t.f_cap(N(sum(stats,'tank')))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.f_useDay}</span><span class="val num">${N(use)}<small>${t.u_l}</small></span><span class="sub">${t.f_lasts(N(use?total/use:0,1))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.f_bought30}</span><span class="val num">${N(sum(in30,'liters'))}<small>${t.u_l}</small></span><span class="sub">${TK(in30.reduce((a,f)=>a+f.liters*f.rate,0))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.f_gapTotal}</span><span class="val num ${gap<0?'down':''}">${N(-gap)}<small>${t.u_l}</small></span><span class="sub">${t.f_gapCost(TK(-gap*S.diesel))}</span></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>${t.f_byDr}</h2><small>${t.f_hint}</small></div>
+  ${table('fuelstock',t.f_byDr,cols,stats,{foot:R=>[t.total,null,N(sum(R,'bal')),null,N(sum(R,'use7')),null,null,N(sum(R,'gap')),null]})}</div>
+  <div class="grid g2">
+    <div class="panel"><h2>${t.f_recvT}</h2>
+      <form class="f" id="fuelin-form" novalidate>
+        <div class="fld"><label for="fi-dr">${t.dredger}</label><select id="fi-dr">${drOpts}</select></div>
+        <div class="fld"><label for="fi-date">${t.date}</label><input id="fi-date" type="date" value="${iso(TODAY)}"></div>
+        <div class="fld"><label for="fi-l">${t.f_liters}</label><input id="fi-l" type="number" min="0" value="500"></div>
+        <div class="fld"><label for="fi-rate">${t.f_rateL}</label><input id="fi-rate" type="number" min="0" step="0.5" value="${S.diesel}"></div>
+        <div class="fld wide"><label for="fi-note">${t.f_sup}</label><input id="fi-note" type="text"></div>
+        <div class="fld wide"><div class="check" id="fi-check" aria-live="polite"></div></div>
+        <div class="f-actions"><button class="btn btn-pri" type="submit">${t.f_recvSave}</button></div>
+      </form></div>
+    <div class="panel"><h2>${t.f_chkT}</h2><p class="note">${t.f_chkHint}</p>
+      <form class="f" id="fuelchk-form" novalidate>
+        <div class="fld"><label for="fc-dr">${t.dredger}</label><select id="fc-dr">${opt(DREDGERS.map(d=>[d.id,nm(d.name)]),2)}</select></div>
+        <div class="fld"><label for="fc-date">${t.date}</label><input id="fc-date" type="date" value="${iso(TODAY)}"></div>
+        <div class="fld"><label for="fc-rem">${t.f_remL}</label><input id="fc-rem" type="number" min="0"></div>
+        <div class="fld"><label for="fc-note">${t.note}</label><input id="fc-note" type="text"></div>
+        <div class="fld wide"><div class="check" id="fc-check" aria-live="polite"></div></div>
+        <div class="f-actions"><button class="btn btn-pri" type="submit">${t.f_chkSave}</button></div>
+      </form></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>${t.f_ledger}</h2><small>${t.f_ledgerHint}</small></div>
+  ${table('fuelledger',t.f_ledger,lcols,led,{tools,rowCls:r=>r.gap<-10?'warnrow':''})}</div>`;
+};
+function fuelChecks(){
+  const ic=document.getElementById('fi-check');
+  if(ic){const d=+document.getElementById('fi-dr').value,l=+document.getElementById('fi-l').value||0,dr=drOf(d),before=fuelBefore(d,document.getElementById('fi-date').value||iso(TODAY));
+    ic.className='check'+(before+l>tankOf(dr)?' bad':'');ic.textContent=before+l>tankOf(dr)?t.f_over(N(before+l),N(tankOf(dr))):t.f_after(N(before),N(before+l),TK(l*(+document.getElementById('fi-rate').value||0)))}
+  const cc=document.getElementById('fc-check');
+  if(cc){const d=+document.getElementById('fc-dr').value,v=document.getElementById('fc-rem').value,exp=fuelBefore(d,document.getElementById('fc-date').value||iso(TODAY));
+    if(v===''){cc.className='check';cc.textContent=t.f_expNow(N(exp));}
+    else{const g=+v-exp;cc.className='check '+(g<-10?'bad':'ok');cc.textContent=g<-10?t.f_short(N(exp),N(+v),N(-g)):t.f_match(N(exp),N(+v))}}
+}
 
 V.bulkheads=()=>{
   const rows=bhRows();
@@ -888,6 +1040,7 @@ V.entry=()=>{
     {l:t.eff,r:1,v:l=>Math.round(effOf(l))},
     {l:t.bill,r:1,v:l=>Math.round(billOf(l)),h:l=>TK(billOf(l))},
     {l:t.status,v:l=>t.stl.en[l.st],h:l=>statusSel('en',l.id,l.st)},
+    {l:t.f_rem,r:1,v:l=>hasRem(l.rem)?+l.rem:'',h:l=>hasRem(l.rem)?N(l.rem):'–'},
     {l:t.note,v:l=>l.note||''}
   ];
   const nPend=S.logs.filter(l=>l.st!=='ok').length;
@@ -902,8 +1055,9 @@ V.entry=()=>{
     <div class="fld"><label for="e-vol">${t.e_vol} (${t.u_cft})</label><input id="e-vol" type="number" min="0" value="8000"></div>
     <div class="fld"><label for="e-fuel">${t.fuel} (${t.u_l})</label><input id="e-fuel" type="number" min="0" value="82"></div>
     <div class="fld"><label for="e-hours">${t.hours} (${t.u_h})</label><input id="e-hours" type="number" step="0.5" min="0" value="7"></div>
+    <div class="fld"><label for="e-rem">${t.e_rem}</label><input id="e-rem" type="number" min="0" placeholder="${t.e_remPh}"></div>
     <div class="fld"><label for="e-note">${t.note}</label><input id="e-note" type="text"></div>
-    <div class="fld wide"><div class="check" id="e-check" aria-live="polite"></div><div class="check" id="e-bill" style="margin-top:8px"></div></div>
+    <div class="fld wide"><div class="check" id="e-check" aria-live="polite"></div><div class="check" id="e-bill" style="margin-top:8px"></div><div class="check" id="e-fuelchk" style="margin-top:8px"></div></div>
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.e_save}</button></div>
   </form></div>
   <div class="panel"><div class="panel-h"><h2>${t.allEntries}</h2></div>
@@ -914,6 +1068,10 @@ function entryCheck(){
   const g=id=>+document.getElementById(id).value||0;
   const dr=drOf(g('e-dr')), vol=g('e-vol'), fuel=g('e-fuel');
   be.textContent=vol&&dr?t.e_bill(TK(vol*dr.rate),N(vol),TKr(dr.rate)):'';
+  const fe=document.getElementById('e-fuelchk');
+  if(fe&&dr){const exp=fuelBefore(dr.id,document.getElementById('e-date').value||iso(TODAY))-fuel,rv=document.getElementById('e-rem').value;
+    if(rv===''){fe.className='check';fe.textContent=t.e_remExp(N(Math.max(0,exp)))}
+    else{const gp=+rv-exp;fe.className='check '+(gp<-10?'bad':'ok');fe.textContent=gp<-10?t.f_short(N(exp),N(+rv),N(-gp)):t.f_match(N(exp),N(+rv))}}
   if(!vol||!fuel){el.className='check';el.textContent=t.e_err;return 'none'}
   const e=vol/fuel, b=effStats(dr).base;
   if(e<b*.88){el.className='check bad';el.textContent=t.e_bad(N(e),N(b),N(pct(b,e)));return 'bad'}
@@ -1052,6 +1210,7 @@ const ICONS={
  project:'<path d="M4 4h16v16H4zM4 9h16M9 4v16"/>',
  dredgers:'<path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M5 14h11l3-5h-4l-2 3H5z"/>',
  bulkheads:'<path d="M2 15h20l-3 5H5zM6 15V9h9v6M15 11h3l2 4"/>',
+ fuel:'<path d="M4 21V5a2 2 0 012-2h7a2 2 0 012 2v16M3 21h13M7 8h5M15 10h2a2 2 0 012 2v5a1.5 1.5 0 003 0V9l-3-3"/>',
  entry:'<path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6M12 9v6"/>',
  workers:'<path d="M9 11a4 4 0 100-8 4 4 0 000 8zm-7 10v-1a7 7 0 0114 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9"/>',
  payroll:'<path d="M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 9v.01M18 15v.01"/>',
@@ -1075,6 +1234,7 @@ function render(){
   document.getElementById('nav').innerHTML=VIEWS.map(k=>`<a href="#${k}"${k===v?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>${t.nav[k]}</a>`).join('');
   document.getElementById('view').innerHTML=V[v]();
   if(v==='entry') entryCheck();
+  if(v==='fuel') fuelChecks();
 }
 let toastTimer;
 function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800)}
@@ -1110,6 +1270,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const id=e.target.id;
   if(e.target.dataset&&e.target.dataset.tq){const st=tbState(e.target.dataset.tq);st.q=e.target.value;st.page=1;save();render();keepFocus(id);return}
+  if(e.target.closest('#fuelin-form')||e.target.closest('#fuelchk-form')){fuelChecks();return}
   if(e.target.closest('#entry-form')){
     if(id==='e-bh'||id==='e-trips'){const b=bhOf(document.getElementById('e-bh').value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr}
     entryCheck();
@@ -1131,6 +1292,7 @@ document.addEventListener('change',e=>{
   }
   if(el.dataset&&el.dataset.tsize){const st=tbState(el.dataset.tsize);st.size=+el.value;st.page=1;commit();return}
   if(el.id==='e-bh'){const b=bhOf(el.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
+  if(el.id==='f-filter'){S.ff=el.value;tbState('fuelledger').page=1;commit();return}
   if(el.id==='w-filter'){S.wf=el.value;tbState('workers').page=1;commit()}
   if(el.classList.contains('daysin')){const w=S.workers.find(x=>'days-'+x.id===el.id);if(w){w.days=Math.min(31,Math.max(0,Math.round(+el.value||0)));commit()}}
 });
@@ -1141,7 +1303,7 @@ document.addEventListener('submit',e=>{
     const res=entryCheck();
     const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel)return;
     const tr=+g('e-trips')||0;
-    S.logs.push({id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr?{[g('e-bh')]:tr}:{},note:g('e-note').trim(),st:res==='bad'?'flag':'pending'});
+    S.logs.push({ts:Date.now(),id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr?{[g('e-bh')]:tr}:{},rem:g('e-rem')===''?null:+g('e-rem'),note:g('e-note').trim(),st:res==='bad'?'flag':'pending'});
     commit(t.e_saved);
   } else if(f.id==='worker-form'){
     const name=g('w-name').trim(); if(!name){document.getElementById('w-name').focus();return}
@@ -1154,10 +1316,19 @@ document.addEventListener('submit',e=>{
   } else if(f.id==='dr-form'){
     const name=g('d-name').trim(); if(!name){document.getElementById('d-err').textContent=t.d_err;document.getElementById('d-name').focus();return}
     const id=Math.max(...DREDGERS.map(d=>d.id))+1, eng=+g('d-eng')||0;
-    S.newDr.push({id,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250)});
+    S.fuelOpen[id]=+g('d-fuel0')||0;
+    S.newDr.push({id,tank:+g('d-tank')||1500,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250)});
     S.drSt[id]=g('d-status');
     syncDr(); S.sel=id; S.drForm=false;
     commit(t.d_added(name));
+  } else if(f.id==='fuelin-form'){
+    const l=+g('fi-l'); if(!l){toast(t.f_err);return}
+    S.fuelIn.push({ts:Date.now(),id:'F'+Date.now(),date:g('fi-date')||iso(TODAY),dr:+g('fi-dr'),liters:l,rate:+g('fi-rate')||S.diesel,note:g('fi-note').trim()||'–'});
+    commit(t.f_recvDone(drName(+g('fi-dr')),N(l)));
+  } else if(f.id==='fuelchk-form'){
+    const v=g('fc-rem'); if(v===''){toast(t.f_err);return}
+    S.fuelChk.push({ts:Date.now(),id:'C'+Date.now(),date:g('fc-date')||iso(TODAY),dr:+g('fc-dr'),rem:+v,note:g('fc-note').trim()||''});
+    commit(t.f_chkDone(drName(+g('fc-dr')),N(+v)));
   } else if(f.id==='bh-form'){
     const name=g('h-name').trim(); if(!name){document.getElementById('h-err').textContent=t.h_err;document.getElementById('h-name').focus();return}
     S.newBh.push({id:'H'+Date.now(),name,cap:+g('h-cap')||0,rate:+g('h-rate')||0});
