@@ -298,9 +298,21 @@ svg.hovering .bar.hot{opacity:1}
 .st-ctl .note{margin-top:12px}
 .st-cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .btn svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+[hidden],.toast[hidden],.modal-bg[hidden]{display:none!important}
+.check:empty{display:none}
+.rowact{display:inline-flex;gap:2px;white-space:nowrap}
+.ib{border:1px solid transparent;background:transparent;border-radius:7px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font:inherit}
+.ib:hover{background:var(--sunk);color:var(--ink);border-color:var(--line)}
+.ib.del:hover{color:var(--bad);background:var(--bad-soft);border-color:transparent}
+.ib svg{width:16px;height:16px}
+.modal-bg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.modal{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:660px;width:100%;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px}
+.modal form.f{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.toast{display:flex;align-items:center;gap:12px}
+.toast .tbtn{border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;padding:3px 10px;cursor:pointer;font:inherit;font-weight:600}
 #print-area{display:none}
 @media print{
-  body.printing .app,body.printing .toast,body.printing .mtop,body.printing .scrim,body.printing::before{display:none!important}
+  body.printing .app,body.printing .toast,body.printing .modal-bg,body.printing .mtop,body.printing .scrim,body.printing::before{display:none!important}
   body.printing{background:#fff!important;color:#000!important}
   body.printing #print-area{display:block}
   #print-area h1{font-size:15pt;margin:0 0 2mm}
@@ -555,6 +567,12 @@ Object.assign(T.bn,{d_svcDone:'সার্ভিস হয়েছে',d_svcDo
 Object.assign(T.en,{d_svcDone:'Service done',d_svcDoneMsg:(n,h)=>`${n}: service recorded, next in ${h} hours`,al_svcOver:(n,h)=>`${n}: service overdue by ${h} hours`,svcOverShort:h=>`Service ${h} h overdue`});
 Object.assign(T.bn,{e_savedOther:p=>`এন্ট্রি সেভ হয়েছে (${p})। সব প্রজেক্ট দেখানো হচ্ছে।`,saveFail:'সেভ হয়নি। ব্যাকআপ নামিয়ে রাখুন।',bk_down:'ব্যাকআপ নামান',bk_up:'ব্যাকআপ ফেরত আনুন',bk_done:'ব্যাকআপ ফাইল নামানো হয়েছে',bk_ask:'ব্যাকআপ ফেরত আনলে এখনকার সব ডেটা বদলে যাবে। চালিয়ে যাবেন?',bk_ok:'ব্যাকআপ থেকে ডেটা ফেরত আনা হয়েছে',bk_bad:'এটা এই অ্যাপের ব্যাকআপ ফাইল না'});
 Object.assign(T.en,{e_savedOther:p=>`Entry saved (${p}). Showing all projects.`,saveFail:'Not saved. Download a backup.',bk_down:'Download backup',bk_up:'Restore backup',bk_done:'Backup file downloaded',bk_ask:'Restoring replaces all current data. Continue?',bk_ok:'Data restored from backup',bk_bad:'This is not a backup file from this app'});
+Object.assign(T.bn,{edit:'সম্পাদনা',del:'মুছুন',save:'সেভ করুন',edSaved:'পরিবর্তন সেভ হয়েছে',edErr:'ঘরগুলো ঠিকমতো পূরণ করুন',deleted:'মুছে ফেলা হয়েছে',undo:'ফিরিয়ে আনুন',undone:'আগের অবস্থায় ফেরানো হয়েছে',
+ delAsk:n=>`"${n}" মুছে ফেলবেন?`,delDr:(a,b)=>`এর ${a}টা এন্ট্রি আর ${b}টা তেলের হিসাবও মুছে যাবে।`,delBh:(a,b)=>`${a}টা এন্ট্রি থেকে এই বলগেট সরে যাবে, আর ${b}টা পরিশোধ মুছে যাবে।`,
+ delPj:(a,b)=>`এর ${a}টা এন্ট্রি আর ${b}টা অন্য হিসাব (সমন্বয়, পরিশোধ, ইনভেস্টর) মুছে যাবে।`,delIv:a=>`এর ${a}টা লেনদেনও মুছে যাবে।`,ed_adjAmt:'পরিমাণ (+ বাকি বাড়বে, − কমবে)'});
+Object.assign(T.en,{edit:'Edit',del:'Delete',save:'Save',edSaved:'Changes saved',edErr:'Fill in the fields correctly',deleted:'Deleted',undo:'Undo',undone:'Restored',
+ delAsk:n=>`Delete "${n}"?`,delDr:(a,b)=>`Its ${a} entries and ${b} fuel records will be deleted too.`,delBh:(a,b)=>`It will be removed from ${a} entries, and ${b} payments will be deleted.`,
+ delPj:(a,b)=>`Its ${a} entries and ${b} other records (adjustments, payments, investors) will be deleted.`,delIv:a=>`Its ${a} transactions will be deleted too.`,ed_adjAmt:'Quantity (+ adds to left, − reduces)'});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
@@ -698,6 +716,93 @@ const statusSel=(kind,id,val,label)=>`<select class="ssel s-${STC[kind][val]}" d
 const statusPill=dr=>{const s=drStatus(dr);return `<span class="pill s-${STC.dr[s]}">${t.stl.dr[s]}</span>`};
 const kindPill=k=>k?`<span class="pill k-${k}">${t.kindShort[k]}</span>`:'';
 
+/* ---------- edit and delete for every record, with undo ---------- */
+const ICN={edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>'};
+const actBtns=(k,id)=>`<span class="rowact"><button type="button" class="ib" data-act="edit" data-k="${k}" data-id="${esc(id)}" title="${t.edit}" aria-label="${t.edit}">${ICN.edit}</button><button type="button" class="ib del" data-act="del" data-k="${k}" data-id="${esc(id)}" title="${t.del}" aria-label="${t.del}">${ICN.del}</button></span>`;
+const byId=(arr,id)=>arr.find(x=>String(x.id)===String(id));
+const drSel=(withOffice)=>[...(withOffice?[['0',t.office]]:[]),...DREDGERS.map(d=>[String(d.id),nm(d.name)])];
+const pjSel=(blank)=>[...(blank?[['',blank]]:[]),...pjOpts()];
+// each kind: rec(id), fields, get(record)->values, set(record, values), label, req (required number fields), del(id)->extra confirm text, remove(id)
+const ED={
+ en:{rec:id=>byId(S.logs,id),label:r=>`${drName(r.dr)} · ${dt(r.date)}`,req:['vol','fuel'],
+  fields:()=>[['date',t.date,'date'],['dr',t.dredger,'sel',drSel()],['pj',t.pj_col,'sel',pjSel()],['bh',t.bh,'sel',[['','–'],...BULKS.map(b=>[b.id,nm(b.name)])]],['trips',t.trips,'num'],['vol',`${t.e_vol} (${t.u_cft})`,'num'],['fuel',`${t.fuel} (${t.u_l})`,'num'],['hours',`${t.hours} (${t.u_h})`,'num'],['rem',t.e_rem,'num'],['st',t.status,'sel',Object.keys(STC.en).map(k=>[k,t.stl.en[k]])],['note',t.note,'text']],
+  get:r=>({...r,bh:Object.keys(r.bhs||{})[0]||'',rem:r.rem??''}),
+  set:(r,v)=>{Object.assign(r,{date:v.date||r.date,dr:+v.dr,pj:v.pj,trips:+v.trips||0,vol:+v.vol,fuel:+v.fuel,hours:+v.hours||0,rem:v.rem===''?null:+v.rem,st:v.st,note:v.note.trim()});r.bhs=v.bh&&r.trips?{[v.bh]:r.trips}:{}},
+  remove:id=>{S.logs=S.logs.filter(x=>String(x.id)!==String(id))}},
+ pj:{rec:id=>byId(S.projects,id),label:r=>r.name,req:['total'],
+  fields:()=>[['name',t.pj_name,'text'],['total',t.pj_totalL,'num'],['start',t.pj_startL,'date'],['loc',t.pj_loc,'text'],['client',t.pj_client,'text'],['st',t.status,'sel',[['run',t.pj_st.run],['done',t.pj_st.done]]],['note',t.note,'text']],
+  get:r=>r,set:(r,v)=>Object.assign(r,{name:v.name.trim()||r.name,total:+v.total,start:v.start,loc:v.loc.trim(),client:v.client.trim(),st:v.st,note:v.note.trim()}),
+  del:id=>{const a=S.logs.filter(l=>l.pj===id).length,b=S.adj.filter(x=>x.pj===id).length+S.bhPays.filter(x=>x.pj===id).length+S.investors.filter(x=>x.pj===id).length;return a||b?t.delPj(N(a),N(b)):''},
+  remove:id=>{const iv=S.investors.filter(x=>x.pj===id).map(x=>x.id);S.projects=S.projects.filter(x=>x.id!==id);S.logs=S.logs.filter(x=>x.pj!==id);S.adj=S.adj.filter(x=>x.pj!==id);S.bhPays=S.bhPays.filter(x=>x.pj!==id);
+   S.investors=S.investors.filter(x=>x.pj!==id);S.invTx=S.invTx.filter(x=>!iv.includes(x.inv));DREDGERS.forEach(d=>{if(d.pj===id)d.pj=''});S.expenses.forEach(e=>{if(e.pj===id)e.pj=''});if(S.curPj===id)S.curPj='all'}},
+ adj:{rec:id=>byId(S.adj,id),label:r=>nm(r.note)||dt(r.date),req:[],nz:['amt'],
+  fields:()=>[['date',t.date,'date'],['amt',t.ed_adjAmt,'num'],['note',t.note,'text']],get:r=>({...r,note:nm(r.note)}),
+  set:(r,v)=>Object.assign(r,{date:v.date||r.date,amt:+v.amt,note:v.note.trim()||nm(r.note)}),remove:id=>{S.adj=S.adj.filter(x=>x.id!==id)}},
+ dr:{rec:id=>byId(DREDGERS,id),label:r=>nm(r.name),req:[],
+  fields:()=>[['name',t.d_name,'text'],['kind',t.d_kind,'sel',[['load',t.kind.load],['unload',t.kind.unload]]],['pj',t.pj_cur,'sel',pjSel(t.pj_none)],['rate',t.d_rate,'num'],['loc',t.d_loc,'text'],['pipe',t.d_pipe,'num'],['eff',t.d_eff,'num'],['eng',t.d_eng,'num'],['svcEvery',t.d_svc,'num'],['tank',t.d_tank,'num'],['fuel0',t.d_fuel0,'num']],
+  get:r=>({...r,name:nm(r.name),loc:nm(r.loc)==='–'?'':nm(r.loc),fuel0:S.fuelOpen[r.id]??''}),
+  set:(r,v)=>{const ev=+v.svcEvery||r.svcEvery||250;r.svc=(+r.svc||0)-(r.svcEvery||ev)+ev;Object.assign(r,{name:v.name.trim()||nm(r.name),kind:v.kind,pj:v.pj,rate:+v.rate||0,loc:v.loc.trim()||'–',pipe:+v.pipe||r.pipe,eff:+v.eff||100,eng:+v.eng||0,svcEvery:ev,tank:+v.tank||r.tank});S.fuelOpen[r.id]=+v.fuel0||0},
+  del:id=>{const a=S.logs.filter(l=>String(l.dr)===String(id)).length,b=S.fuelIn.filter(x=>String(x.dr)===String(id)).length+S.fuelChk.filter(x=>String(x.dr)===String(id)).length;return a||b?t.delDr(N(a),N(b)):''},
+  remove:id=>{id=+id;S.newDr=S.newDr.filter(d=>d.id!==id);S.logs=S.logs.filter(l=>l.dr!==id);S.fuelIn=S.fuelIn.filter(x=>x.dr!==id);S.fuelChk=S.fuelChk.filter(x=>x.dr!==id);
+   S.workers.forEach(w=>{if(w.dr===id)w.dr=0});S.expenses.forEach(e=>{if(e.dr===id)e.dr=0});delete S.fuelOpen[id];delete S.drSt[id];delete S.drSince[id];if(S.sel===id)S.sel=null;syncDr()}},
+ bh:{rec:id=>byId(BULKS,id),label:r=>nm(r.name),req:['cap'],
+  fields:()=>[['name',t.h_name,'text'],['cap',t.h_capL,'num'],['rate',t.h_rateL,'num']],get:r=>({...r,name:nm(r.name)}),
+  set:(r,v)=>Object.assign(r,{name:v.name.trim()||nm(r.name),cap:+v.cap,rate:+v.rate||0}),
+  del:id=>{const a=S.bhPays.filter(x=>x.bh===id).length,b=S.logs.filter(l=>(l.bhs||{})[id]).length;return a||b?t.delBh(N(b),N(a)):''},
+  remove:id=>{S.newBh=S.newBh.filter(b=>b.id!==id);S.bhPays=S.bhPays.filter(x=>x.bh!==id);S.logs.forEach(l=>{if(l.bhs&&l.bhs[id]){l.trips=Math.max(0,(l.trips||0)-l.bhs[id]);delete l.bhs[id]}});delete S.bhSt[id];if(S.selBh===id)S.selBh=null;syncDr()}},
+ wk:{rec:id=>byId(S.workers,id),label:r=>nm(r.name),req:[],
+  fields:()=>[['name',t.w_name,'text'],['role',t.w_role,'sel',Object.entries(t.roles)],['dr',t.dredger,'sel',drSel(true)],['type',t.w_type,'sel',[['day',t.w_daily],['month',t.w_monthly]]],['rate',t.w_rate,'num'],['task',t.w_task,'text']],
+  get:r=>({...r,name:nm(r.name),task:nm(r.task)==='–'?'':nm(r.task),dr:String(r.dr)}),
+  set:(r,v)=>{const ty=v.type;Object.assign(r,{name:v.name.trim()||nm(r.name),role:v.role,dr:+v.dr,rate:+v.rate||0,task:v.task.trim()||'–'});if(ty!==r.type){r.type=ty;r.days=ty==='day'?0:null}},
+  remove:id=>{S.workers=S.workers.filter(x=>x.id!==id)}},
+ ex:{rec:id=>byId(S.expenses,id),label:r=>`${t.cats[r.cat]} · ${dt(r.date)}`,req:['amt'],
+  fields:()=>[['date',t.date,'date'],['dr',t.dredger,'sel',drSel(true)],['pj',t.pj_col,'sel',pjSel(t.pj_general)],['cat',t.x_cat,'sel',Object.entries(t.cats)],['amt',`${t.x_amt} (৳)`,'num'],['note',t.note,'text']],
+  get:r=>({...r,dr:String(r.dr),note:nm(r.note)==='–'?'':nm(r.note)}),
+  set:(r,v)=>Object.assign(r,{date:v.date||r.date,dr:+v.dr,pj:v.pj,cat:v.cat,amt:+v.amt,note:v.note.trim()||'–'}),remove:id=>{S.expenses=S.expenses.filter(x=>x.id!==id)}},
+ fin:{rec:id=>byId(S.fuelIn,id),label:r=>`${drName(r.dr)} · ${dt(r.date)}`,req:['liters'],
+  fields:()=>[['date',t.date,'date'],['dr',t.dredger,'sel',drSel()],['liters',t.f_liters,'num'],['rate',t.f_rateL,'num'],['note',t.f_sup,'text']],
+  get:r=>({...r,dr:String(r.dr),note:nm(r.note)==='–'?'':nm(r.note)}),
+  set:(r,v)=>Object.assign(r,{date:v.date||r.date,dr:+v.dr,liters:+v.liters,rate:+v.rate||S.diesel,note:v.note.trim()||'–'}),remove:id=>{S.fuelIn=S.fuelIn.filter(x=>x.id!==id)}},
+ fchk:{rec:id=>byId(S.fuelChk,id),label:r=>`${drName(r.dr)} · ${dt(r.date)}`,req:['rem'],
+  fields:()=>[['date',t.date,'date'],['dr',t.dredger,'sel',drSel()],['rem',t.f_remL,'num'],['note',t.note,'text']],
+  get:r=>({...r,dr:String(r.dr),note:nm(r.note||'')}),set:(r,v)=>Object.assign(r,{date:v.date||r.date,dr:+v.dr,rem:+v.rem,note:v.note.trim()}),remove:id=>{S.fuelChk=S.fuelChk.filter(x=>x.id!==id)}},
+ bp:{rec:id=>byId(S.bhPays,id),label:r=>`${bhName(r.bh)} · ${TK(r.amt)}`,req:['amt'],
+  fields:()=>[['date',t.date,'date'],['amt',`${t.hb_payAmt}`,'num'],['pj',t.pj_col,'sel',pjSel(t.pj_none)],['note',t.note,'text']],
+  get:r=>r,set:(r,v)=>Object.assign(r,{date:v.date||r.date,amt:+v.amt,pj:v.pj,note:v.note.trim()}),remove:id=>{S.bhPays=S.bhPays.filter(x=>x.id!==id)}},
+ iv:{rec:id=>byId(S.investors,id),label:r=>r.name,req:['pct'],
+  fields:()=>[['name',t.iv_name,'text'],['phone',t.iv_phone,'text'],['pj',t.iv_scope,'sel',pjSel(t.iv_all)],['start',t.iv_date,'date'],['pct',t.iv_pct,'num'],['note',t.note,'text']],
+  get:r=>r,set:(r,v)=>Object.assign(r,{name:v.name.trim()||r.name,phone:v.phone.trim(),pj:v.pj,start:v.start||r.start,pct:+v.pct,note:v.note.trim()}),
+  del:id=>{const a=S.invTx.filter(x=>x.inv===id).length;return a?t.delIv(N(a)):''},
+  remove:id=>{S.investors=S.investors.filter(x=>x.id!==id);S.invTx=S.invTx.filter(x=>x.inv!==id);if(S.selIv===id)S.selIv=null}},
+ itx:{rec:id=>byId(S.invTx,id),label:r=>`${t.iv_tt[r.type]} · ${TK(r.amt)}`,req:['amt'],
+  fields:()=>[['date',t.date,'date'],['type',t.iv_txType,'sel',Object.entries(t.iv_tt)],['amt',`${t.x_amt} (৳)`,'num'],['note',t.note,'text']],
+  get:r=>r,set:(r,v)=>Object.assign(r,{date:v.date||r.date,type:v.type,amt:+v.amt,note:v.note.trim()}),remove:id=>{S.invTx=S.invTx.filter(x=>x.id!==id)}}
+};
+let EDT=null, UNDO=null;
+function openEdit(k,id){
+  const E=ED[k],r=E&&E.rec(id); if(!r) return; EDT={k,id};
+  const v=E.get(r), fld=([key,label,type,opts])=>{const val=v[key]??'';
+    const inp=type==='sel'?`<select id="md-${key}">${opt(opts,String(val))}</select>`:`<input id="md-${key}" type="${type==='num'?'number':type}"${type==='num'?' step="any"':''} value="${esc(val)}">`;
+    return `<div class="fld${key==='note'?' wide':''}"><label for="md-${key}">${label}</label>${inp}</div>`};
+  let el=document.getElementById('modal'); if(!el){el=document.createElement('div');el.id='modal';el.className='modal-bg';document.body.appendChild(el)}
+  el.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="md-title"><div class="panel-h"><h2 id="md-title">${t.edit}: ${esc(E.label(r))}</h2><button type="button" class="ib" data-act="mdclose" aria-label="${t.d_cancel}">✕</button></div>
+    <form class="f" id="md-form" novalidate>${E.fields().map(fld).join('')}<div class="f-actions"><button type="submit" class="btn btn-pri">${t.save}</button><button type="button" class="btn" data-act="mdclose">${t.d_cancel}</button><span class="down" id="md-err" aria-live="polite"></span></div></form></div>`;
+  el.hidden=false; const first=el.querySelector('input,select'); first&&first.focus();
+}
+function closeEdit(){const el=document.getElementById('modal');if(el){el.hidden=true;el.innerHTML=''}EDT=null}
+function saveEdit(){
+  const E=ED[EDT.k],r=E.rec(EDT.id); if(!r){closeEdit();return}
+  const v={}; E.fields().forEach(([key])=>{v[key]=document.getElementById('md-'+key).value});
+  if(E.req.some(k=>!(+v[k]>0))||(E.nz||[]).some(k=>!+v[k])||('name' in v&&!v.name.trim())){document.getElementById('md-err').textContent=t.edErr;return}
+  E.set(r,v); closeEdit(); syncDr(); commit(t.edSaved);
+}
+function doDelete(k,id){
+  const E=ED[k],r=E&&E.rec(id); if(!r) return;
+  const extra=E.del?E.del(r.id):''; if(!confirm(t.delAsk(E.label(r))+(extra?'\n\n'+extra:''))) return;
+  UNDO=JSON.stringify(S); E.remove(r.id); syncDr(); save(); render(); toast(t.deleted,true);
+}
+
 /* ---------- shared table: search, sort, pagination, export ---------- */
 const TBL={};
 const ICO={
@@ -711,13 +816,15 @@ const tbState=id=>S.tb[id]||(S.tb[id]={page:1,size:10,q:'',sort:null,dir:1});
 function pageNums(p,n){if(n<=7)return Array.from({length:n},(_,i)=>i+1);const out=[1];if(p>3)out.push('…');for(let i=Math.max(2,p-1);i<=Math.min(n-1,p+1);i++)out.push(i);if(p<n-2)out.push('…');out.push(n);return out}
 // cols: {l:label, v:row=>raw value (search, sort, export), h:row=>html (optional), r:right-align, x:false to leave out of export}
 function table(id,title,cols,rows,o={}){
+  if(o.act) cols=cols.concat([{l:'',nosort:1,x:false,v:()=>'',h:r=>{const a=o.act(r);return a?actBtns(a[0],a[1]):''}}]);
   const st=tbState(id);
   let R=rows;
   if(st.q){const q=st.q.toLowerCase();R=R.filter(r=>cols.some(c=>String(c.v(r)??'').toLowerCase().includes(q)))}
   if(st.sort!=null&&cols[st.sort]){const c=cols[st.sort];R=[...R].sort((a,b)=>{const x=c.v(a),y=c.v(b);return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*st.dir})}
   const total=R.length,pages=Math.max(1,Math.ceil(total/st.size));if(st.page>pages)st.page=pages;
   const start=(st.page-1)*st.size,P=R.slice(start,start+st.size);
-  TBL[id]={title,cols,rows:R,foot:o.foot?o.foot(R):null};
+  const FT=o.foot?(()=>{const f=o.foot(R).slice();while(f.length<cols.length)f.push(null);return f})():null;
+  TBL[id]={title,cols,rows:R,foot:FT};
   const cell=(c,r)=>c.h?c.h(r):esc(typeof c.v(r)==='number'?N(c.v(r)):c.v(r));
   return `<div class="tbl">
   <div class="tbl-bar">
@@ -727,7 +834,7 @@ function table(id,title,cols,rows,o={}){
   </div>
   <div class="tablewrap"><table class="data"><thead><tr>${cols.map((c,i)=>`<th class="${c.r?'r':''}">${c.nosort?c.l:`<button type="button" class="th-sort${st.sort===i?' on':''}" data-act="sort" data-id="${id}" data-i="${i}">${c.l}<span class="ar">${st.sort===i?(st.dir>0?'▲':'▼'):'↕'}</span></button>`}</th>`).join('')}</tr></thead>
   <tbody>${P.length?P.map(r=>`<tr class="${o.rowCls?o.rowCls(r):''}">${cols.map(c=>`<td class="${c.r?'r':''}">${cell(c,r)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">${t.noRows}</td></tr>`}</tbody>
-  ${o.foot&&P.length?`<tfoot><tr>${o.foot(R).map((f,i)=>`<td class="${cols[i]&&cols[i].r?'r':''}">${f==null?'':esc(f)}</td>`).join('')}</tr></tfoot>`:''}</table></div>
+  ${FT&&P.length?`<tfoot><tr>${FT.map((f,i)=>`<td class="${cols[i]&&cols[i].r?'r':''}">${f==null?'':esc(f)}</td>`).join('')}</tr></tfoot>`:''}</table></div>
   <div class="tbl-foot"><span>${t.showing(N(total?start+1:0),N(Math.min(start+st.size,total)),N(total))} · <b class="pg-of">${t.pageOf(N(st.page),N(pages))}</b></span>
     <div class="pager"><select data-tsize="${id}" aria-label="${t.perPage}">${[10,25,50].map(n=>`<option value="${n}"${n===st.size?' selected':''}>${t.rowsPer(N(n))}</option>`).join('')}</select>
     <button type="button" class="btn btn-sm nav-b" data-act="pg" data-id="${id}" data-p="${st.page-1}" aria-label="${t.prev}"${st.page<=1?' disabled':''}>‹ ${t.prevShort}</button>
@@ -944,7 +1051,7 @@ V.project=()=>{
     <div class="f-actions"><button class="btn btn-pri" type="submit">${p.id?t.pj_update:t.pj_create}</button><span class="down" id="${id}-err" aria-live="polite"></span></div>
   </form>`;
   const listPanel=`<div class="panel"><div class="panel-h"><h2>${t.pj_list}</h2><small>${N(S.projects.length)}</small></div>
-    ${S.projects.length?table('pjlist',t.pj_list,lcols,list,{rowCls:r=>r.p.id===S.curPj?'selrow':''}):`<p class="note">${t.pj_empty}</p>`}</div>`;
+    ${S.projects.length?table('pjlist',t.pj_list,lcols,list,{act:r=>['pj',r.p.id],rowCls:r=>r.p.id===S.curPj?'selrow':''}):`<p class="note">${t.pj_empty}</p>`}</div>`;
   const addPanel=`<div class="panel"><div class="panel-h"><h2>${t.pj_new}</h2><small>${t.pj_newHint}</small></div>${form('pjn',{})}</div>`;
   if(!sel) return head('project')+listPanel+addPanel;
   const p=project(sel), start=pjStart(sel);
@@ -953,7 +1060,7 @@ V.project=()=>{
   const byDay={};unl.forEach(l=>{const d=byDay[l.date]||(byDay[l.date]={vol:0,trips:0});d.vol+=l.vol;d.trips+=l.trips});
   const rows=[{date:start,desc:t.pj_open,plus:sel.total,minus:0,o:0}];
   Object.entries(byDay).forEach(([d,v])=>rows.push({date:d,desc:t.pj_day(N(v.trips)),plus:0,minus:v.vol,o:2}));
-  S.adj.filter(a=>a.pj===sel.id).forEach(a=>rows.push({date:a.date,desc:nm(a.note),plus:a.amt>0?a.amt:0,minus:a.amt<0?-a.amt:0,o:1}));
+  S.adj.filter(a=>a.pj===sel.id).forEach(a=>rows.push({id:a.id,date:a.date,desc:nm(a.note),plus:a.amt>0?a.amt:0,minus:a.amt<0?-a.amt:0,o:1}));
   rows.sort((a,b)=>a.date.localeCompare(b.date)||a.o-b.o);
   let bal=0;rows.forEach(r=>{bal+=r.plus-r.minus;r.bal=bal});
   rows.reverse();
@@ -966,7 +1073,7 @@ V.project=()=>{
   ];
   const meta=[sel.loc,sel.client].filter(Boolean).map(esc).join(' · ');
   return head('project')+`
-  <div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${sel.st==='done'?'mute':'ok'}">${t.pj_st[sel.st]}</span></h2><span class="inline"><small>${meta}</small><button type="button" class="btn btn-sm" data-act="stgo" data-v="all">${ICO.pdf}${t.st_go}</button></span></div>
+  <div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${sel.st==='done'?'mute':'ok'}">${t.pj_st[sel.st]}</span></h2><span class="inline"><small>${meta}</small>${actBtns('pj',sel.id)}<button type="button" class="btn btn-sm" data-act="stgo" data-v="all">${ICO.pdf}${t.st_go}</button></span></div>
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.pj_total}</span><span class="val num">${N(sel.total)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_start}: ${dt(start)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.pj_done}</span><span class="val num">${N(p.delivered-p.adj)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_perDay(N(p.pace))}</span></div>
@@ -975,7 +1082,7 @@ V.project=()=>{
   </div>
   <div class="panel"><div class="prog big"><i style="width:${p.done}%"></i></div>${sel.note?`<p class="note">${esc(sel.note)}</p>`:''}</div>
   <div class="grid g-wide">
-    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2></div>${table('ledger-'+sel.id,`${sel.name} · ${t.pj_ledger}`,cols,rows)}</div>
+    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2></div>${table('ledger-'+sel.id,`${sel.name} · ${t.pj_ledger}`,cols,rows,{act:r=>r.id?['adj',r.id]:null})}</div>
     <div class="panel"><h2>${t.pj_adj}</h2><p class="note">${t.pj_adjHint}</p>
       <form class="f" id="adj-form" novalidate>
         <div class="fld"><label for="a-sign">${t.pj_sign}</label><select id="a-sign"><option value="1">${t.pj_signP}</option><option value="-1">${t.pj_signM}</option></select></div>
@@ -1034,7 +1141,7 @@ V.dredgers=()=>{
   ];
   return top+`
   <div class="panel">
-    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2><span class="inline"><button type="button" class="btn btn-sm" data-act="stgo" data-v="dr:${dr.id}">${ICO.pdf}${t.st_go}</button>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</span></div>
+    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2><span class="inline">${actBtns('dr',dr.id)}<button type="button" class="btn btn-sm" data-act="stgo" data-v="dr:${dr.id}">${ICO.pdf}${t.st_go}</button>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</span></div>
     <div class="kv">
       <div><span>${t.pj_cur}</span><select class="pj-pick" data-drpj="${dr.id}" aria-label="${t.pj_cur}">${opt([['',t.pj_none],...pjOpts()],dr.pj||'')}</select></div>
       <div><span>${t.loc}</span><b>${esc(nm(dr.loc))}</b></div>
@@ -1050,7 +1157,7 @@ V.dredgers=()=>{
   <div class="grid g-wide">
     <div class="panel"><h2>${t.history}</h2>
       ${isRepair(dr)?`<p class="note">${t.noLog}</p>`:!L.length?`<p class="note">${t.d_noLogYet} <a href="#entry">${t.nav.entry} →</a></p>`:''}
-      ${table('drh-'+dr.id,`${nm(dr.name)} · ${t.history}`,cols,L,{rowCls:l=>effOf(l)&&effOf(l)<s.base*.88?'warnrow':'',foot:R=>[t.total,null,N(sum(R,'trips')),N(sum(R,'vol')),N(sum(R,'fuel')),null,TK(R.reduce((a,l)=>a+billOf(l),0)),null,null]})}</div>
+      ${table('drh-'+dr.id,`${nm(dr.name)} · ${t.history}`,cols,L,{act:l=>['en',l.id],rowCls:l=>effOf(l)&&effOf(l)<s.base*.88?'warnrow':'',foot:R=>[t.total,null,N(sum(R,'trips')),N(sum(R,'vol')),N(sum(R,'fuel')),null,TK(R.reduce((a,l)=>a+billOf(l),0)),null,null]})}</div>
     <div class="panel"><h2>${t.crew}</h2>
       <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${esc(nm(w.name))}</b><small>${t.roles[w.role]}</small></div><small>${esc(nm(w.task))}</small>${statusSel('ts',w.id,w.ts,nm(w.name))}</div>`).join('')}</div></div>
   </div>`;
@@ -1098,7 +1205,7 @@ V.fuel=()=>{
     <div class="panel kpi"><span class="lbl">${t.f_gapTotal}</span><span class="val num ${gap<0?'down':''}">${N(-gap)}<small>${t.u_l}</small></span><span class="sub">${t.f_gapCost(TK(-gap*S.diesel))}</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${t.f_byDr}</h2><small>${t.f_hint}</small></div>
-  ${table('fuelstock',t.f_byDr,cols,stats,{foot:R=>[t.total,null,N(sum(R,'bal')),null,N(sum(R,'use7')),null,null,N(sum(R,'gap')),null]})}</div>
+  ${table('fuelstock',t.f_byDr,cols,stats,{act:f=>['dr',f.dr.id],foot:R=>[t.total,null,N(sum(R,'bal')),null,N(sum(R,'use7')),null,null,N(sum(R,'gap')),null]})}</div>
   <div class="grid g2">
     <div class="panel"><h2>${t.f_recvT}</h2>
       <form class="f" id="fuelin-form" novalidate>
@@ -1121,7 +1228,7 @@ V.fuel=()=>{
       </form></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${t.f_ledger}</h2><small>${t.f_ledgerHint}</small></div>
-  ${table('fuelledger',t.f_ledger,lcols,led,{tools,rowCls:r=>r.gap<-10?'warnrow':''})}</div>`;
+  ${table('fuelledger',t.f_ledger,lcols,led,{act:r=>[r.k==='in'?'fin':r.k==='chk'?'fchk':'en',r.id],tools,rowCls:r=>r.gap<-10?'warnrow':''})}</div>`;
 };
 function fuelChecks(){
   const ic=document.getElementById('fi-check');
@@ -1163,7 +1270,7 @@ function bhDetail(rows){
     <span class="num">${t.today}: <b>${N(todayTrips(x.id))}</b> ${t.hb_tripsShort}</span>
     <span class="meta">${t.h_left}: <b class="${x.due>0?'down':''}">${TK(x.due)}</b></span></button>`).join('')}</div>
   <div class="panel">
-    <div class="panel-h"><h2>${esc(name)}</h2><span class="inline"><button type="button" class="btn btn-sm" data-act="stgo" data-v="bh:${esc(b.id)}">${ICO.pdf}${t.st_go}</button>${statusSel('bh',b.id,r.st,name)}</span></div>
+    <div class="panel-h"><h2>${esc(name)}</h2><span class="inline">${actBtns('bh',b.id)}<button type="button" class="btn btn-sm" data-act="stgo" data-v="bh:${esc(b.id)}">${ICO.pdf}${t.st_go}</button>${statusSel('bh',b.id,r.st,name)}</span></div>
     <div class="kv">
       <div><span>${t.h_cap}</span><b>${N(b.cap)} ${t.u_cft}</b></div>
       <div><span>${t.billRate}</span><b>${TKr(b.rate)}${t.perCft}</b></div>
@@ -1186,7 +1293,7 @@ function bhDetail(rows){
         <div class="fld wide"><label for="bp-note">${t.note}</label><input id="bp-note" type="text"></div>
         <div class="f-actions"><button class="btn btn-pri" type="submit">${t.h_recv}</button></div>
       </form>
-      ${table('bhp-'+b.id,`${name} · ${t.hb_pays}`,pcols,P,{foot:R=>[t.total,TK(sum(R,'amt')),null,null]})}</div>
+      ${table('bhp-'+b.id,`${name} · ${t.hb_pays}`,pcols,P,{act:q=>['bp',q.id],foot:R=>[t.total,TK(sum(R,'amt')),null,null]})}</div>
   </div>`;
 }
 V.bulkheads=()=>{
@@ -1217,7 +1324,7 @@ V.bulkheads=()=>{
   </div>
   ${bhDetail(rows)}
   <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads}</h2><small>${t.h_formula}</small></div>
-  ${table('bulk',t.nav.bulkheads,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'billAll')),TK(sum(R,'paid')),TK(sum(R,'due')),null]})}</div>
+  ${table('bulk',t.nav.bulkheads,cols,rows,{act:r=>['bh',r.id],foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'billAll')),TK(sum(R,'paid')),TK(sum(R,'due')),null]})}</div>
   <div class="grid g-wide">
     <div class="panel"><h2>${t.h_daily}</h2>
       <div class="tablewrap"><table class="data trips"><thead><tr><th>${t.bh}</th>${days.map(d=>`<th class="r">${new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric'})}</th>`).join('')}</tr></thead><tbody>
@@ -1274,7 +1381,7 @@ V.entry=()=>{
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.e_save}</button></div>
   </form></div>
   <div class="panel"><div class="panel-h"><h2>${t.allEntries}</h2></div>
-  ${table('entries',t.allEntries,cols,all,{tools,rowCls:l=>l.id===S.hlEntry?'selrow':l.st==='flag'?'warnrow':''})}</div>`;
+  ${table('entries',t.allEntries,cols,all,{act:l=>['en',l.id],tools,rowCls:l=>l.id===S.hlEntry?'selrow':l.st==='flag'?'warnrow':''})}</div>`;
 };
 function entryCheck(){
   const el=document.getElementById('e-check'), be=document.getElementById('e-bill'); if(!el) return;
@@ -1307,7 +1414,7 @@ V.workers=()=>{
     <div class="panel kpi"><span class="lbl">${t.w_total}</span><span class="val num">${N(S.workers.length)}</span></div>
     ${['todo','doing','done'].map(k=>`<div class="panel kpi"><span class="lbl">${t.w_tasks}: ${t.ts[k]}</span><span class="val num">${N(S.workers.filter(w=>w.ts===k).length)}</span></div>`).join('')}
   </div>
-  <div class="panel"><div class="panel-h"><h2>${t.w_list}</h2></div>${table('workers',t.w_list,cols,list,{tools})}</div>
+  <div class="panel"><div class="panel-h"><h2>${t.w_list}</h2></div>${table('workers',t.w_list,cols,list,{act:w=>['wk',w.id],tools})}</div>
   <div class="panel"><h2>${t.w_add}</h2>
   <form class="f" id="worker-form" novalidate>
     <div class="fld"><label for="w-name">${t.w_name}</label><input id="w-name" type="text" required></div>
@@ -1353,7 +1460,7 @@ V.payroll=()=>{
     <div class="panel kpi"><span class="lbl">${t.p_due}</span><span class="val num ${tot-pd>0?'down':''}">${TK(tot-pd)}</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${monthName(payMonth())}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="inline"><span class="pill s-ok">${t.p_allDone}</span><button type="button" class="btn btn-pri" data-act="newmonth">${t.p_newMonth}</button></span>`}</div>
-  ${table('payroll',`${t.nav.payroll} · ${monthName(payMonth())}`,cols,rows,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(sum(R,'applied')),TK(sum(R,'net')),null]})}
+  ${table('payroll',`${t.nav.payroll} · ${monthName(payMonth())}`,cols,rows,{act:r=>['wk',r.w.id],foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(sum(R,'applied')),TK(sum(R,'net')),null]})}
   ${sum(rows,'carry')?`<p class="note down">${t.p_carryNote(TK(sum(rows,'carry')))}</p>`:''}
   <p class="note">${t.p_daysHint}</p></div>
   ${S.payHist.length?`<div class="panel"><div class="panel-h"><h2>${t.p_hist}</h2></div>${table('payhist',t.p_hist,hcols,hrows,{foot:R=>[t.total,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(sum(R,'adv')),TK(sum(R,'net'))]})}</div>`:''}`;
@@ -1389,7 +1496,7 @@ V.expenses=()=>{
       <div class="kpi" style="display:flex;flex-direction:column"><span class="lbl">${t.x_total}</span><span class="val num">${TK(tot)}</span></div>
       <div class="bars">${byCat.map(([k,v])=>`<div class="bar-row"><span>${t.cats[k]}</span><div class="meter"><i style="width:${v/mx*100}%"></i></div><span class="num">${TK(v)}</span></div>`).join('')}</div></div>
   </div>
-  <div class="panel"><div class="panel-h"><h2>${t.x_list}</h2></div>${table('expenses',t.x_list,cols,L,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'amt'))]})}</div>`;
+  <div class="panel"><div class="panel-h"><h2>${t.x_list}</h2></div>${table('expenses',t.x_list,cols,L,{act:e=>['ex',e.id],foot:R=>[t.total,null,null,null,null,TK(sum(R,'amt'))]})}</div>`;
 };
 
 function reportRows(){
@@ -1486,14 +1593,14 @@ V.investors=()=>{
   if(sel){const r=ivStat(sel),tx=ivTx(sel.id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
     const tcols=[{l:t.date,v:x=>x.date,h:x=>dt(x.date)},{l:t.iv_txType,v:x=>t.iv_tt[x.type],h:x=>`<span class="pill s-${x.type==='in'?'ok':x.type==='profit'?'warn':'mute'}">${t.iv_tt[x.type]}</span>`},
       {l:t.x_amt,r:1,v:x=>x.amt,h:x=>`<b>${x.type==='in'?'+':'−'}${TK(x.amt)}</b>`},{l:t.note,v:x=>x.note||''}];
-    detail=`<div class="panel"><div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${r.st==='due'?'warn':r.st==='loss'?'bad':'ok'}">${t.iv_st[r.st]}</span></h2><small>${esc([sel.phone,ivScope(sel)].filter(Boolean).join(' · '))}</small></div>
+    detail=`<div class="panel"><div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${r.st==='due'?'warn':r.st==='loss'?'bad':'ok'}">${t.iv_st[r.st]}</span></h2><span class="inline"><small>${esc([sel.phone,ivScope(sel)].filter(Boolean).join(' · '))}</small>${actBtns('iv',sel.id)}</span></div>
       <div class="kv">
         <div><span>${t.iv_since}</span><b>${sel.start?dt(sel.start):'–'}</b></div><div><span>${t.iv_pct}</span><b>${N(sel.pct,2)}%</b></div>
         <div><span>${t.iv_cap}</span><b>${TK(r.cap)}</b></div><div><span>${t.iv_earned}</span><b class="${r.earned<0?'down':''}">${signTK(r.earned)}</b></div>
         <div><span>${t.iv_paid}</span><b>${TK(r.paid)}</b></div><div><span>${t.iv_due}</span><b class="${r.due>0.5?'down':''}">${signTK(r.due)}</b></div>
         <div><span>${t.iv_roi}</span><b>${N(r.roi,1)}%</b></div></div></div>
     <div class="grid g-wide">
-      <div class="panel"><div class="panel-h"><h2>${t.iv_ledger}</h2></div>${table('ivtx-'+sel.id,`${sel.name} · ${t.iv_ledger}`,tcols,tx)}</div>
+      <div class="panel"><div class="panel-h"><h2>${t.iv_ledger}</h2></div>${table('ivtx-'+sel.id,`${sel.name} · ${t.iv_ledger}`,tcols,tx,{act:x=>['itx',x.id]})}</div>
       <div class="panel"><h2>${t.iv_tx}</h2>
         <form class="f" id="ivtx-form" novalidate>
           <div class="fld"><label for="it-type">${t.iv_txType}</label><select id="it-type">${opt(Object.entries(t.iv_tt),'profit')}</select></div>
@@ -1513,7 +1620,7 @@ V.investors=()=>{
     <div class="panel kpi"><span class="lbl">${t.iv_netP} (${t.iv_p[S.ivP||'month']})</span><span class="val num ${whole.net<0?'down':''}">${signTK(whole.net)}</span><span class="sub">${t.iv_theirP}: ${signTK(theirs)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.iv_dueAll}</span><span class="val num ${dueAll>0?'down':''}">${TK(dueAll)}</span></div>
   </div>
-  <div class="panel"><div class="panel-h"><h2>${t.iv_list}</h2></div>${S.investors.length?table('investors',t.iv_list,cols,stats,{rowCls:r=>sel&&r.v.id===sel.id?'selrow':'',foot:R=>[t.total,null,TK(sum(R,'cap')),null,signTK(sum(R,'period')),signTK(sum(R,'earned')),TK(sum(R,'paid')),signTK(sum(R,'due')),null,null]}):`<p class="note">${t.iv_none}</p>`}</div>
+  <div class="panel"><div class="panel-h"><h2>${t.iv_list}</h2></div>${S.investors.length?table('investors',t.iv_list,cols,stats,{act:r=>['iv',r.v.id],rowCls:r=>sel&&r.v.id===sel.id?'selrow':'',foot:R=>[t.total,null,TK(sum(R,'cap')),null,signTK(sum(R,'period')),signTK(sum(R,'earned')),TK(sum(R,'paid')),signTK(sum(R,'due')),null,null]}):`<p class="note">${t.iv_none}</p>`}</div>
   ${detail}
   <div class="panel"><div class="panel-h"><h2>${t.iv_add}</h2></div>${form('ivn',{})}</div>`;
 };
@@ -1679,10 +1786,11 @@ function render(){
   if(v==='investors'){ivHint('ivn');ivHint('ive')}
 }
 let toastTimer;
-function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800)}
+function toast(msg,undo){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button" class="tbtn" data-act="undo">${t.undo}</button>`:''}`;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,undo?8000:2800)}
 function commit(msg){save();render();if(msg)toast(msg)}
 function setDrawer(open){document.body.classList.toggle('drawer-open',open);const bt=document.getElementById('burger');bt.setAttribute('aria-expanded',String(open));if(open){const c=document.querySelector('.nav a[aria-current]')||document.getElementById('drawer-x');c&&c.focus()}else if(document.activeElement&&document.getElementById('rail').contains(document.activeElement))bt.focus()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('drawer-open'))setDrawer(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EDT){closeEdit();return}if(e.key==='Escape'&&document.body.classList.contains('drawer-open'))setDrawer(false)});
+document.addEventListener('mousedown',e=>{if(e.target.id==='modal')closeEdit()});
 function keepFocus(id){const el=document.getElementById(id);if(el&&el.tagName==='INPUT'){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}}}
 
 document.addEventListener('click',e=>{
@@ -1693,6 +1801,10 @@ document.addEventListener('click',e=>{
   if(a==='gs'){gsOpen(+b.dataset.i);return}
   if(a==='svcdone'){const d=drOf(id);if(!d)return;d.svc=engNow(d)+(d.svcEvery||250);commit(t.d_svcDoneMsg(nm(d.name),N(d.svcEvery||250)));return}
   if(a==='backup'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download=`dredger-backup-${iso(TODAY)}.json`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast(t.bk_done);return}
+  if(a==='edit'){openEdit(b.dataset.k,id);return}
+  if(a==='del'){doDelete(b.dataset.k,id);return}
+  if(a==='mdclose'){closeEdit();return}
+  if(a==='undo'){if(UNDO){S=JSON.parse(UNDO);UNDO=null;syncDr();commit(t.undone)}return}
   if(a==='ivp'){S.ivP=b.dataset.v;commit();return}
   if(a==='ivsel'){S.selIv=id;commit();return}
   if(a==='stp'){S.stP=b.dataset.v;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
@@ -1768,6 +1880,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target, g=id=>document.getElementById(id).value;
+  if(f.id==='md-form'){saveEdit();return}
   if(f.id==='entry-form'){
     const res=entryCheck();
     const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel)return;
