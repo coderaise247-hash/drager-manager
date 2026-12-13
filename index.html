@@ -51,7 +51,7 @@ button,input,select{font:inherit;color:inherit}
 .nav a[aria-current="page"]{background:var(--rail-active);box-shadow:inset 3px 0 0 var(--mark)}
 .nav svg{width:18px;height:18px;flex:none;opacity:.85}
 .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:.82rem;color:var(--rail-muted)}
-.rail-foot button{background:transparent;border:1px solid var(--line);color:var(--rail-ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.rail-foot button,.rail-foot .rf-btn{background:transparent;border:1px solid var(--line);color:var(--rail-ink);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:center;font:inherit}
 
 .main{padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
@@ -336,7 +336,7 @@ svg.hovering .bar.hot{opacity:1}
       <button type="button" class="drawer-x" id="drawer-x" data-act="drawer-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div class="rail-foot"><span id="role"></span><button type="button" id="reset-btn" data-act="reset"></button></div>
+    <div class="rail-foot"><span id="role"></span><button type="button" id="bk-down" data-act="backup"></button><label class="rf-btn" id="bk-up-l"><span id="bk-up"></span><input type="file" id="restore-file" accept="application/json,.json" hidden></label><button type="button" id="reset-btn" data-act="reset"></button></div>
   </aside>
   <main class="main"><div class="wrap" id="view"></div></main>
 </div>
@@ -550,6 +550,8 @@ Object.assign(T.en,{iv_add:'Add an investor',iv_name:'Name',iv_phone:'Phone',iv_
  al_inv:(c,a)=>`${a} profit still to pay to ${c} investors.`});
 Object.assign(T.bn,{d_svcDone:'সার্ভিস হয়েছে',d_svcDoneMsg:(n,h)=>`${n}: সার্ভিস লেখা হয়েছে, পরেরটা ${h} ঘণ্টা পর`,al_svcOver:(n,h)=>`${n}: সার্ভিসের সময় ${h} ঘণ্টা পার হয়ে গেছে`,svcOverShort:h=>`সার্ভিস ${h} ঘণ্টা পার`});
 Object.assign(T.en,{d_svcDone:'Service done',d_svcDoneMsg:(n,h)=>`${n}: service recorded, next in ${h} hours`,al_svcOver:(n,h)=>`${n}: service overdue by ${h} hours`,svcOverShort:h=>`Service ${h} h overdue`});
+Object.assign(T.bn,{e_savedOther:p=>`এন্ট্রি সেভ হয়েছে (${p})। সব প্রজেক্ট দেখানো হচ্ছে।`,saveFail:'সেভ হয়নি। ব্যাকআপ নামিয়ে রাখুন।',bk_down:'ব্যাকআপ নামান',bk_up:'ব্যাকআপ ফেরত আনুন',bk_done:'ব্যাকআপ ফাইল নামানো হয়েছে',bk_ask:'ব্যাকআপ ফেরত আনলে এখনকার সব ডেটা বদলে যাবে। চালিয়ে যাবেন?',bk_ok:'ব্যাকআপ থেকে ডেটা ফেরত আনা হয়েছে',bk_bad:'এটা এই অ্যাপের ব্যাকআপ ফাইল না'});
+Object.assign(T.en,{e_savedOther:p=>`Entry saved (${p}). Showing all projects.`,saveFail:'Not saved. Download a backup.',bk_down:'Download backup',bk_up:'Restore backup',bk_done:'Backup file downloaded',bk_ask:'Restoring replaces all current data. Continue?',bk_ok:'Data restored from backup',bk_bad:'This is not a backup file from this app'});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
@@ -569,7 +571,9 @@ function migrateProj(){
 }
 function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.drSince=S.drSince||{};(S.newDr||[]).forEach(d=>{if(!d.svcEvery)d.svcEvery=Math.max(1,(+d.svc||0)-(+d.eng||0))||250});S.investors=S.investors||[];S.invTx=S.invTx||[];S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];migrateProj();DREDGERS=S.newDr;BULKS=S.newBh}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs)return j}catch(e){}return null}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let saveWarned=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveWarned=false}catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast(t.saveFail),50)}}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 S=load()||seed(); S.theme=S.theme||'light'; syncDr();
 
 /* ---------- formatting ---------- */
@@ -1230,7 +1234,7 @@ V.entry=()=>{
   if(!DREDGERS.length) return head('entry')+`<div class="panel">${noDr()}</div>`;
   if(!S.projects.length) return head('entry')+`<div class="panel">${noPj()}</div>`;
   const d0=(S.curPj!=='all'&&DREDGERS.find(d=>d.pj===S.curPj))||DREDGERS[0];
-  const pj0=S.curPj!=='all'?S.curPj:pjOf(d0.pj)?d0.pj:S.projects[0].id;
+  const pj0=pjOf(d0.pj)?d0.pj:S.curPj!=='all'?S.curPj:S.projects[0].id;
   let all=[...LG()].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   if(S.ef!=='all') all=S.ef==='pending'?all.filter(l=>l.st!=='ok'):all.filter(l=>kindOf(l.dr)===S.ef);
   const cols=[
@@ -1659,6 +1663,8 @@ function render(){
   document.getElementById('brand-sub').textContent=t.brandSub;
   document.getElementById('role').textContent=t.role;
   document.getElementById('reset-btn').textContent=t.reset;
+  document.getElementById('bk-down').textContent=t.bk_down;
+  document.getElementById('bk-up').textContent=t.bk_up;
   document.getElementById('mbrand').textContent=t.brand;
   document.getElementById('burger').setAttribute('aria-label',t.menu);
   document.getElementById('drawer-x').setAttribute('aria-label',t.menuClose);
@@ -1683,6 +1689,7 @@ document.addEventListener('click',e=>{
   const W=()=>S.workers.find(w=>w.id===id);
   if(a==='gs'){gsOpen(+b.dataset.i);return}
   if(a==='svcdone'){const d=drOf(id);if(!d)return;d.svc=engNow(d)+(d.svcEvery||250);commit(t.d_svcDoneMsg(nm(d.name),N(d.svcEvery||250)));return}
+  if(a==='backup'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download=`dredger-backup-${iso(TODAY)}.json`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast(t.bk_done);return}
   if(a==='ivp'){S.ivP=b.dataset.v;commit();return}
   if(a==='ivsel'){S.selIv=id;commit();return}
   if(a==='stp'){S.stP=b.dataset.v;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
@@ -1744,6 +1751,9 @@ document.addEventListener('change',e=>{
   if(el.id==='e-bh'){const b=bhOf(el.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
   if(el.id==='ivn-pj'){ivHint('ivn');return}
   if(el.id==='ive-pj'){ivHint('ive');return}
+  if(el.id==='restore-file'){const f=el.files&&el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{let j=null;try{j=JSON.parse(rd.result)}catch(_){}el.value='';
+      if(!j||!Array.isArray(j.logs)||!Array.isArray(j.projects)){toast(t.bk_bad);return}
+      if(!confirm(t.bk_ask))return;S=j;S.theme=S.theme||'light';syncDr();commit(t.bk_ok)};rd.readAsText(f);return}
   if(el.id==='st-scope'){S.stScope=el.value;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
   if(el.id==='st-from'||el.id==='st-to'){S[el.id==='st-from'?'stFrom':'stTo']=el.value;commit();return}
   if(el.id==='f-filter'){S.ff=el.value;tbState('fuelledger').page=1;commit();return}
@@ -1760,7 +1770,8 @@ document.addEventListener('submit',e=>{
     const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel)return;
     const tr=+g('e-trips')||0;
     S.logs.push({ts:Date.now(),id:'L'+Date.now(),pj:g('e-pj'),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr&&g('e-bh')?{[g('e-bh')]:tr}:{},rem:g('e-rem')===''?null:+g('e-rem'),note:g('e-note').trim(),st:res==='bad'?'flag':'pending'});
-    commit(t.e_saved);
+    const nl=S.logs[S.logs.length-1],est=tbState('entries');est.q='';est.page=1;S.ef='all';S.hlEntry=nl.id;
+    if(!inPj(nl)){S.curPj='all';commit(t.e_savedOther(pjName(nl.pj)))}else commit(t.e_saved);
   } else if(f.id==='worker-form'){
     const name=g('w-name').trim(); if(!name){document.getElementById('w-name').focus();return}
     S.workers.push({id:'W'+Date.now(),name,role:g('w-role'),dr:+g('w-dr'),type:g('w-type'),rate:+g('w-rate')||0,adv:0,task:g('w-task').trim()||'–',ts:'todo',days:g('w-type')==='day'?0:null,paid:false});
