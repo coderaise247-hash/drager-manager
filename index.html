@@ -485,6 +485,8 @@ Object.assign(T.en,{al_fuelNo:n=>`${n}: the fuel in the tank was never recorded,
  p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`When an advance is larger than the pay, the rest is deducted next month. This month ${a} in total carries over.`});
 Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার, বলগেট, শ্রমিক বা এন্ট্রি খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট',wk:'শ্রমিক',en:'এন্ট্রি'},gs_trips:n=>`${n} ট্রিপ`,gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
 Object.assign(T.en,{gs_ph:'Search projects, dredgers, bulkheads, workers or entries…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead',wk:'Worker',en:'Entry'},gs_trips:n=>`${n} trips`,gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
+Object.assign(T.bn,{f_afterNo:(a,c)=>`ট্যাংকে আগে কত তেল ছিল লেখা নেই। গ্রহণের পর হিসাবে হবে ${a} লি. · দাম ${c}। ঠিক সংখ্যার জন্য ট্যাংক মেপে "অবশিষ্ট তেল মাপা"-তে লিখুন।`,f_expNo:'এই ড্রেজারে আগে কত তেল ছিল লেখা নেই। এখন ট্যাংক মেপে যা পাবেন লিখুন, সেখান থেকে হিসাব শুরু হবে।',f_setNow:n=>`এখন থেকে ট্যাংকে ${n} লি. ধরে হিসাব চলবে।`});
+Object.assign(T.en,{f_afterNo:(a,c)=>`The fuel already in the tank was never recorded. After receiving, the books will show ${a} L · cost ${c}. Measure the tank and record it for an exact figure.`,f_expNo:'The fuel in this tank was never recorded. Measure it now and enter the amount; the books start from there.',f_setNow:n=>`From now on the books will count ${n} L in the tank.`});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
@@ -1050,10 +1052,11 @@ V.fuel=()=>{
 function fuelChecks(){
   const ic=document.getElementById('fi-check');
   if(ic){const d=+document.getElementById('fi-dr').value,l=+document.getElementById('fi-l').value||0,dr=drOf(d),before=fuelBefore(d,document.getElementById('fi-date').value||iso(TODAY));
-    ic.className='check'+(before+l>tankOf(dr)?' bad':'');ic.textContent=before+l>tankOf(dr)?t.f_over(N(before+l),N(tankOf(dr))):t.f_after(N(before),N(before+l),TK(l*(+document.getElementById('fi-rate').value||0)))}
+    ic.className='check'+(before+l>tankOf(dr)?' bad':'');ic.textContent=before+l>tankOf(dr)?t.f_over(N(before+l),N(tankOf(dr))):before<0?t.f_afterNo(N(before+l),TK(l*(+document.getElementById('fi-rate').value||0))):t.f_after(N(before),N(before+l),TK(l*(+document.getElementById('fi-rate').value||0)))}
   const cc=document.getElementById('fc-check');
   if(cc){const d=+document.getElementById('fc-dr').value,v=document.getElementById('fc-rem').value,exp=fuelBefore(d,document.getElementById('fc-date').value||iso(TODAY));
-    if(v===''){cc.className='check';cc.textContent=t.f_expNow(N(exp));}
+    if(exp<0){cc.className='check'+(v===''?'':' ok');cc.textContent=v===''?t.f_expNo:t.f_setNow(N(+v));}
+    else if(v===''){cc.className='check';cc.textContent=t.f_expNow(N(exp));}
     else{const g=+v-exp;cc.className='check '+(g<-10?'bad':'ok');cc.textContent=g<-10?t.f_short(N(exp),N(+v),N(-g)):t.f_match(N(exp),N(+v))}}
 }
 
@@ -1350,7 +1353,7 @@ V.reports=()=>{
   <div class="grid g3">
     <div class="panel kpi"><span class="lbl">${t.r_revAll}</span><span class="val num">${TK(T2('bill'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.r_costAll}</span><span class="val num">${TK(cost)}</span><span class="sub">${t.r_fuel} ${N(cost?T2('fuel')/cost*100:0)}%</span></div>
-    <div class="panel kpi"><span class="lbl">${t.r_netAll}</span><span class="val num ${T2('net')<0?'down':''}">${TK(T2('net'))}</span><span class="sub">${N(T2('bill')?T2('net')/T2('bill')*100:0)}%</span></div>
+    <div class="panel kpi"><span class="lbl">${t.r_netAll}</span><span class="val num ${T2('net')<0?'down':''}">${T2('net')<0?'−':''}${TK(Math.abs(T2('net')))}</span><span class="sub">${N(T2('bill')?T2('net')/T2('bill')*100:0)}%</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${t.r_days(N(S.period))}</h2></div>
   ${table('report',`${t.nav.reports} · ${t.r_days(N(S.period))}`,cols,rows,{foot:R=>[t.total,null,null,N(sum(R,'liters')),TK(sum(R,'bill')),TK(sum(R,'fuel')),TK(sum(R,'labor')),TK(sum(R,'other')),TK(sum(R,'net'))]})}
