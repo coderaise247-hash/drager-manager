@@ -288,6 +288,8 @@ svg.hovering .bar.hot{opacity:1}
 .gs-empty,.gs-foot{padding:10px;color:var(--muted);font-size:.85rem}
 .gs-foot{border-top:1px solid var(--line);margin-top:4px;font-size:.75rem}
 @media (max-width:860px){.gs-box kbd{display:none}}
+.tbl table.data tbody tr.selrow td{background:var(--river-soft);box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--ink) 6%,transparent)}
+.tbl table.data tbody tr.selrow td:first-child{box-shadow:inset 3px 0 0 var(--ink),inset 0 0 0 9999px color-mix(in srgb,var(--ink) 6%,transparent)}
 #print-area{display:none}
 @media print{
   body.printing .app,body.printing .toast,body.printing::before{display:none!important}
@@ -481,8 +483,8 @@ Object.assign(T.bn,{al_fuelNo:n=>`${n}: ট্যাংকে কত তেল �
 Object.assign(T.en,{al_fuelNo:n=>`${n}: the fuel in the tank was never recorded, so the stock runs below zero. On Fuel stock, record measured fuel or diesel received.`,fuelNo:'fuel not recorded',
  al_pay:(c,m)=>`${m}: ${c} workers still to be paid.`,al_repairToday:n=>`${n}: under repair since today.`,al_repairNo:n=>`${n}: under repair.`,
  p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`When an advance is larger than the pay, the rest is deducted next month. This month ${a} in total carries over.`});
-Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার বা বলগেট খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট'},gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
-Object.assign(T.en,{gs_ph:'Search projects, dredgers or bulkheads…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead'},gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
+Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার, বলগেট, শ্রমিক বা এন্ট্রি খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট',wk:'শ্রমিক',en:'এন্ট্রি'},gs_trips:n=>`${n} ট্রিপ`,gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
+Object.assign(T.en,{gs_ph:'Search projects, dredgers, bulkheads, workers or entries…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead',wk:'Worker',en:'Entry'},gs_trips:n=>`${n} trips`,gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
@@ -775,7 +777,11 @@ function gsResults(q){
   const pj=S.projects.filter(p=>hit(p.name,p.loc,p.client,p.note)).map(p=>{const r=project(p);return {type:'pj',id:p.id,name:p.name,meta:[p.loc,p.client,t.pj_st[p.st],t.gs_left(N(r.left))].filter(Boolean).join(' · ')}});
   const dr=DREDGERS.filter(d=>hit(nm(d.name),nm(d.loc),t.kind[d.kind],t.kindShort[d.kind],pjName(d.pj))).map(d=>({type:'dr',id:d.id,name:nm(d.name),meta:[t.kind[d.kind],pjName(d.pj),t.stl.dr[drStatus(d)]].join(' · ')}));
   const bh=BULKS.filter(b=>hit(nm(b.name))).map(b=>({type:'bh',id:b.id,name:nm(b.name),meta:[t.gs_cap(N(b.cap)),t.stl.bh[bhStatus(b)],due[b.id]?t.gs_due(TK(due[b.id])):''].filter(Boolean).join(' · ')}));
-  return [...pj.slice(0,6),...dr.slice(0,6),...bh.slice(0,6)];
+  const wk=S.workers.filter(w=>hit(nm(w.name),t.roles[w.role],drName(w.dr),nm(w.task))).map(w=>({type:'wk',id:w.id,name:nm(w.name),meta:[t.roles[w.role],drName(w.dr),`${TK(w.rate)}${w.type==='day'?t.p_perDay:t.p_perMonth}`].join(' · ')}));
+  const en=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)))
+    .filter(l=>hit(l.date,dt(l.date),drName(l.dr),bhTxt(l),l.note,pjName(l.pj),t.kindShort[kindOf(l.dr)]))
+    .map(l=>({type:'en',id:l.id,name:`${drName(l.dr)} · ${dt(l.date)}`,meta:[t.kindShort[kindOf(l.dr)],bhTxt(l),`${N(l.vol)} ${t.u_cft}`,t.gs_trips(N(l.trips)),pjName(l.pj),t.stl.en[l.st]].filter(Boolean).join(' · ')}));
+  return [...pj.slice(0,6),...dr.slice(0,6),...bh.slice(0,6),...wk.slice(0,6),...en.slice(0,6)];
 }
 function gsRender(){
   const box=document.getElementById('gs-res'),inp=document.getElementById('gs-q'); if(!box||!inp) return;
@@ -792,9 +798,11 @@ function gsOpen(i){
   const r=GS[i]; if(!r) return;
   if(r.type==='pj'){S.curPj=r.id;Object.values(S.tb).forEach(x=>x.page=1)}
   else if(r.type==='dr'){S.sel=r.id}
-  else {S.selBh=r.id}
+  else if(r.type==='bh'){S.selBh=r.id}
+  else if(r.type==='wk'){const w=S.workers.find(x=>x.id===r.id),st=tbState('workers');S.wf='all';st.q=w?nm(w.name):'';st.page=1}
+  else {const l=S.logs.find(x=>x.id===r.id),st=tbState('entries');if(l&&!inPj(l))S.curPj='all';S.ef='all';st.q=l?l.date:'';st.page=1;S.hlEntry=r.id}
   GS=[];gsOn=-1;save();
-  const to={pj:'project',dr:'dredgers',bh:'bulkheads'}[r.type];
+  const to={pj:'project',dr:'dredgers',bh:'bulkheads',wk:'workers',en:'entry'}[r.type];
   if(location.hash.slice(1)===to) render(); else location.hash=to;
   window.scrollTo(0,0);
 }
@@ -1189,7 +1197,7 @@ V.entry=()=>{
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.e_save}</button></div>
   </form></div>
   <div class="panel"><div class="panel-h"><h2>${t.allEntries}</h2></div>
-  ${table('entries',t.allEntries,cols,all,{tools,rowCls:l=>l.st==='flag'?'warnrow':''})}</div>`;
+  ${table('entries',t.allEntries,cols,all,{tools,rowCls:l=>l.id===S.hlEntry?'selrow':l.st==='flag'?'warnrow':''})}</div>`;
 };
 function entryCheck(){
   const el=document.getElementById('e-check'), be=document.getElementById('e-bill'); if(!el) return;
