@@ -116,6 +116,9 @@ a.btn:hover{background:var(--sunk)}
 .btn-sm{padding:3px 9px;font-size:.82rem}
 .daysin,.bonusin,.advin{width:64px;text-align:right;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
 .bonusin,.advin{width:84px}
+.pj-pick{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;max-width:240px}
+.linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+tr.selrow td{background:var(--river-soft)}
 .taskbtn{border:0;background:transparent;cursor:pointer;padding:0}
 
 form.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
@@ -319,7 +322,7 @@ const T={
 bn:{
  brand:'ড্রেজার ম্যানেজার',brandSub:'বালু প্রজেক্ট ব্যবস্থাপনা',role:'মালিক প্যানেল · ডেমো',reset:'সব ডেটা মুছুন',demo:'ডেমো',
  nav:{dashboard:'ড্যাশবোর্ড',project:'প্রজেক্ট হিসাব',dredgers:'ড্রেজার',bulkheads:'বলগেট',entry:'দৈনিক এন্ট্রি',workers:'শ্রমিক ও কাজ',payroll:'বেতন',expenses:'খরচ ও মেরামত',reports:'লাভ-ক্ষতি'},
- sub:{dashboard:'আজকের লোড, আনলোড, তেল আর প্রজেক্টের বাকি এক নজরে',project:'মোট পরিমাণ থেকে প্রতিদিন কত পড়ল, কত বাকি (প্লাস-মাইনাস)',dredgers:'লোড ও আনলোড ড্রেজারের অবস্থা, ইতিহাস ও ক্রু',bulkheads:'প্রতিটি বলগেটের ট্রিপ আর অটোমেটিক বিল',entry:'কোন ড্রেজার কোন বলগেটে কত লোড/আনলোড দিল, কত তেল গেল',workers:'কে কোন ড্রেজারে, কোন কাজ করছে',payroll:'মাসিক বেতন হিসাব ও পরিশোধ',expenses:'পার্টস, মেরামত, বাজার ও অন্যান্য খরচ',reports:'ড্রেজার ও বলগেট অনুযায়ী বিল, খরচ ও লাভ'},
+ sub:{dashboard:'আজকের লোড, আনলোড, তেল আর প্রজেক্টের বাকি এক নজরে',project:'সব প্রজেক্ট, আর প্রতিটায় মোট পরিমাণ থেকে কত পড়ল, কত বাকি (প্লাস-মাইনাস)',dredgers:'লোড ও আনলোড ড্রেজারের অবস্থা, ইতিহাস ও ক্রু',bulkheads:'প্রতিটি বলগেটের ট্রিপ আর অটোমেটিক বিল',entry:'কোন ড্রেজার কোন বলগেটে কত লোড/আনলোড দিল, কত তেল গেল',workers:'কে কোন ড্রেজারে, কোন কাজ করছে',payroll:'মাসিক বেতন হিসাব ও পরিশোধ',expenses:'পার্টস, মেরামত, বাজার ও অন্যান্য খরচ',reports:'ড্রেজার ও বলগেট অনুযায়ী বিল, খরচ ও লাভ'},
  kind:{load:'লোড ড্রেজার',unload:'আনলোড ড্রেজার'},kindShort:{load:'লোড',unload:'আনলোড'},
  vol:{load:'লোড দিয়েছে',unload:'আনলোড করেছে'},
  fuel:'তেল',hours:'চলার সময়',trips:'ট্রিপ',bh:'বলগেট',note:'মন্তব্য',date:'তারিখ',dredger:'ড্রেজার',eff:'দক্ষতা',bill:'বিল',qty:'পরিমাণ',
@@ -354,7 +357,7 @@ bn:{
 en:{
  brand:'Dredger Manager',brandSub:'Sand project operations',role:'Owner panel · demo',reset:'Clear all data',demo:'Demo',
  nav:{dashboard:'Dashboard',project:'Project balance',dredgers:'Dredgers',bulkheads:'Bulkheads',entry:'Daily entry',workers:'Workers & tasks',payroll:'Payroll',expenses:'Expenses & repairs',reports:'Profit & loss'},
- sub:{dashboard:'Today\'s loading, unloading, fuel and project balance at a glance',project:'How much has been delivered against the contract and how much is left',dredgers:'Status, history and crew for load and unload dredgers',bulkheads:'Trips and automatic bills for each bulkhead',entry:'Which dredger loaded or unloaded which bulkhead, and the fuel used',workers:'Who works on which dredger and what they are doing',payroll:'Monthly wages and payments',expenses:'Parts, repairs, groceries and other costs',reports:'Bills, costs and profit by dredger and bulkhead'},
+ sub:{dashboard:'Today\'s loading, unloading, fuel and project balance at a glance',project:'All projects, and for each one how much has been delivered against the contract and how much is left',dredgers:'Status, history and crew for load and unload dredgers',bulkheads:'Trips and automatic bills for each bulkhead',entry:'Which dredger loaded or unloaded which bulkhead, and the fuel used',workers:'Who works on which dredger and what they are doing',payroll:'Monthly wages and payments',expenses:'Parts, repairs, groceries and other costs',reports:'Bills, costs and profit by dredger and bulkhead'},
  kind:{load:'Load dredger',unload:'Unload dredger'},kindShort:{load:'Load',unload:'Unload'},
  vol:{load:'Loaded',unload:'Unloaded'},
  fuel:'Fuel',hours:'Run time',trips:'Trips',bh:'Bulkhead',note:'Note',date:'Date',dredger:'Dredger',eff:'Efficiency',bill:'Bill',qty:'Quantity',
@@ -444,15 +447,35 @@ Object.assign(T.bn,{p_newMonth:'নতুন মাস শুরু',p_newAsk:(a
  hb_billAll:'মোট বিল (শুরু থেকে)',hb_trips:'ট্রিপের হিসাব',hb_tripHint:'বিল হয় আনলোড ট্রিপ থেকে',hb_noTrips:'এই বলগেটের এখনো কোনো ট্রিপ নেই।',hb_ld:'লোড ট্রিপ',hb_ul:'আনলোড ট্রিপ',hb_dredgers:'ড্রেজার',hb_pays:'পরিশোধের হিসাব',hb_payAmt:'টাকা (৳)',hb_tripsShort:'ট্রিপ'});
 Object.assign(T.en,{p_newMonth:'Start new month',p_newAsk:(a,b)=>`Close ${a} payroll and start ${b}? ${a} is kept below in "Past payroll". Days and bonus start from zero; any advance not yet recovered is deducted next month.`,p_newDone:m=>`${m} payroll started`,p_hist:'Past payroll',p_monthCol:'Month',
  hb_billAll:'Total bill (all time)',hb_trips:'Trip history',hb_tripHint:'Bill is based on unload trips',hb_noTrips:'No trips for this bulkhead yet.',hb_ld:'Load trips',hb_ul:'Unload trips',hb_dredgers:'Dredgers',hb_pays:'Payments',hb_payAmt:'Amount (৳)',hb_tripsShort:'trips'});
+Object.assign(T.bn,{pj_pick:'প্রজেক্ট বাছুন',pj_all:'সব প্রজেক্ট',pj_none:'কোনো প্রজেক্টে নয়',pj_general:'সাধারণ (কোনো প্রজেক্টের নয়)',pj_col:'প্রজেক্ট',pj_cur:'এখন কোন প্রজেক্টে',
+ pj_name:'প্রজেক্টের নাম',pj_startL:'শুরুর তারিখ',pj_loc:'জায়গা',pj_client:'ক্লায়েন্ট / কার কাজ',pj_st:{run:'চলমান',done:'শেষ'},pj_list:'সব প্রজেক্ট',
+ pj_empty:'এখনো কোনো প্রজেক্ট যোগ করা হয়নি।',pj_new:'নতুন প্রজেক্ট',pj_newHint:'নাম আর মোট পরিমাণ দিলেই চলবে, বাকিটা পরে দেওয়া যায়',pj_create:'প্রজেক্ট যোগ করুন',pj_update:'তথ্য সেভ করুন',
+ pj_info:'প্রজেক্টের তথ্য',pj_errNT:'প্রজেক্টের নাম আর মোট পরিমাণ দিন।',pj_added:n=>`${n} যোগ হয়েছে`,pj_saved2:'প্রজেক্টের তথ্য সেভ হয়েছে',
+ pj_moved:(d,p)=>`${d}: এখন ${p}`,pj_noDr:'এই প্রজেক্টে এখনো কোনো ড্রেজার নেই।',pj_add:'প্রজেক্ট যোগ করুন'});
+Object.assign(T.en,{pj_pick:'Choose project',pj_all:'All projects',pj_none:'No project',pj_general:'General (no project)',pj_col:'Project',pj_cur:'Working on project',
+ pj_name:'Project name',pj_startL:'Start date',pj_loc:'Location',pj_client:'Client',pj_st:{run:'Running',done:'Finished'},pj_list:'All projects',
+ pj_empty:'No projects added yet.',pj_new:'New project',pj_newHint:'A name and total are enough; the rest can be added later',pj_create:'Add project',pj_update:'Save details',
+ pj_info:'Project details',pj_errNT:'Enter a project name and total.',pj_added:n=>`${n} added`,pj_saved2:'Project details saved',
+ pj_moved:(d,p)=>`${d}: now on ${p}`,pj_noDr:'No dredgers on this project yet.',pj_add:'Add a project'});
 T.en.nav.fuel='Fuel stock';T.en.sub.fuel='Fuel left in each dredger, how long it lasts, and any shortfall';
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
 function seed(lang,theme){
-  return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:null,wf:'all',ef:'all',logs:[],workers:[],expenses:[],bhPaid:{},adj:[],proj:{total:1000000,start:null},
+  return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:null,wf:'all',ef:'all',logs:[],workers:[],expenses:[],adj:[],projects:[],curPj:'all',
     drSt:{},bhSt:{},tb:{},fuelIn:[],fuelOpen:{},fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
 }
-function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];DREDGERS=S.newDr;BULKS=S.newBh}
+// v5 data had one project in S.proj and bulkhead payments as totals; move both into the project list
+function migrateProj(){
+  if(S.projects){if(S.curPj!=='all'&&!S.projects.some(p=>p.id===S.curPj))S.curPj='all';return}
+  S.projects=[];S.curPj='all';S.adj=S.adj||[];
+  if(S.logs.length||S.adj.length){const id='J1',o=S.proj||{};
+    S.projects.push({id,name:'প্রজেক্ট ১',total:o.total||1000000,start:o.start||'',loc:'',client:'',note:'',st:'run'});
+    [S.logs,S.adj,S.newDr,S.bhPays].forEach(a=>a.forEach(x=>{if(!x.pj)x.pj=id}));
+    Object.entries(S.bhPaid||{}).forEach(([bh,amt])=>{if(amt)S.bhPays.push({id:'P0'+bh,date:iso(TODAY),bh,amt,note:'',pj:id})});}
+  delete S.proj;delete S.bhPaid;
+}
+function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];migrateProj();DREDGERS=S.newDr;BULKS=S.newBh}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs)return j}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); S.theme=S.theme||'light'; syncDr();
@@ -476,7 +499,7 @@ const bhTxt=l=>Object.entries(l.bhs||{}).map(([k,n])=>`${bhName(k)} ×${N(n)}`).
 const bhCell=l=>{const e=Object.entries(l.bhs||{});const f=e.map(([k,n])=>`${bhName(k)} ×${N(n)}`);return e.length>2?`<span title="${esc(f.join(', '))}">${esc(f.slice(0,2).join(', '))} <span class="pill s-mute">+${N(e.length-2)}</span></span>`:esc(f.join(', '))};
 
 /* ---------- derived ---------- */
-const logsOn=i=>S.logs.filter(l=>l.date===iso(dOff(i)));
+const logsOn=i=>LG().filter(l=>l.date===iso(dOff(i)));
 const inLast=(arr,n)=>arr.filter(x=>daysAgo(x.date)<n);
 const sum=(arr,k)=>arr.reduce((a,x)=>a+(+x[k]||0),0);
 const billOf=l=>l.vol*((drOf(l.dr)||{}).rate||0);
@@ -519,18 +542,27 @@ function effStats(dr){
   const e=a=>sum(a,'fuel')?sum(a,'vol')/sum(a,'fuel'):0;
   return {recent:e(rec),base:e(base)||dr.eff};
 }
-const projStart=()=>S.proj.start||S.logs.reduce((m,l)=>l.date<m?l.date:m,iso(TODAY));
-function project(){
-  const unl=S.logs.filter(l=>!isLoadLog(l)&&l.date>=projStart());
-  const delivered=sum(unl,'vol'), adj=sum(S.adj,'amt');
-  const left=S.proj.total-delivered+adj;
+// projects: entries, adjustments, expenses and bulkhead payments carry pj; dredgers carry the project they are on now
+const pjOf=id=>S.projects.find(p=>p.id===id);
+const pjName=id=>{const p=pjOf(id);return p?p.name:t.pj_none};
+const inPj=x=>S.curPj==='all'||x.pj===S.curPj;
+const LG=()=>S.logs.filter(inPj);
+const pjStart=p=>p.start||S.logs.filter(l=>l.pj===p.id).reduce((m,l)=>l.date<m?l.date:m,iso(TODAY));
+function project(p){
+  const unl=S.logs.filter(l=>l.pj===p.id&&!isLoadLog(l));
+  const delivered=sum(unl,'vol'), adj=sum(S.adj.filter(a=>a.pj===p.id),'amt');
+  const left=p.total-delivered+adj;
   const pace=sum(inLast(unl,7),'vol')/7;
-  return {delivered,adj,left,pace,done:S.proj.total?Math.min(100,(delivered-adj)/S.proj.total*100):0,days:pace?Math.ceil(Math.max(0,left)/pace):0};
+  return {p,delivered,adj,left,pace,done:p.total?Math.min(100,Math.max(0,(delivered-adj)/p.total*100)):0,days:pace?Math.ceil(Math.max(0,left)/pace):0};
 }
+// the selected project, or every running one when "all" is selected
+const pjScope=()=>S.curPj==='all'?S.projects.filter(p=>p.st!=='done'):S.projects.filter(p=>p.id===S.curPj);
+function projectSum(){const R=pjScope().map(project),total=sum(R.map(r=>r.p),'total'),done=sum(R,'delivered')-sum(R,'adj');
+  return {n:R.length,total,left:sum(R,'left'),done:total?Math.min(100,Math.max(0,done/total*100)):0}}
 // bill is counted from unload trips; paid and due are over all time so old trips stay owed after 30 days
-const bhPaidOf=id=>(S.bhPaid[id]||0)+sum(S.bhPays.filter(p=>p.bh===id),'amt');
+const bhPaidOf=id=>sum(S.bhPays.filter(p=>p.bh===id&&inPj(p)),'amt');
 function bhRows(n=30){
-  const all=S.logs.filter(l=>!isLoadLog(l)),U=inLast(all,n),tr=(arr,id)=>arr.reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
+  const all=LG().filter(l=>!isLoadLog(l)),U=inLast(all,n),tr=(arr,id)=>arr.reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
   return BULKS.map(b=>{const trips=tr(U,b.id);const qty=trips*b.cap;const bill=qty*b.rate;const billAll=tr(all,b.id)*b.cap*b.rate;const paid=bhPaidOf(b.id);const due=Math.max(0,billAll-paid);
     return {id:b.id,b,name:nm(b.name),st:bhStatus(b),cap:b.cap,rate:b.rate,trips,qty,bill,billAll,paid,due,ps:due<=0?'full':paid>0?'part':'none'}});
 }
@@ -542,8 +574,8 @@ function alerts(){
   DREDGERS.forEach(dr=>{const f=fuelStat(dr);
     if(f.st==='low')out.push(['bad',t.al_fuelLow(nm(dr.name),N(f.bal),N(f.days,1))]);
     if(f.gap<=-50)out.push(['warn',t.al_fuelGap(nm(dr.name),N(-f.gap),TK(-f.gap*S.diesel))]);});
-  const pend=S.logs.filter(l=>l.st==='pending').length; if(pend) out.push(['warn',t.al_pending(N(pend))]);
-  const p=project(); if(p.left>0&&p.pace) out.push(['info',t.al_proj(N(p.left),N(p.days))]);
+  const pend=LG().filter(l=>l.st==='pending').length; if(pend) out.push(['warn',t.al_pending(N(pend))]);
+  pjScope().map(project).forEach(p=>{if(p.left>0&&p.pace)out.push(['info',`${p.p.name}: ${t.al_proj(N(p.left),N(p.days))}`])});
   const dues=bhRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
   if(dues[0]) out.push(['warn',t.al_bh(dues[0].name,TK(dues[0].due))]);
   const unpaid=S.workers.filter(w=>!w.paid).length;
@@ -696,10 +728,13 @@ function chartEff(){
 
 /* ---------- views ---------- */
 const isDark=()=>S.theme==='dark';
-const head=v=>`<div class="top"><div><h1>${t.nav[v]}</h1><p>${t.sub[v]}</p></div><div class="top-r"><span class="chip">${t.demo}</span><span class="muted">${TODAY.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</span>
+const head=v=>`<div class="top"><div><h1>${t.nav[v]}</h1><p>${t.sub[v]}</p></div><div class="top-r">${pjPicker()}<span class="chip">${t.demo}</span><span class="muted">${TODAY.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}</span>
   <button type="button" class="theme-btn" data-act="theme" aria-label="${t.themeTo}">${isDark()?ICO.sun+t.themeLight:ICO.moon+t.themeDark}</button>
   <div class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="bn" aria-pressed="${S.lang==='bn'}">বাংলা</button><button type="button" data-act="lang" data-v="en" aria-pressed="${S.lang==='en'}">English</button></div></div></div>`;
 const delta=(a,b)=>{if(!b)return '';const p=pct(a,b);return ` · <span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${N(Math.abs(p))}%</span> ${t.vsY}`};
+const pjPicker=()=>S.projects.length?`<select id="pj-pick" class="pj-pick" aria-label="${t.pj_pick}">${opt([['all',t.pj_all],...S.projects.map(p=>[p.id,p.name])],S.curPj)}</select>`:'';
+const pjOpts=()=>S.projects.map(p=>[p.id,p.name]);
+const noPj=()=>`<p class="note">${t.pj_empty} <a href="#project">${t.pj_new} →</a></p>`;
 const noDr=()=>`<p class="note">${t.noDr} <a href="#dredgers">${t.d_addShort} →</a></p>`;
 const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`).join('');
 
@@ -707,13 +742,13 @@ const V={};
 V.dashboard=()=>{
   const td=logsOn(0),yd=logsOn(1);
   const ld=td.filter(isLoadLog), ul=td.filter(l=>!isLoadLog(l));
-  const p=project(), al=alerts();
+  const p=projectSum(), al=alerts(), fleet=S.curPj==='all'?DREDGERS:DREDGERS.filter(d=>d.pj===S.curPj);
   return head('dashboard')+`
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.k_load}</span><span class="val num">${N(sum(ld,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ld,'trips')))}${delta(sum(ld,'vol'),sum(yd.filter(isLoadLog),'vol'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.k_unload}</span><span class="val num">${N(sum(ul,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ul,'trips')))}${delta(sum(ul,'vol'),sum(yd.filter(l=>!isLoadLog(l)),'vol'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.k_fuel}</span><span class="val num">${N(sum(td,'fuel'))}<small>${t.u_l}</small></span><span class="sub">${t.stockLine(N(DREDGERS.reduce((a,d)=>a+fuelStat(d).bal,0)))} · <a href="#fuel">${t.nav.fuel} →</a></span></div>
-    <a class="panel kpi kpi-link" href="#project"><span class="lbl">${t.k_left}</span><span class="val num">${N(p.left)}<small>${t.u_cft}</small></span><div class="prog"><i style="width:${p.done}%"></i></div><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></a>
+    ${p.n?`<a class="panel kpi kpi-link" href="#project"><span class="lbl">${t.k_left}</span><span class="val num">${N(p.left)}<small>${t.u_cft}</small></span><div class="prog"><i style="width:${p.done}%"></i></div><span class="sub">${t.doneOf(N(p.done),short(p.total))}</span></a>`:`<a class="panel kpi kpi-link" href="#project"><span class="lbl">${t.k_left}</span><span class="val num">–</span><span class="sub">${t.pj_add} →</span></a>`}
   </div>
   <div class="grid g-wide">
     <div class="panel"><div class="panel-h"><h2>${t.ch_title}</h2><small>${t.u_cft}</small></div>${chartDaily()}</div>
@@ -722,19 +757,44 @@ V.dashboard=()=>{
   </div>
   <div class="grid g2">
     <div class="panel"><div class="panel-h"><h2>${t.fleet}</h2><a href="#dredgers" class="btn btn-sm">${t.nav.dredgers} →</a></div>
-      ${DREDGERS.length?'':noDr()}<div class="fleet">${DREDGERS.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(nm(dr.loc))} · ${t.fuelLeft(N(fuelStat(dr).bal))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
+      ${DREDGERS.length?(fleet.length?'':`<p class="note">${t.pj_noDr}</p>`):noDr()}<div class="fleet">${fleet.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(pjName(dr.pj))} · ${t.fuelLeft(N(fuelStat(dr).bal))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
     <div class="panel"><div class="panel-h"><h2>${t.ch_eff}</h2><small>${t.u_eff}</small></div>${chartEff()}<p class="note">${t.ch_effNote}</p></div>
   </div>`;
 };
 
 V.project=()=>{
-  const p=project();
+  const list=S.projects.map(project), sel=pjOf(S.curPj);
+  const lcols=[
+    {l:t.pj_name,v:r=>r.p.name,h:r=>`<button type="button" class="linkbtn" data-act="pjsel" data-id="${esc(r.p.id)}">${esc(r.p.name)}</button>`},
+    {l:t.pj_loc,v:r=>r.p.loc||''},
+    {l:t.pj_client,v:r=>r.p.client||''},
+    {l:t.status,v:r=>t.pj_st[r.p.st],h:r=>`<span class="pill s-${r.p.st==='done'?'mute':'ok'}">${t.pj_st[r.p.st]}</span>`},
+    {l:t.pj_total,r:1,v:r=>r.p.total},
+    {l:t.pj_done,r:1,v:r=>r.delivered-r.adj},
+    {l:t.pj_left,r:1,v:r=>r.left,h:r=>`<b class="${r.left<0?'down':''}">${N(r.left)}</b>`},
+    {l:'%',r:1,v:r=>Math.round(r.done),h:r=>`${N(r.done)}%`}
+  ];
+  const form=(id,p)=>`<form class="f" id="${id}" novalidate>
+    <div class="fld"><label for="${id}-name">${t.pj_name}</label><input id="${id}-name" type="text" required value="${esc(p.name||'')}"></div>
+    <div class="fld"><label for="${id}-total">${t.pj_totalL}</label><input id="${id}-total" type="number" min="0" step="1000" value="${p.total||''}"></div>
+    <div class="fld"><label for="${id}-start">${t.pj_startL}</label><input id="${id}-start" type="date" value="${esc(p.start||'')}"></div>
+    <div class="fld"><label for="${id}-loc">${t.pj_loc}</label><input id="${id}-loc" type="text" value="${esc(p.loc||'')}"></div>
+    <div class="fld"><label for="${id}-client">${t.pj_client}</label><input id="${id}-client" type="text" value="${esc(p.client||'')}"></div>
+    <div class="fld"><label for="${id}-st">${t.status}</label><select id="${id}-st">${opt([['run',t.pj_st.run],['done',t.pj_st.done]],p.st||'run')}</select></div>
+    <div class="fld wide"><label for="${id}-note">${t.note}</label><input id="${id}-note" type="text" value="${esc(p.note||'')}"></div>
+    <div class="f-actions"><button class="btn btn-pri" type="submit">${p.id?t.pj_update:t.pj_create}</button><span class="down" id="${id}-err" aria-live="polite"></span></div>
+  </form>`;
+  const listPanel=`<div class="panel"><div class="panel-h"><h2>${t.pj_list}</h2><small>${N(S.projects.length)}</small></div>
+    ${S.projects.length?table('pjlist',t.pj_list,lcols,list,{rowCls:r=>r.p.id===S.curPj?'selrow':''}):`<p class="note">${t.pj_empty}</p>`}</div>`;
+  const addPanel=`<div class="panel"><div class="panel-h"><h2>${t.pj_new}</h2><small>${t.pj_newHint}</small></div>${form('pjn',{})}</div>`;
+  if(!sel) return head('project')+listPanel+addPanel;
+  const p=project(sel), start=pjStart(sel);
   const eta=p.days?new Date(TODAY.getTime()+p.days*DAY).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}):'–';
-  const unl=S.logs.filter(l=>!isLoadLog(l)&&l.date>=projStart());
+  const unl=S.logs.filter(l=>l.pj===sel.id&&!isLoadLog(l));
   const byDay={};unl.forEach(l=>{const d=byDay[l.date]||(byDay[l.date]={vol:0,trips:0});d.vol+=l.vol;d.trips+=l.trips});
-  const rows=[{date:projStart(),desc:t.pj_open,plus:S.proj.total,minus:0,o:0}];
+  const rows=[{date:start,desc:t.pj_open,plus:sel.total,minus:0,o:0}];
   Object.entries(byDay).forEach(([d,v])=>rows.push({date:d,desc:t.pj_day(N(v.trips)),plus:0,minus:v.vol,o:2}));
-  S.adj.forEach(a=>rows.push({date:a.date,desc:nm(a.note),plus:a.amt>0?a.amt:0,minus:a.amt<0?-a.amt:0,o:1}));
+  S.adj.filter(a=>a.pj===sel.id).forEach(a=>rows.push({date:a.date,desc:nm(a.note),plus:a.amt>0?a.amt:0,minus:a.amt<0?-a.amt:0,o:1}));
   rows.sort((a,b)=>a.date.localeCompare(b.date)||a.o-b.o);
   let bal=0;rows.forEach(r=>{bal+=r.plus-r.minus;r.bal=bal});
   rows.reverse();
@@ -745,16 +805,18 @@ V.project=()=>{
     {l:t.pj_minus,r:1,v:r=>r.minus,h:r=>r.minus?`<span class="down">−${N(r.minus)}</span>`:''},
     {l:t.pj_bal,r:1,v:r=>r.bal,h:r=>`<b>${N(r.bal)}</b>`}
   ];
+  const meta=[sel.loc,sel.client].filter(Boolean).map(esc).join(' · ');
   return head('project')+`
+  <div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${sel.st==='done'?'mute':'ok'}">${t.pj_st[sel.st]}</span></h2><small>${meta}</small></div>
   <div class="grid g4">
-    <div class="panel kpi"><span class="lbl">${t.pj_total}</span><span class="val num">${N(S.proj.total)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_start}: ${dt(projStart())}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.pj_total}</span><span class="val num">${N(sel.total)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_start}: ${dt(start)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.pj_done}</span><span class="val num">${N(p.delivered-p.adj)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_perDay(N(p.pace))}</span></div>
-    <div class="panel kpi"><span class="lbl">${t.pj_left}</span><span class="val num ${p.left<0?'down':''}">${N(p.left)}<small>${t.u_cft}</small></span><span class="sub">${t.doneOf(N(p.done),short(S.proj.total))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.pj_left}</span><span class="val num ${p.left<0?'down':''}">${N(p.left)}<small>${t.u_cft}</small></span><span class="sub">${t.doneOf(N(p.done),short(sel.total))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.pj_eta}</span><span class="val num" style="font-size:1.3rem">${eta}</span></div>
   </div>
-  <div class="panel"><div class="prog big"><i style="width:${p.done}%"></i></div></div>
+  <div class="panel"><div class="prog big"><i style="width:${p.done}%"></i></div>${sel.note?`<p class="note">${esc(sel.note)}</p>`:''}</div>
   <div class="grid g-wide">
-    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2></div>${table('ledger',t.pj_ledger,cols,rows)}</div>
+    <div class="panel"><div class="panel-h"><h2>${t.pj_ledger}</h2></div>${table('ledger-'+sel.id,`${sel.name} · ${t.pj_ledger}`,cols,rows)}</div>
     <div class="panel"><h2>${t.pj_adj}</h2><p class="note">${t.pj_adjHint}</p>
       <form class="f" id="adj-form" novalidate>
         <div class="fld"><label for="a-sign">${t.pj_sign}</label><select id="a-sign"><option value="1">${t.pj_signP}</option><option value="-1">${t.pj_signM}</option></select></div>
@@ -762,11 +824,10 @@ V.project=()=>{
         <div class="fld"><label for="a-date">${t.date}</label><input id="a-date" type="date" value="${iso(TODAY)}"></div>
         <div class="fld wide"><label for="a-note">${t.note}</label><input id="a-note" type="text"></div>
         <div class="f-actions"><button class="btn btn-pri" type="submit">${t.pj_save}</button></div>
-      </form>
-      <form class="f" id="proj-form" novalidate style="border-top:1px solid var(--line);padding-top:12px">
-        <div class="fld wide"><label for="pj-total">${t.pj_totalL}</label><input id="pj-total" type="number" min="0" step="1000" value="${S.proj.total}"></div>
       </form></div>
-  </div>`;
+  </div>
+  <div class="panel"><div class="panel-h"><h2>${t.pj_info}</h2></div>${form('pje',sel)}</div>
+  ${listPanel}${addPanel}`;
 };
 
 V.dredgers=()=>{
@@ -775,7 +836,7 @@ V.dredgers=()=>{
   <div class="cards">${DREDGERS.map(d=>{const l=logsOn(0).find(x=>x.dr===d.id);const left=d.svc-d.eng;return `<button type="button" class="dcard" data-act="sel" data-id="${d.id}" aria-pressed="${d.id===(dr&&dr.id)}">
     <div class="panel-h"><span class="nm">${esc(nm(d.name))}</span>${statusPill(d)}</div>
     <span>${kindPill(d.kind)}</span>
-    <span class="meta">${esc(nm(d.loc))}</span>
+    <span class="meta">${esc(pjName(d.pj))} · ${esc(nm(d.loc))}</span>
     <span class="num">${t.today}: <b>${l?N(l.vol):'–'}</b> ${t.u_cft}</span>
     <div class="meter" title="${t.nextSvc}"><i class="${left<=100?'warn':''}" style="width:${Math.max(4,100-left/5)}%"></i></div>
     <span class="meta">${t.nextSvc}: ${N(left)} ${t.u_h}</span></button>`}).join('')}
@@ -784,6 +845,7 @@ V.dredgers=()=>{
   <form class="f" id="dr-form" novalidate>
     <div class="fld"><label for="d-name">${t.d_name}</label><input id="d-name" type="text" required></div>
     <div class="fld"><label for="d-kind">${t.d_kind}</label><select id="d-kind"><option value="load">${t.kind.load}</option><option value="unload">${t.kind.unload}</option></select></div>
+    <div class="fld"><label for="d-pj">${t.pj_cur}</label><select id="d-pj">${opt([['',t.pj_none],...pjOpts()],S.curPj==='all'?(S.projects[0]||{}).id||'':S.curPj)}</select></div>
     <div class="fld"><label for="d-rate">${t.d_rate}</label><input id="d-rate" type="number" min="0" step="0.1" value="2"></div>
     <div class="fld"><label for="d-loc">${t.d_loc}</label><input id="d-loc" type="text"></div>
     <div class="fld"><label for="d-pipe">${t.d_pipe}</label><input id="d-pipe" type="number" min="1" value="14"></div>
@@ -798,7 +860,7 @@ V.dredgers=()=>{
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.d_save}</button><button class="btn" type="button" data-act="cancelnewdr">${t.d_cancel}</button><span class="down" id="d-err" aria-live="polite"></span></div>
   </form></div>`:''}`;
   if(!dr) return top;
-  const L=inLast(S.logs.filter(l=>l.dr===dr.id),30).sort((a,b)=>b.date.localeCompare(a.date));
+  const L=inLast(LG().filter(l=>l.dr===dr.id),30).sort((a,b)=>b.date.localeCompare(a.date));
   const s=effStats(dr), crew=S.workers.filter(w=>w.dr===dr.id);
   const svcLeft=dr.svc-dr.eng;
   const cols=[
@@ -809,12 +871,14 @@ V.dredgers=()=>{
     {l:t.fuel,r:1,v:l=>l.fuel},
     {l:t.eff,r:1,v:l=>Math.round(effOf(l))},
     {l:t.bill,r:1,v:l=>Math.round(billOf(l)),h:l=>TK(billOf(l))},
-    {l:t.status,v:l=>t.stl.en[l.st],h:l=>statusSel('en',l.id,l.st)}
+    {l:t.status,v:l=>t.stl.en[l.st],h:l=>statusSel('en',l.id,l.st)},
+    {l:t.pj_col,v:l=>pjName(l.pj)}
   ];
   return top+`
   <div class="panel">
     <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>
     <div class="kv">
+      <div><span>${t.pj_cur}</span><select class="pj-pick" data-drpj="${dr.id}" aria-label="${t.pj_cur}">${opt([['',t.pj_none],...pjOpts()],dr.pj||'')}</select></div>
       <div><span>${t.loc}</span><b>${esc(nm(dr.loc))}</b></div>
       <div><span>${t.pipe}</span><b>${N(dr.pipe)} ${t.u_in}</b></div>
       <div><span>${t.billRate}</span><b>${TKr(dr.rate)}${t.perCft}</b></div>
@@ -827,7 +891,7 @@ V.dredgers=()=>{
   <div class="grid g-wide">
     <div class="panel"><h2>${t.history}</h2>
       ${isRepair(dr)?`<p class="note">${t.noLog}</p>`:!L.length?`<p class="note">${t.d_noLogYet} <a href="#entry">${t.nav.entry} →</a></p>`:''}
-      ${table('drh-'+dr.id,`${nm(dr.name)} · ${t.history}`,cols,L,{rowCls:l=>effOf(l)&&effOf(l)<s.base*.88?'warnrow':'',foot:R=>[t.total,null,N(sum(R,'trips')),N(sum(R,'vol')),N(sum(R,'fuel')),null,TK(R.reduce((a,l)=>a+billOf(l),0)),null]})}</div>
+      ${table('drh-'+dr.id,`${nm(dr.name)} · ${t.history}`,cols,L,{rowCls:l=>effOf(l)&&effOf(l)<s.base*.88?'warnrow':'',foot:R=>[t.total,null,N(sum(R,'trips')),N(sum(R,'vol')),N(sum(R,'fuel')),null,TK(R.reduce((a,l)=>a+billOf(l),0)),null,null]})}</div>
     <div class="panel"><h2>${t.crew}</h2>
       <div class="fleet">${crew.map(w=>`<div class="fleet-row"><div><b>${esc(nm(w.name))}</b><small>${t.roles[w.role]}</small></div><small>${esc(nm(w.task))}</small>${statusSel('ts',w.id,w.ts,nm(w.name))}</div>`).join('')}</div></div>
   </div>`;
@@ -914,7 +978,7 @@ function bhDetail(rows){
   const b=BULKS.find(x=>x.id===S.selBh)||BULKS[0]; if(!b) return '';
   const r=rows.find(x=>x.id===b.id), name=nm(b.name);
   const byDay={};
-  S.logs.forEach(l=>{const n=(l.bhs||{})[b.id];if(!n)return;const d=byDay[l.date]||(byDay[l.date]={date:l.date,ld:0,ul:0,drs:[]});
+  LG().forEach(l=>{const n=(l.bhs||{})[b.id];if(!n)return;const d=byDay[l.date]||(byDay[l.date]={date:l.date,ld:0,ul:0,drs:[]});
     if(isLoadLog(l))d.ld+=n;else d.ul+=n;const dn=drName(l.dr);if(!d.drs.includes(dn))d.drs.push(dn)});
   const L=Object.values(byDay).map(d=>({...d,drs:d.drs.join(', '),qty:d.ul*b.cap,bill:d.ul*b.cap*b.rate})).sort((x,y)=>y.date.localeCompare(x.date));
   const tcols=[
@@ -925,11 +989,12 @@ function bhDetail(rows){
     {l:t.h_qty,r:1,v:d=>d.qty},
     {l:t.bill,r:1,v:d=>Math.round(d.bill),h:d=>TK(d.bill)}
   ];
-  const P=S.bhPays.filter(p=>p.bh===b.id).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));
+  const P=S.bhPays.filter(p=>p.bh===b.id&&inPj(p)).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));
   const pcols=[
     {l:t.date,v:p=>p.date,h:p=>dt(p.date)},
     {l:t.hb_payAmt,r:1,v:p=>p.amt,h:p=>`<b>${TK(p.amt)}</b>`},
-    {l:t.note,v:p=>p.note||''}
+    {l:t.note,v:p=>p.note||''},
+    {l:t.pj_col,v:p=>pjName(p.pj)}
   ];
   const todayTrips=id=>logsOn(0).filter(l=>!isLoadLog(l)).reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
   return `<div class="cards">${rows.map(x=>`<button type="button" class="dcard" data-act="selbh" data-id="${esc(x.id)}" aria-pressed="${x.id===b.id}">
@@ -956,21 +1021,22 @@ function bhDetail(rows){
     <div class="panel"><h2>${t.hb_pays}</h2>
       <form class="f" id="bhpay-form" novalidate>
         <div class="fld"><label for="bp-amt">${t.hb_payAmt}</label><input id="bp-amt" type="number" min="0" value="${r.due?Math.round(r.due):''}"></div>
+        ${S.projects.length?`<div class="fld"><label for="bp-pj">${t.pj_col}</label><select id="bp-pj">${opt(pjOpts(),S.curPj)}</select></div>`:''}
         <div class="fld"><label for="bp-date">${t.date}</label><input id="bp-date" type="date" value="${iso(TODAY)}"></div>
         <div class="fld wide"><label for="bp-note">${t.note}</label><input id="bp-note" type="text"></div>
         <div class="f-actions"><button class="btn btn-pri" type="submit">${t.h_recv}</button></div>
       </form>
-      ${table('bhp-'+b.id,`${name} · ${t.hb_pays}`,pcols,P,{foot:R=>[t.total,TK(sum(R,'amt')),null]})}</div>
+      ${table('bhp-'+b.id,`${name} · ${t.hb_pays}`,pcols,P,{foot:R=>[t.total,TK(sum(R,'amt')),null,null]})}</div>
   </div>`;
 }
 V.bulkheads=()=>{
   const rows=bhRows();
   const days=[];for(let i=13;i>=0;i--)days.push(iso(dOff(i)));
-  const U=S.logs.filter(l=>!isLoadLog(l));
+  const U=LG().filter(l=>!isLoadLog(l));
   const tripOn=(id,d)=>U.filter(l=>l.date===d).reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
   const PS={full:'ok',part:'warn',none:'bad'};
   const cols=[
-    {l:t.bh,v:r=>r.name,h:r=>`<b>${esc(r.name)}</b>`},
+    {l:t.bh,v:r=>r.name,h:r=>`<button type="button" class="linkbtn" data-act="selbh" data-id="${esc(r.id)}">${esc(r.name)}</button>`},
     {l:t.status,v:r=>t.stl.bh[r.st],h:r=>statusSel('bh',r.id,r.st,r.name)},
     {l:t.h_cap,r:1,v:r=>r.cap},
     {l:t.h_rate,r:1,v:r=>r.rate,h:r=>TKr(r.rate)},
@@ -979,8 +1045,7 @@ V.bulkheads=()=>{
     {l:t.bill,r:1,v:r=>Math.round(r.bill),h:r=>`<b>${TK(r.bill)}</b>`},
     {l:t.h_paid,r:1,v:r=>r.paid,h:r=>TK(r.paid)},
     {l:t.h_left,r:1,v:r=>Math.round(r.due),h:r=>TK(r.due)},
-    {l:t.billStatus,v:r=>t.paidStatus[r.ps],h:r=>`<span class="pill s-${PS[r.ps]}">${t.paidStatus[r.ps]}</span>`},
-    {l:t.h_recv,nosort:1,x:false,v:()=>'',h:r=>r.due>0?`<div class="inline"><input id="pay-${r.id}" type="number" min="0" value="${Math.round(r.due)}" aria-label="${t.h_recv}: ${esc(r.name)}"><button type="button" class="btn btn-sm" data-act="bhpay" data-id="${r.id}">${t.h_recv}</button></div>`:'–'}
+    {l:t.billStatus,v:r=>t.paidStatus[r.ps],h:r=>`<span class="pill s-${PS[r.ps]}">${t.paidStatus[r.ps]}</span>`}
   ];
   return head('bulkheads')+`
   <div class="grid g4">
@@ -991,7 +1056,7 @@ V.bulkheads=()=>{
   </div>
   ${bhDetail(rows)}
   <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads} · ${t.r_days(N(30))}</h2><small>${t.h_formula}</small></div>
-  ${table('bulk',`${t.nav.bulkheads} · ${t.r_days(N(30))}`,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'paid')),TK(sum(R,'due')),null,null]})}</div>
+  ${table('bulk',`${t.nav.bulkheads} · ${t.r_days(N(30))}`,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'paid')),TK(sum(R,'due')),null]})}</div>
   <div class="grid g-wide">
     <div class="panel"><h2>${t.h_daily}</h2>
       <div class="tablewrap"><table class="data trips"><thead><tr><th>${t.bh}</th>${days.map(d=>`<th class="r">${new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric'})}</th>`).join('')}</tr></thead><tbody>
@@ -1009,11 +1074,15 @@ V.bulkheads=()=>{
 
 V.entry=()=>{
   if(!DREDGERS.length) return head('entry')+`<div class="panel">${noDr()}</div>`;
-  let all=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(!S.projects.length) return head('entry')+`<div class="panel">${noPj()}</div>`;
+  const d0=(S.curPj!=='all'&&DREDGERS.find(d=>d.pj===S.curPj))||DREDGERS[0];
+  const pj0=S.curPj!=='all'?S.curPj:pjOf(d0.pj)?d0.pj:S.projects[0].id;
+  let all=[...LG()].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   if(S.ef!=='all') all=S.ef==='pending'?all.filter(l=>l.st!=='ok'):all.filter(l=>kindOf(l.dr)===S.ef);
   const cols=[
     {l:t.date,v:l=>l.date,h:l=>dt(l.date)},
     {l:t.dredger,v:l=>drName(l.dr)},
+    {l:t.pj_col,v:l=>pjName(l.pj)},
     {l:t.d_kind,v:l=>t.kindShort[kindOf(l.dr)],h:l=>kindPill(kindOf(l.dr))},
     {l:t.bh,v:l=>bhTxt(l),h:l=>bhCell(l)},
     {l:t.trips,r:1,v:l=>l.trips},
@@ -1025,12 +1094,13 @@ V.entry=()=>{
     {l:t.f_rem,r:1,v:l=>hasRem(l.rem)?+l.rem:'',h:l=>hasRem(l.rem)?N(l.rem):'–'},
     {l:t.note,v:l=>l.note||''}
   ];
-  const nPend=S.logs.filter(l=>l.st!=='ok').length;
+  const nPend=LG().filter(l=>l.st!=='ok').length;
   const tools=`<div class="filt" role="group">${[['all',t.allKinds],['load',t.kindShort.load],['unload',t.kindShort.unload],['pending',`${t.stl.en.pending} (${N(nPend)})`]].map(([k,l])=>`<button type="button" data-act="ef" data-v="${k}" aria-pressed="${S.ef===k}">${l}</button>`).join('')}</div>`;
   return head('entry')+`
   <div class="panel"><div class="panel-h"><h2>${t.e_title}</h2><small>${t.e_hint}</small></div>
   <form class="f" id="entry-form" novalidate>
-    <div class="fld"><label for="e-dr">${t.dredger}</label><select id="e-dr">${opt(DREDGERS.map(d=>[d.id,`${nm(d.name)} (${t.kindShort[d.kind]})`]),2)}</select></div>
+    <div class="fld"><label for="e-dr">${t.dredger}</label><select id="e-dr">${opt(DREDGERS.map(d=>[d.id,`${nm(d.name)} (${t.kindShort[d.kind]})`]),d0.id)}</select></div>
+    <div class="fld"><label for="e-pj">${t.pj_col}</label><select id="e-pj">${opt(pjOpts(),pj0)}</select></div>
     <div class="fld"><label for="e-date">${t.date}</label><input id="e-date" type="date" value="${iso(TODAY)}"></div>
     <div class="fld"><label for="e-bh">${t.bh}</label><select id="e-bh">${opt(BULKS.map(b=>[b.id,`${nm(b.name)} (${N(b.cap)})`]),'H2')}</select></div>
     <div class="fld"><label for="e-trips">${t.trips}</label><input id="e-trips" type="number" min="0"></div>
@@ -1128,7 +1198,7 @@ V.payroll=()=>{
 };
 
 V.expenses=()=>{
-  const L=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+  const L=S.expenses.filter(inPj).sort((a,b)=>b.date.localeCompare(a.date));
   const in14=inLast(L,14);
   const tot=sum(in14,'amt');
   const byCat=Object.keys(t.cats).map(k=>[k,sum(in14.filter(e=>e.cat===k),'amt')]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
@@ -1136,6 +1206,7 @@ V.expenses=()=>{
   const cols=[
     {l:t.date,v:e=>e.date,h:e=>dt(e.date)},
     {l:t.dredger,v:e=>drName(e.dr)},
+    {l:t.pj_col,v:e=>e.pj?pjName(e.pj):t.pj_general},
     {l:t.x_cat,v:e=>t.cats[e.cat]},
     {l:t.note,v:e=>nm(e.note)},
     {l:t.x_amt,r:1,v:e=>e.amt,h:e=>TK(e.amt)}
@@ -1146,6 +1217,7 @@ V.expenses=()=>{
     <form class="f" id="exp-form" novalidate>
       <div class="fld"><label for="x-date">${t.date}</label><input id="x-date" type="date" value="${iso(TODAY)}"></div>
       <div class="fld"><label for="x-dr">${t.dredger}</label><select id="x-dr"><option value="0">${t.office}</option>${DREDGERS.map(d=>`<option value="${d.id}">${esc(nm(d.name))}</option>`).join('')}</select></div>
+      <div class="fld"><label for="x-pj">${t.pj_col}</label><select id="x-pj">${opt([['',t.pj_general],...pjOpts()],S.curPj==='all'?'':S.curPj)}</select></div>
       <div class="fld"><label for="x-cat">${t.x_cat}</label><select id="x-cat">${Object.entries(t.cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
       <div class="fld"><label for="x-amt">${t.x_amt} (৳)</label><input id="x-amt" type="number" min="0"></div>
       <div class="fld wide"><label for="x-note">${t.note}</label><input id="x-note" type="text"></div>
@@ -1155,17 +1227,18 @@ V.expenses=()=>{
       <div class="kpi" style="display:flex;flex-direction:column"><span class="lbl">${t.x_total}</span><span class="val num">${TK(tot)}</span></div>
       <div class="bars">${byCat.map(([k,v])=>`<div class="bar-row"><span>${t.cats[k]}</span><div class="meter"><i style="width:${v/mx*100}%"></i></div><span class="num">${TK(v)}</span></div>`).join('')}</div></div>
   </div>
-  <div class="panel"><div class="panel-h"><h2>${t.x_list}</h2></div>${table('expenses',t.x_list,cols,L,{foot:R=>[t.total,null,null,null,TK(sum(R,'amt'))]})}</div>`;
+  <div class="panel"><div class="panel-h"><h2>${t.x_list}</h2></div>${table('expenses',t.x_list,cols,L,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'amt'))]})}</div>`;
 };
 
 function reportRows(){
-  const P=S.period, L=inLast(S.logs,P), X=inLast(S.expenses,P);
+  const P=S.period, L=inLast(LG(),P), X=inLast(S.expenses.filter(inPj),P);
   const laborOf=dr=>S.workers.filter(w=>w.dr===dr).reduce((a,w)=>a+(w.type==='day'?w.rate*.9:w.rate/30)*P,0);
-  const rows=DREDGERS.map(dr=>{const l=L.filter(x=>x.dr===dr.id);const bill=l.reduce((a,x)=>a+billOf(x),0),fuel=sum(l,'fuel')*S.diesel,labor=laborOf(dr.id),other=sum(X.filter(e=>e.dr===dr.id),'amt');
+  const drs=S.curPj==='all'?DREDGERS:DREDGERS.filter(d=>d.pj===S.curPj||L.some(l=>l.dr===d.id));
+  const rows=drs.map(dr=>{const l=L.filter(x=>x.dr===dr.id);const bill=l.reduce((a,x)=>a+billOf(x),0),fuel=sum(l,'fuel')*S.diesel,labor=laborOf(dr.id),other=sum(X.filter(e=>e.dr===dr.id),'amt');
     return {name:nm(dr.name),kind:dr.kind,vol:sum(l,'vol'),liters:sum(l,'fuel'),bill,fuel,labor,other,net:bill-fuel-labor-other}});
   const bb=bhRows(P);
   rows.push({name:t.r_bulks(N(BULKS.length)),kind:'',vol:sum(bb,'qty'),liters:0,bill:sum(bb,'bill'),fuel:0,labor:0,other:0,net:sum(bb,'bill'),bh:true});
-  const ol=laborOf(0),oo=sum(X.filter(e=>e.dr===0),'amt');
+  const ol=S.curPj==='all'?laborOf(0):0,oo=sum(X.filter(e=>e.dr===0),'amt');
   rows.push({name:t.r_overhead,kind:'',vol:0,liters:0,bill:0,fuel:0,labor:ol,other:oo,net:-ol-oo,oh:true});
   return rows;
 }
@@ -1254,13 +1327,13 @@ document.addEventListener('click',e=>{
   else if(a==='cancelnewdr'){S.drForm=false;commit()}
   else if(a==='sel'){S.sel=+id;commit()}
   else if(a==='selbh'){S.selBh=id;commit()}
+  else if(a==='pjsel'){S.curPj=id;commit();window.scrollTo(0,0)}
   else if(a==='paysal'){const w=W();w.paid=true;commit(t.p_done(nm(w.name)))}
   else if(a==='newmonth'){const cm=payMonth(),nx=nextMonth(cm);if(!confirm(t.p_newAsk(monthName(cm),monthName(nx))))return;
     S.payHist.push({month:cm,rows:S.workers.map(w=>{const p=pay(w);return {id:w.id,name:w.name,role:w.role,dr:w.dr,days:w.days,gross:p.gross,bonus:p.bonus,adv:Math.min(w.adv,p.gross+p.bonus),net:p.net}})});
     S.workers.forEach(w=>{const p=pay(w);w.adv=Math.max(0,w.adv-p.gross-p.bonus);w.bonus=0;w.days=w.type==='day'?0:null;w.paid=false});
     S.payMonth=nx;commit(t.p_newDone(monthName(nx)))}
   else if(a==='payall'){S.workers.forEach(w=>w.paid=true);commit(t.p_allDone)}
-  else if(a==='bhpay'){const inp=document.getElementById('pay-'+id);const v=Math.max(0,+inp.value||0);if(!v)return;S.bhPays.push({id:'P'+Date.now(),date:iso(TODAY),bh:id,amt:v,note:''});commit(t.h_done(bhName(id),TK(v)))}
   else if(a==='ef'){S.ef=b.dataset.v;tbState('entries').page=1;commit()}
   else if(a==='sort'){const st=tbState(id),i=+b.dataset.i;if(st.sort===i)st.dir=-st.dir;else{st.sort=i;st.dir=1}st.page=1;commit()}
   else if(a==='pg'){tbState(id).page=Math.max(1,+b.dataset.p);commit()}
@@ -1272,16 +1345,18 @@ document.addEventListener('input',e=>{
   if(e.target.dataset&&e.target.dataset.tq){const st=tbState(e.target.dataset.tq);st.q=e.target.value;st.page=1;save();render();keepFocus(id);return}
   if(e.target.closest('#fuelin-form')||e.target.closest('#fuelchk-form')){fuelChecks();return}
   if(e.target.closest('#entry-form')){
+    if(id==='e-dr'){const d=drOf(document.getElementById('e-dr').value);if(d&&pjOf(d.pj))document.getElementById('e-pj').value=d.pj}
     if(id==='e-bh'||id==='e-trips'){const b=bhOf(document.getElementById('e-bh').value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr}
     entryCheck();
   }
   if(e.target.closest('#rep-form')){const v=+e.target.value;
     if(id==='r-diesel'&&v>0)S.diesel=v; if(id==='r-period')S.period=v;
     save(); render(); keepFocus(id)}
-  if(id==='pj-total'){const v=+e.target.value;if(v>0){S.proj.total=v;save();render();keepFocus(id)}}
 });
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.drpj){const d=drOf(el.dataset.drpj);d.pj=el.value;commit(t.pj_moved(nm(d.name),pjName(d.pj)));return}
+  if(el.id==='pj-pick'){S.curPj=el.value;Object.values(S.tb).forEach(x=>x.page=1);commit();return}
   if(el.dataset&&el.dataset.st){
     const kind=el.dataset.st,id=el.dataset.id,v=el.value;let name='';
     if(kind==='dr'){S.drSt[id]=v;name=nm(drOf(id).name)}
@@ -1305,7 +1380,7 @@ document.addEventListener('submit',e=>{
     const res=entryCheck();
     const vol=+g('e-vol'),fuel=+g('e-fuel');if(!vol||!fuel)return;
     const tr=+g('e-trips')||0;
-    S.logs.push({ts:Date.now(),id:'L'+Date.now(),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr&&g('e-bh')?{[g('e-bh')]:tr}:{},rem:g('e-rem')===''?null:+g('e-rem'),note:g('e-note').trim(),st:res==='bad'?'flag':'pending'});
+    S.logs.push({ts:Date.now(),id:'L'+Date.now(),pj:g('e-pj'),date:g('e-date')||iso(TODAY),dr:+g('e-dr'),hours:+g('e-hours')||0,vol,fuel,trips:tr,bhs:tr&&g('e-bh')?{[g('e-bh')]:tr}:{},rem:g('e-rem')===''?null:+g('e-rem'),note:g('e-note').trim(),st:res==='bad'?'flag':'pending'});
     commit(t.e_saved);
   } else if(f.id==='worker-form'){
     const name=g('w-name').trim(); if(!name){document.getElementById('w-name').focus();return}
@@ -1313,13 +1388,13 @@ document.addEventListener('submit',e=>{
     commit(t.w_added);
   } else if(f.id==='exp-form'){
     const amt=+g('x-amt'); if(!amt){toast(t.x_err);return}
-    S.expenses.push({id:'X'+Date.now(),date:g('x-date')||iso(TODAY),dr:+g('x-dr'),cat:g('x-cat'),amt,note:g('x-note').trim()||'–'});
+    S.expenses.push({id:'X'+Date.now(),pj:g('x-pj'),date:g('x-date')||iso(TODAY),dr:+g('x-dr'),cat:g('x-cat'),amt,note:g('x-note').trim()||'–'});
     commit(t.x_saved);
   } else if(f.id==='dr-form'){
     const name=g('d-name').trim(); if(!name){document.getElementById('d-err').textContent=t.d_err;document.getElementById('d-name').focus();return}
     const id=Math.max(0,...DREDGERS.map(d=>d.id))+1, eng=+g('d-eng')||0;
     S.fuelOpen[id]=+g('d-fuel0')||0;
-    S.newDr.push({id,tank:+g('d-tank')||1500,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250)});
+    S.newDr.push({id,pj:g('d-pj'),tank:+g('d-tank')||1500,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250)});
     S.drSt[id]=g('d-status');
     syncDr(); S.sel=id; S.drForm=false;
     commit(t.d_added(name));
@@ -1335,13 +1410,19 @@ document.addEventListener('submit',e=>{
     const name=g('h-name').trim(); if(!name){document.getElementById('h-err').textContent=t.h_err;document.getElementById('h-name').focus();return}
     S.newBh.push({id:'H'+Date.now(),name,cap:+g('h-cap')||0,rate:+g('h-rate')||0});
     syncDr(); commit(t.h_added(name));
+  } else if(f.id==='pjn'||f.id==='pje'){
+    const k=f.id,name=g(k+'-name').trim(),total=+g(k+'-total');
+    if(!name||!(total>0)){document.getElementById(k+'-err').textContent=t.pj_errNT;return}
+    const data={name,total,start:g(k+'-start'),loc:g(k+'-loc').trim(),client:g(k+'-client').trim(),note:g(k+'-note').trim(),st:g(k+'-st')};
+    if(k==='pjn'){const id='J'+Date.now();S.projects.push({id,...data});S.curPj=id;commit(t.pj_added(name));window.scrollTo(0,0)}
+    else{Object.assign(pjOf(S.curPj),data);commit(t.pj_saved2)}
   } else if(f.id==='bhpay-form'){
     const amt=+g('bp-amt'),b=BULKS.find(x=>x.id===S.selBh)||BULKS[0]; if(!amt||!b){toast(t.x_err);return}
-    S.bhPays.push({id:'P'+Date.now(),date:g('bp-date')||iso(TODAY),bh:b.id,amt,note:g('bp-note').trim()});
+    S.bhPays.push({id:'P'+Date.now(),pj:S.projects.length?g('bp-pj'):'',date:g('bp-date')||iso(TODAY),bh:b.id,amt,note:g('bp-note').trim()});
     commit(t.h_done(nm(b.name),TK(amt)));
   } else if(f.id==='adj-form'){
     const amt=+g('a-amt'); if(!amt){toast(t.pj_err);return}
-    S.adj.push({id:'A'+Date.now(),date:g('a-date')||iso(TODAY),amt:amt*(+g('a-sign')),note:g('a-note').trim()||(+g('a-sign')>0?t.pj_signP:t.pj_signM)});
+    S.adj.push({id:'A'+Date.now(),pj:S.curPj,date:g('a-date')||iso(TODAY),amt:amt*(+g('a-sign')),note:g('a-note').trim()||(+g('a-sign')>0?t.pj_signP:t.pj_signM)});
     commit(t.pj_saved);
   }
 });
