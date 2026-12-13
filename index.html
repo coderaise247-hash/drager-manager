@@ -114,7 +114,8 @@ a.btn:hover{background:var(--sunk)}
 .btn-pri{background:var(--river);border-color:var(--river);color:var(--surface)}
 .btn-pri:hover{filter:brightness(1.08)}
 .btn-sm{padding:3px 9px;font-size:.82rem}
-.daysin{width:64px;text-align:right;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.daysin,.bonusin,.advin{width:64px;text-align:right;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.bonusin,.advin{width:84px}
 .taskbtn{border:0;background:transparent;cursor:pointer;padding:0}
 
 form.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
@@ -343,7 +344,7 @@ bn:{
  w_add:'নতুন শ্রমিক যোগ করুন',w_name:'নাম',w_role:'পদ',w_type:'বেতনের ধরন',w_rate:'হার (৳)',w_daily:'দৈনিক',w_monthly:'মাসিক',w_save:'যোগ করুন',w_added:'শ্রমিক যোগ হয়েছে',w_list:'শ্রমিকের তালিকা',w_total:'মোট শ্রমিক',w_tasks:'কাজ',w_task:'আজকের কাজ',w_status:'কাজের অবস্থা',office:'অফিস / সব',all:'সব',filter:'ড্রেজার বাছুন',
  ts:{todo:'বাকি',doing:'চলছে',done:'শেষ'},taskHint:'কাজের অবস্থা বদলাতে পিলে চাপুন',
  roles:{manager:'ম্যানেজার',accountant:'হিসাবরক্ষক',operator:'অপারেটর',asst:'সহকারী অপারেটর',lascar:'লস্কর',mechanic:'মেকানিক',guard:'পাহারাদার'},
- p_days:'কাজের দিন',p_daysHint:'দৈনিক শ্রমিকদের মাসে কত দিন কাজ করেছেন, এখানে লিখুন। বেতন নিজে থেকে হিসাব হবে।',p_rate:'হার',p_gross:'মোট বেতন',p_adv:'অগ্রিম কাটা',p_net:'প্রাপ্য',p_pay:'পরিশোধ',p_paid:'পরিশোধিত',p_payAll:'সবাইকে পরিশোধ',p_totalNet:'মোট প্রাপ্য',p_paidSum:'পরিশোধ হয়েছে',p_due:'বাকি আছে',p_done:n=>`${n}-কে বেতন দেওয়া হয়েছে`,p_allDone:'সবার বেতন পরিশোধ হয়েছে',p_perDay:'/দিন',p_perMonth:'/মাস',p_month:'মাসের বেতন',
+ p_days:'কাজের দিন',p_daysHint:'দৈনিক শ্রমিকদের মাসে কত দিন কাজ করেছেন, এখানে লিখুন। বেতন নিজে থেকে হিসাব হবে। বকশিস দিলে বকশিস ঘরে লিখুন, প্রাপ্যতে যোগ হবে। অগ্রিম দিলে অগ্রিম ঘরে লিখুন, প্রাপ্য থেকে কাটা যাবে। সবার বেতন দেওয়া হলে "নতুন মাস শুরু" চাপুন।',p_bonus:'বকশিস',p_rate:'হার',p_gross:'মোট বেতন',p_adv:'অগ্রিম কাটা',p_net:'প্রাপ্য',p_pay:'পরিশোধ',p_paid:'পরিশোধিত',p_payAll:'সবাইকে পরিশোধ',p_totalNet:'মোট প্রাপ্য',p_paidSum:'পরিশোধ হয়েছে',p_due:'বাকি আছে',p_done:n=>`${n}-কে বেতন দেওয়া হয়েছে`,p_allDone:'সবার বেতন পরিশোধ হয়েছে',p_perDay:'/দিন',p_perMonth:'/মাস',p_month:'মাসের বেতন',
  x_add:'নতুন খরচ লিখুন',x_cat:'খাত',x_amt:'টাকা',x_save:'খরচ যোগ করুন',x_saved:'খরচ যোগ হয়েছে',x_list:'সাম্প্রতিক খরচ',x_byCat:'খাত অনুযায়ী (১৪ দিন)',x_err:'টাকার পরিমাণ দিন।',x_total:'১৪ দিনে মোট খরচ',
  cats:{parts:'পার্টস',repair:'মেরামত',food:'বাজার / খাবার',transport:'পরিবহন',other:'অন্যান্য'},
  r_diesel:'ডিজেলের দর (৳/লিটার)',r_period:'সময়কাল',r_days:n=>`গত ${n} দিন`,r_bill:'বিল',r_fuel:'তেল খরচ',r_labor:'শ্রমিক খরচ',r_other:'অন্যান্য খরচ',r_net:'নিট',r_overhead:'অফিস ও সাধারণ',r_bulks:n=>`বলগেট (${n}টা)`,r_note:'নিট = ড্রেজার ও বলগেটের বিল − তেল, শ্রমিক ও অন্যান্য খরচ।',r_netAll:'নিট লাভ',r_revAll:'মোট বিল',r_costAll:'মোট খরচ',r_kind:'ধরন',
@@ -378,7 +379,7 @@ en:{
  w_add:'Add a worker',w_name:'Name',w_role:'Role',w_type:'Pay type',w_rate:'Rate (৳)',w_daily:'Daily',w_monthly:'Monthly',w_save:'Add worker',w_added:'Worker added',w_list:'Worker list',w_total:'Total workers',w_tasks:'Tasks',w_task:'Task today',w_status:'Task status',office:'Office / all',all:'All',filter:'Choose dredger',
  ts:{todo:'To do',doing:'In progress',done:'Done'},taskHint:'Tap a task status to change it',
  roles:{manager:'Manager',accountant:'Accountant',operator:'Operator',asst:'Asst. operator',lascar:'Deckhand',mechanic:'Mechanic',guard:'Guard'},
- p_days:'Days worked',p_daysHint:'Type how many days each daily worker worked this month. Pay is calculated automatically.',p_rate:'Rate',p_gross:'Gross',p_adv:'Advance deducted',p_net:'Payable',p_pay:'Pay',p_paid:'Paid',p_payAll:'Pay everyone',p_totalNet:'Total payable',p_paidSum:'Paid',p_due:'Still due',p_done:n=>`${n} has been paid`,p_allDone:'Everyone has been paid',p_perDay:'/day',p_perMonth:'/month',p_month:'payroll',
+ p_days:'Days worked',p_daysHint:'Type how many days each daily worker worked this month. Pay is calculated automatically. A bonus is added to what they are paid; an advance is deducted from it. When everyone is paid, press "Start new month".',p_bonus:'Bonus',p_rate:'Rate',p_gross:'Gross',p_adv:'Advance deducted',p_net:'Payable',p_pay:'Pay',p_paid:'Paid',p_payAll:'Pay everyone',p_totalNet:'Total payable',p_paidSum:'Paid',p_due:'Still due',p_done:n=>`${n} has been paid`,p_allDone:'Everyone has been paid',p_perDay:'/day',p_perMonth:'/month',p_month:'payroll',
  x_add:'Log an expense',x_cat:'Category',x_amt:'Amount',x_save:'Add expense',x_saved:'Expense added',x_list:'Recent expenses',x_byCat:'By category (14 days)',x_err:'Enter an amount.',x_total:'Total spent in 14 days',
  cats:{parts:'Parts',repair:'Repair',food:'Groceries / food',transport:'Transport',other:'Other'},
  r_diesel:'Diesel rate (৳/L)',r_period:'Period',r_days:n=>`Last ${n} days`,r_bill:'Bill',r_fuel:'Fuel cost',r_labor:'Labour',r_other:'Other costs',r_net:'Net',r_overhead:'Office & general',r_bulks:n=>`Bulkheads (${n})`,r_note:'Net = dredger and bulkhead bills − fuel, labour and other costs.',r_netAll:'Net profit',r_revAll:'Total bills',r_costAll:'Total cost',r_kind:'Type',
@@ -439,6 +440,10 @@ T.bn.nav.fuel='তেলের হিসাব';T.bn.sub.fuel='কোন ড্�
 T.bn.noDr='এখনো কোনো ড্রেজার যোগ করা হয়নি।';T.en.noDr='No dredgers added yet.';
 T.bn.resetAsk='সব ডেটা মুছে ফেলবেন? ড্রেজার, বলগেট, এন্ট্রি, তেল, শ্রমিক আর খরচ সব মুছে যাবে, আর ফেরানো যাবে না।';
 T.en.resetAsk='Clear all data? Dredgers, bulkheads, entries, fuel, workers and expenses will all be deleted. This cannot be undone.';
+Object.assign(T.bn,{p_newMonth:'নতুন মাস শুরু',p_newAsk:(a,b)=>`${a}-এর বেতন বন্ধ করে ${b} শুরু করবেন? ${a}-এর হিসাব নিচে "আগের মাসের বেতন"-এ জমা থাকবে। কাজের দিন আর বকশিস শূন্য থেকে শুরু হবে; অগ্রিম পুরো কাটা না গেলে বাকিটা পরের মাসে কাটা হবে।`,p_newDone:m=>`${m}-এর বেতন শুরু হয়েছে`,p_hist:'আগের মাসের বেতন',p_monthCol:'মাস',
+ hb_billAll:'মোট বিল (শুরু থেকে)',hb_trips:'ট্রিপের হিসাব',hb_tripHint:'বিল হয় আনলোড ট্রিপ থেকে',hb_noTrips:'এই বলগেটের এখনো কোনো ট্রিপ নেই।',hb_ld:'লোড ট্রিপ',hb_ul:'আনলোড ট্রিপ',hb_dredgers:'ড্রেজার',hb_pays:'পরিশোধের হিসাব',hb_payAmt:'টাকা (৳)',hb_tripsShort:'ট্রিপ'});
+Object.assign(T.en,{p_newMonth:'Start new month',p_newAsk:(a,b)=>`Close ${a} payroll and start ${b}? ${a} is kept below in "Past payroll". Days and bonus start from zero; any advance not yet recovered is deducted next month.`,p_newDone:m=>`${m} payroll started`,p_hist:'Past payroll',p_monthCol:'Month',
+ hb_billAll:'Total bill (all time)',hb_trips:'Trip history',hb_tripHint:'Bill is based on unload trips',hb_noTrips:'No trips for this bulkhead yet.',hb_ld:'Load trips',hb_ul:'Unload trips',hb_dredgers:'Dredgers',hb_pays:'Payments',hb_payAmt:'Amount (৳)',hb_tripsShort:'trips'});
 T.en.nav.fuel='Fuel stock';T.en.sub.fuel='Fuel left in each dredger, how long it lasts, and any shortfall';
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
@@ -447,7 +452,7 @@ function seed(lang,theme){
   return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:null,wf:'all',ef:'all',logs:[],workers:[],expenses:[],bhPaid:{},adj:[],proj:{total:1000000,start:null},
     drSt:{},bhSt:{},tb:{},fuelIn:[],fuelOpen:{},fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
 }
-function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};DREDGERS=S.newDr;BULKS=S.newBh}
+function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];DREDGERS=S.newDr;BULKS=S.newBh}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs)return j}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); S.theme=S.theme||'light'; syncDr();
@@ -522,10 +527,12 @@ function project(){
   const pace=sum(inLast(unl,7),'vol')/7;
   return {delivered,adj,left,pace,done:S.proj.total?Math.min(100,(delivered-adj)/S.proj.total*100):0,days:pace?Math.ceil(Math.max(0,left)/pace):0};
 }
+// bill is counted from unload trips; paid and due are over all time so old trips stay owed after 30 days
+const bhPaidOf=id=>(S.bhPaid[id]||0)+sum(S.bhPays.filter(p=>p.bh===id),'amt');
 function bhRows(n=30){
-  const U=inLast(S.logs.filter(l=>!isLoadLog(l)),n);
-  return BULKS.map(b=>{const trips=U.reduce((a,l)=>a+((l.bhs||{})[b.id]||0),0);const qty=trips*b.cap;const bill=qty*b.rate;const paid=S.bhPaid[b.id]||0;const due=Math.max(0,bill-paid);
-    return {id:b.id,b,name:nm(b.name),st:bhStatus(b),cap:b.cap,rate:b.rate,trips,qty,bill,paid,due,ps:due<=0?'full':paid>0?'part':'none'}});
+  const all=S.logs.filter(l=>!isLoadLog(l)),U=inLast(all,n),tr=(arr,id)=>arr.reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
+  return BULKS.map(b=>{const trips=tr(U,b.id);const qty=trips*b.cap;const bill=qty*b.rate;const billAll=tr(all,b.id)*b.cap*b.rate;const paid=bhPaidOf(b.id);const due=Math.max(0,billAll-paid);
+    return {id:b.id,b,name:nm(b.name),st:bhStatus(b),cap:b.cap,rate:b.rate,trips,qty,bill,billAll,paid,due,ps:due<=0?'full':paid>0?'part':'none'}});
 }
 function alerts(){
   const out=[];
@@ -543,8 +550,11 @@ function alerts(){
   if(unpaid) out.push(['info',t.al_pay(N(unpaid))]);
   return out;
 }
-function pay(w){const gross=w.type==='day'?w.rate*w.days:w.rate;return {gross,net:Math.max(0,gross-w.adv)}}
-const prevMonth=()=>new Date(TODAY.getFullYear(),TODAY.getMonth()-1,15).toLocaleDateString(loc(),{month:'long',year:'numeric'});
+function pay(w){const gross=w.type==='day'?w.rate*w.days:w.rate,bonus=+w.bonus||0;return {gross,bonus,net:Math.max(0,gross+bonus-w.adv)}}
+const monthKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+const payMonth=()=>S.payMonth||monthKey(new Date(TODAY.getFullYear(),TODAY.getMonth()-1,15));
+const nextMonth=k=>monthKey(new Date(+k.slice(0,4),+k.slice(5,7),15));
+const monthName=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,15).toLocaleDateString(loc(),{month:'long',year:'numeric'});
 
 /* ---------- status pills ---------- */
 const STC={dr:{run:'ok',idle:'mute',repair:'bad'},bh:{run:'ok',idle:'mute',repair:'bad'},en:{ok:'ok',pending:'warn',flag:'bad'},ts:{todo:'mute',doing:'warn',done:'ok'}};
@@ -900,6 +910,59 @@ function fuelChecks(){
     else{const g=+v-exp;cc.className='check '+(g<-10?'bad':'ok');cc.textContent=g<-10?t.f_short(N(exp),N(+v),N(-g)):t.f_match(N(exp),N(+v))}}
 }
 
+function bhDetail(rows){
+  const b=BULKS.find(x=>x.id===S.selBh)||BULKS[0]; if(!b) return '';
+  const r=rows.find(x=>x.id===b.id), name=nm(b.name);
+  const byDay={};
+  S.logs.forEach(l=>{const n=(l.bhs||{})[b.id];if(!n)return;const d=byDay[l.date]||(byDay[l.date]={date:l.date,ld:0,ul:0,drs:[]});
+    if(isLoadLog(l))d.ld+=n;else d.ul+=n;const dn=drName(l.dr);if(!d.drs.includes(dn))d.drs.push(dn)});
+  const L=Object.values(byDay).map(d=>({...d,drs:d.drs.join(', '),qty:d.ul*b.cap,bill:d.ul*b.cap*b.rate})).sort((x,y)=>y.date.localeCompare(x.date));
+  const tcols=[
+    {l:t.date,v:d=>d.date,h:d=>dt(d.date)},
+    {l:t.hb_dredgers,v:d=>d.drs},
+    {l:t.hb_ld,r:1,v:d=>d.ld},
+    {l:t.hb_ul,r:1,v:d=>d.ul},
+    {l:t.h_qty,r:1,v:d=>d.qty},
+    {l:t.bill,r:1,v:d=>Math.round(d.bill),h:d=>TK(d.bill)}
+  ];
+  const P=S.bhPays.filter(p=>p.bh===b.id).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));
+  const pcols=[
+    {l:t.date,v:p=>p.date,h:p=>dt(p.date)},
+    {l:t.hb_payAmt,r:1,v:p=>p.amt,h:p=>`<b>${TK(p.amt)}</b>`},
+    {l:t.note,v:p=>p.note||''}
+  ];
+  const todayTrips=id=>logsOn(0).filter(l=>!isLoadLog(l)).reduce((a,l)=>a+((l.bhs||{})[id]||0),0);
+  return `<div class="cards">${rows.map(x=>`<button type="button" class="dcard" data-act="selbh" data-id="${esc(x.id)}" aria-pressed="${x.id===b.id}">
+    <div class="panel-h"><span class="nm">${esc(x.name)}</span><span class="pill s-${STC.bh[x.st]}">${t.stl.bh[x.st]}</span></div>
+    <span class="meta">${t.h_cap}: ${N(x.cap)} ${t.u_cft}</span>
+    <span class="num">${t.today}: <b>${N(todayTrips(x.id))}</b> ${t.hb_tripsShort}</span>
+    <span class="meta">${t.h_left}: <b class="${x.due>0?'down':''}">${TK(x.due)}</b></span></button>`).join('')}</div>
+  <div class="panel">
+    <div class="panel-h"><h2>${esc(name)}</h2>${statusSel('bh',b.id,r.st,name)}</div>
+    <div class="kv">
+      <div><span>${t.h_cap}</span><b>${N(b.cap)} ${t.u_cft}</b></div>
+      <div><span>${t.billRate}</span><b>${TKr(b.rate)}${t.perCft}</b></div>
+      <div><span>${t.h_trips}</span><b>${N(r.trips)}</b></div>
+      <div><span>${t.bill30}</span><b>${TK(r.bill)}</b></div>
+      <div><span>${t.hb_billAll}</span><b>${TK(r.billAll)}</b></div>
+      <div><span>${t.h_paid}</span><b>${TK(r.paid)}</b></div>
+      <div><span>${t.h_left}</span><b class="${r.due>0?'down':''}">${TK(r.due)}</b></div>
+    </div>
+  </div>
+  <div class="grid g-wide">
+    <div class="panel"><div class="panel-h"><h2>${t.hb_trips}</h2><small>${t.hb_tripHint}</small></div>
+      ${L.length?'':`<p class="note">${t.hb_noTrips} <a href="#entry">${t.nav.entry} →</a></p>`}
+      ${table('bhh-'+b.id,`${name} · ${t.hb_trips}`,tcols,L,{foot:R=>[t.total,null,N(sum(R,'ld')),N(sum(R,'ul')),N(sum(R,'qty')),TK(sum(R,'bill'))]})}</div>
+    <div class="panel"><h2>${t.hb_pays}</h2>
+      <form class="f" id="bhpay-form" novalidate>
+        <div class="fld"><label for="bp-amt">${t.hb_payAmt}</label><input id="bp-amt" type="number" min="0" value="${r.due?Math.round(r.due):''}"></div>
+        <div class="fld"><label for="bp-date">${t.date}</label><input id="bp-date" type="date" value="${iso(TODAY)}"></div>
+        <div class="fld wide"><label for="bp-note">${t.note}</label><input id="bp-note" type="text"></div>
+        <div class="f-actions"><button class="btn btn-pri" type="submit">${t.h_recv}</button></div>
+      </form>
+      ${table('bhp-'+b.id,`${name} · ${t.hb_pays}`,pcols,P,{foot:R=>[t.total,TK(sum(R,'amt')),null]})}</div>
+  </div>`;
+}
 V.bulkheads=()=>{
   const rows=bhRows();
   const days=[];for(let i=13;i>=0;i--)days.push(iso(dOff(i)));
@@ -926,6 +989,7 @@ V.bulkheads=()=>{
     <div class="panel kpi"><span class="lbl">${t.h_bill}</span><span class="val num">${TK(sum(rows,'bill'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.h_due}</span><span class="val num down">${TK(sum(rows,'due'))}</span></div>
   </div>
+  ${bhDetail(rows)}
   <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads} · ${t.r_days(N(30))}</h2><small>${t.h_formula}</small></div>
   ${table('bulk',`${t.nav.bulkheads} · ${t.r_days(N(30))}`,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'paid')),TK(sum(R,'due')),null,null]})}</div>
   <div class="grid g-wide">
@@ -1035,19 +1099,32 @@ V.payroll=()=>{
     {l:t.p_rate,r:1,v:r=>r.w.rate,h:r=>`${TK(r.w.rate)}${r.w.type==='day'?t.p_perDay:t.p_perMonth}`},
     {l:t.p_days,r:1,v:r=>r.w.days==null?'':r.w.days,h:r=>r.w.days==null?'–':r.w.paid?N(r.w.days):`<input class="daysin" id="days-${r.w.id}" type="number" min="0" max="31" value="${r.w.days}" aria-label="${t.p_days}: ${esc(nm(r.w.name))}">`},
     {l:t.p_gross,r:1,v:r=>r.gross,h:r=>TK(r.gross)},
-    {l:t.p_adv,r:1,v:r=>r.w.adv,h:r=>r.w.adv?'−'+TK(r.w.adv):'–'},
+    {l:t.p_bonus,r:1,v:r=>r.bonus,h:r=>r.w.paid?(r.bonus?'+'+TK(r.bonus):'–'):`<input class="bonusin" id="bonus-${r.w.id}" type="number" min="0" step="100" value="${r.bonus||''}" placeholder="0" aria-label="${t.p_bonus}: ${esc(nm(r.w.name))}">`},
+    {l:t.p_adv,r:1,v:r=>r.w.adv,h:r=>r.w.paid?(r.w.adv?'−'+TK(r.w.adv):'–'):`<input class="advin" id="adv-${r.w.id}" type="number" min="0" step="100" value="${r.w.adv||''}" placeholder="0" aria-label="${t.p_adv}: ${esc(nm(r.w.name))}">`},
     {l:t.p_net,r:1,v:r=>r.net,h:r=>`<b>${TK(r.net)}</b>`},
     {l:t.status,v:r=>r.w.paid?t.p_paid:t.p_due,h:r=>r.w.paid?`<span class="pill s-ok">${t.p_paid}</span>`:`<button type="button" class="btn btn-sm" data-act="paysal" data-id="${r.w.id}">${t.p_pay}</button>`}
   ];
+  const hrows=S.payHist.flatMap(m=>m.rows.map(r=>({...r,month:m.month}))).sort((a,b)=>b.month.localeCompare(a.month));
+  const hcols=[
+    {l:t.p_monthCol,v:r=>r.month,h:r=>monthName(r.month)},
+    {l:t.w_name,v:r=>nm(r.name),h:r=>`<b>${esc(nm(r.name))}</b>`},
+    {l:t.dredger,v:r=>drName(r.dr)},
+    {l:t.p_days,r:1,v:r=>r.days==null?'':r.days,h:r=>r.days==null?'–':N(r.days)},
+    {l:t.p_gross,r:1,v:r=>r.gross,h:r=>TK(r.gross)},
+    {l:t.p_bonus,r:1,v:r=>r.bonus,h:r=>r.bonus?'+'+TK(r.bonus):'–'},
+    {l:t.p_adv,r:1,v:r=>r.adv,h:r=>r.adv?'−'+TK(r.adv):'–'},
+    {l:t.p_net,r:1,v:r=>r.net,h:r=>`<b>${TK(r.net)}</b>`}
+  ];
   return head('payroll')+`
   <div class="grid g3">
-    <div class="panel kpi"><span class="lbl">${t.p_totalNet}</span><span class="val num">${TK(tot)}</span><span class="sub">${prevMonth()} ${t.p_month}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.p_totalNet}</span><span class="val num">${TK(tot)}</span><span class="sub">${monthName(payMonth())} ${t.p_month}${sum(rows,'bonus')?` · ${t.p_bonus} ${TK(sum(rows,'bonus'))}`:''}</span></div>
     <div class="panel kpi"><span class="lbl">${t.p_paidSum}</span><span class="val num">${TK(pd)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.p_due}</span><span class="val num ${tot-pd>0?'down':''}">${TK(tot-pd)}</span></div>
   </div>
-  <div class="panel"><div class="panel-h"><h2>${prevMonth()}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="pill s-ok">${t.p_allDone}</span>`}</div>
-  ${table('payroll',`${t.nav.payroll} · ${prevMonth()}`,cols,rows,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'−'+TK(R.reduce((a,r)=>a+r.w.adv,0)),TK(sum(R,'net')),null]})}
-  <p class="note">${t.p_daysHint}</p></div>`;
+  <div class="panel"><div class="panel-h"><h2>${monthName(payMonth())}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="inline"><span class="pill s-ok">${t.p_allDone}</span><button type="button" class="btn btn-pri" data-act="newmonth">${t.p_newMonth}</button></span>`}</div>
+  ${table('payroll',`${t.nav.payroll} · ${monthName(payMonth())}`,cols,rows,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(R.reduce((a,r)=>a+r.w.adv,0)),TK(sum(R,'net')),null]})}
+  <p class="note">${t.p_daysHint}</p></div>
+  ${S.payHist.length?`<div class="panel"><div class="panel-h"><h2>${t.p_hist}</h2></div>${table('payhist',t.p_hist,hcols,hrows,{foot:R=>[t.total,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(sum(R,'adv')),TK(sum(R,'net'))]})}</div>`:''}`;
 };
 
 V.expenses=()=>{
@@ -1176,9 +1253,14 @@ document.addEventListener('click',e=>{
   else if(a==='newdr'){S.drForm=true;commit();const n=document.getElementById('d-name');if(n){n.scrollIntoView({block:'center'});n.focus()}}
   else if(a==='cancelnewdr'){S.drForm=false;commit()}
   else if(a==='sel'){S.sel=+id;commit()}
+  else if(a==='selbh'){S.selBh=id;commit()}
   else if(a==='paysal'){const w=W();w.paid=true;commit(t.p_done(nm(w.name)))}
+  else if(a==='newmonth'){const cm=payMonth(),nx=nextMonth(cm);if(!confirm(t.p_newAsk(monthName(cm),monthName(nx))))return;
+    S.payHist.push({month:cm,rows:S.workers.map(w=>{const p=pay(w);return {id:w.id,name:w.name,role:w.role,dr:w.dr,days:w.days,gross:p.gross,bonus:p.bonus,adv:Math.min(w.adv,p.gross+p.bonus),net:p.net}})});
+    S.workers.forEach(w=>{const p=pay(w);w.adv=Math.max(0,w.adv-p.gross-p.bonus);w.bonus=0;w.days=w.type==='day'?0:null;w.paid=false});
+    S.payMonth=nx;commit(t.p_newDone(monthName(nx)))}
   else if(a==='payall'){S.workers.forEach(w=>w.paid=true);commit(t.p_allDone)}
-  else if(a==='bhpay'){const inp=document.getElementById('pay-'+id);const v=Math.max(0,+inp.value||0);if(!v)return;S.bhPaid[id]=(S.bhPaid[id]||0)+v;commit(t.h_done(bhName(id),TK(v)))}
+  else if(a==='bhpay'){const inp=document.getElementById('pay-'+id);const v=Math.max(0,+inp.value||0);if(!v)return;S.bhPays.push({id:'P'+Date.now(),date:iso(TODAY),bh:id,amt:v,note:''});commit(t.h_done(bhName(id),TK(v)))}
   else if(a==='ef'){S.ef=b.dataset.v;tbState('entries').page=1;commit()}
   else if(a==='sort'){const st=tbState(id),i=+b.dataset.i;if(st.sort===i)st.dir=-st.dir;else{st.sort=i;st.dir=1}st.page=1;commit()}
   else if(a==='pg'){tbState(id).page=Math.max(1,+b.dataset.p);commit()}
@@ -1212,6 +1294,8 @@ document.addEventListener('change',e=>{
   if(el.id==='e-bh'){const b=bhOf(el.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
   if(el.id==='f-filter'){S.ff=el.value;tbState('fuelledger').page=1;commit();return}
   if(el.id==='w-filter'){S.wf=el.value;tbState('workers').page=1;commit()}
+  if(el.classList.contains('advin')){const w=S.workers.find(x=>'adv-'+x.id===el.id);if(w){w.adv=Math.max(0,Math.round(+el.value||0));commit()}return}
+  if(el.classList.contains('bonusin')){const w=S.workers.find(x=>'bonus-'+x.id===el.id);if(w){w.bonus=Math.max(0,Math.round(+el.value||0));commit()}return}
   if(el.classList.contains('daysin')){const w=S.workers.find(x=>'days-'+x.id===el.id);if(w){w.days=Math.min(31,Math.max(0,Math.round(+el.value||0)));commit()}}
 });
 document.addEventListener('submit',e=>{
@@ -1251,6 +1335,10 @@ document.addEventListener('submit',e=>{
     const name=g('h-name').trim(); if(!name){document.getElementById('h-err').textContent=t.h_err;document.getElementById('h-name').focus();return}
     S.newBh.push({id:'H'+Date.now(),name,cap:+g('h-cap')||0,rate:+g('h-rate')||0});
     syncDr(); commit(t.h_added(name));
+  } else if(f.id==='bhpay-form'){
+    const amt=+g('bp-amt'),b=BULKS.find(x=>x.id===S.selBh)||BULKS[0]; if(!amt||!b){toast(t.x_err);return}
+    S.bhPays.push({id:'P'+Date.now(),date:g('bp-date')||iso(TODAY),bh:b.id,amt,note:g('bp-note').trim()});
+    commit(t.h_done(nm(b.name),TK(amt)));
   } else if(f.id==='adj-form'){
     const amt=+g('a-amt'); if(!amt){toast(t.pj_err);return}
     S.adj.push({id:'A'+Date.now(),date:g('a-date')||iso(TODAY),amt:amt*(+g('a-sign')),note:g('a-note').trim()||(+g('a-sign')>0?t.pj_signP:t.pj_signM)});
