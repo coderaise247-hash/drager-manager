@@ -458,12 +458,19 @@ Object.assign(T.en,{pj_pick:'Choose project',pj_all:'All projects',pj_none:'No p
  pj_info:'Project details',pj_errNT:'Enter a project name and total.',pj_added:n=>`${n} added`,pj_saved2:'Project details saved',
  pj_moved:(d,p)=>`${d}: now on ${p}`,pj_noDr:'No dredgers on this project yet.',pj_add:'Add a project'});
 T.en.nav.fuel='Fuel stock';T.en.sub.fuel='Fuel left in each dredger, how long it lasts, and any shortfall';
+T.bn.f_st.nodata='তেল লেখা নেই';T.en.f_st.nodata='No fuel recorded';
+Object.assign(T.bn,{al_fuelNo:n=>`${n}: ট্যাংকে কত তেল আছে লেখা নেই, তাই হিসাব শূন্যের নিচে যাচ্ছে। তেলের হিসাব পাতায় "অবশিষ্ট তেল মাপা" বা "ডিজেল গ্রহণ" লিখুন।`,fuelNo:'তেল লেখা নেই',
+ al_pay:(c,m)=>`${m}: ${c} জনের বেতন এখনো বাকি।`,al_repairToday:n=>`${n}: আজ থেকে মেরামতে।`,al_repairNo:n=>`${n}: মেরামতে আছে।`,
+ p_carry:a=>`পরের মাসে কাটবে ${a}`,p_carryNote:a=>`কারো অগ্রিম বেতনের চেয়ে বেশি হলে বাড়তি অংশ পরের মাসের বেতন থেকে কাটা হয়। এই মাসে মোট ${a} পরের মাসে যাবে।`});
+Object.assign(T.en,{al_fuelNo:n=>`${n}: the fuel in the tank was never recorded, so the stock runs below zero. On Fuel stock, record measured fuel or diesel received.`,fuelNo:'fuel not recorded',
+ al_pay:(c,m)=>`${m}: ${c} workers still to be paid.`,al_repairToday:n=>`${n}: under repair since today.`,al_repairNo:n=>`${n}: under repair.`,
+ p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`When an advance is larger than the pay, the rest is deducted next month. This month ${a} in total carries over.`});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
 function seed(lang,theme){
   return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:null,wf:'all',ef:'all',logs:[],workers:[],expenses:[],adj:[],projects:[],curPj:'all',
-    drSt:{},bhSt:{},tb:{},fuelIn:[],fuelOpen:{},fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
+    drSt:{},drSince:{},bhSt:{},tb:{},fuelIn:[],fuelOpen:{},fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
 }
 // v5 data had one project in S.proj and bulkhead payments as totals; move both into the project list
 function migrateProj(){
@@ -475,7 +482,7 @@ function migrateProj(){
     Object.entries(S.bhPaid||{}).forEach(([bh,amt])=>{if(amt)S.bhPays.push({id:'P0'+bh,date:iso(TODAY),bh,amt,note:'',pj:id})});}
   delete S.proj;delete S.bhPaid;
 }
-function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];migrateProj();DREDGERS=S.newDr;BULKS=S.newBh}
+function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.drSince=S.drSince||{};S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];migrateProj();DREDGERS=S.newDr;BULKS=S.newBh}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs)return j}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); S.theme=S.theme||'light'; syncDr();
@@ -531,9 +538,9 @@ function fuelStat(dr){
   const use7=sum(inLast(S.logs.filter(l=>l.dr===dr.id),7),'fuel')/7;
   const gap=inLast(rows,30).reduce((a,r)=>a+Math.min(0,r.gap),0);
   const last=[...rows].reverse().find(r=>r.rem!=null);
-  const days=use7?bal/use7:null;
-  const st=gap<=-50?'gap':(days!=null&&days<3&&!isRepair(dr))?'low':'ok';
-  return {dr,bal,tank:tankOf(dr),use7,days,gap,last:last?last.date:null,st};
+  const days=bal>=0&&use7?bal/use7:null;
+  const st=bal<0?'nodata':gap<=-50?'gap':(days!=null&&days<3&&!isRepair(dr))?'low':'ok';
+  return {dr,bal:Math.max(0,bal),raw:bal,tank:tankOf(dr),use7,days,gap,last:last?last.date:null,st};
 }
 function fuelBefore(drId,date){const {rows}=fuelLedger(drId);const r=rows.filter(x=>x.date<=date);return r.length?r[r.length-1].bal:(S.fuelOpen[drId]||0)}
 function effStats(dr){
@@ -569,20 +576,22 @@ function bhRows(n=30){
 function alerts(){
   const out=[];
   DREDGERS.forEach(dr=>{const s=effStats(dr);if(s.recent&&s.recent<s.base*.88)out.push(['bad',t.al_fuel(nm(dr.name),N(pct(s.base,s.recent)))])});
-  DREDGERS.filter(isRepair).forEach(dr=>out.push(['bad',t.al_repair(nm(dr.name),N(dr.repair||1))]));
+  DREDGERS.filter(isRepair).forEach(dr=>{const s=S.drSince[dr.id],d=s?daysAgo(s):null;
+    out.push(['bad',d==null?t.al_repairNo(nm(dr.name)):d<1?t.al_repairToday(nm(dr.name)):t.al_repair(nm(dr.name),N(d))])});
   DREDGERS.forEach(dr=>{const h=dr.svc-dr.eng;if(h<=100&&!isRepair(dr))out.push(['warn',t.al_svc(nm(dr.name),N(h))])});
   DREDGERS.forEach(dr=>{const f=fuelStat(dr);
+    if(f.st==='nodata')out.push(['warn',t.al_fuelNo(nm(dr.name))]);
     if(f.st==='low')out.push(['bad',t.al_fuelLow(nm(dr.name),N(f.bal),N(f.days,1))]);
     if(f.gap<=-50)out.push(['warn',t.al_fuelGap(nm(dr.name),N(-f.gap),TK(-f.gap*S.diesel))]);});
   const pend=LG().filter(l=>l.st==='pending').length; if(pend) out.push(['warn',t.al_pending(N(pend))]);
   pjScope().map(project).forEach(p=>{if(p.left>0&&p.pace)out.push(['info',`${p.p.name}: ${t.al_proj(N(p.left),N(p.days))}`])});
   const dues=bhRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
   if(dues[0]) out.push(['warn',t.al_bh(dues[0].name,TK(dues[0].due))]);
-  const unpaid=S.workers.filter(w=>!w.paid).length;
-  if(unpaid) out.push(['info',t.al_pay(N(unpaid))]);
+  const unpaid=S.workers.filter(w=>!w.paid&&pay(w).net>0).length;
+  if(unpaid) out.push(['info',t.al_pay(N(unpaid),monthName(payMonth()))]);
   return out;
 }
-function pay(w){const gross=w.type==='day'?w.rate*w.days:w.rate,bonus=+w.bonus||0;return {gross,bonus,net:Math.max(0,gross+bonus-w.adv)}}
+function pay(w){const gross=w.type==='day'?w.rate*w.days:w.rate,bonus=+w.bonus||0,adv=+w.adv||0,applied=Math.min(adv,gross+bonus);return {gross,bonus,applied,carry:adv-applied,net:gross+bonus-applied}}
 const monthKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
 const payMonth=()=>S.payMonth||monthKey(new Date(TODAY.getFullYear(),TODAY.getMonth()-1,15));
 const nextMonth=k=>monthKey(new Date(+k.slice(0,4),+k.slice(5,7),15));
@@ -757,7 +766,7 @@ V.dashboard=()=>{
   </div>
   <div class="grid g2">
     <div class="panel"><div class="panel-h"><h2>${t.fleet}</h2><a href="#dredgers" class="btn btn-sm">${t.nav.dredgers} →</a></div>
-      ${DREDGERS.length?(fleet.length?'':`<p class="note">${t.pj_noDr}</p>`):noDr()}<div class="fleet">${fleet.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(pjName(dr.pj))} · ${t.fuelLeft(N(fuelStat(dr).bal))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
+      ${DREDGERS.length?(fleet.length?'':`<p class="note">${t.pj_noDr}</p>`):noDr()}<div class="fleet">${fleet.map(dr=>{const l=td.find(x=>x.dr===dr.id);return `<div class="fleet-row"><div><b>${esc(nm(dr.name))} ${kindPill(dr.kind)}</b><small>${esc(pjName(dr.pj))} · ${fuelStat(dr).st==='nodata'?t.fuelNo:t.fuelLeft(N(fuelStat(dr).bal))}</small></div><span class="num">${l?N(l.vol)+' '+t.u_cft:'–'}</span>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>`}).join('')}</div></div>
     <div class="panel"><div class="panel-h"><h2>${t.ch_eff}</h2><small>${t.u_eff}</small></div>${chartEff()}<p class="note">${t.ch_effNote}</p></div>
   </div>`;
 };
@@ -854,7 +863,7 @@ V.dredgers=()=>{
     <div class="fld"><label for="d-eng">${t.d_eng}</label><input id="d-eng" type="number" min="0" value="0"></div>
     <div class="fld"><label for="d-svc">${t.d_svc}</label><input id="d-svc" type="number" min="0" value="250"></div>
     <div class="fld"><label for="d-tank">${t.d_tank}</label><input id="d-tank" type="number" min="0" value="1500"></div>
-    <div class="fld"><label for="d-fuel0">${t.d_fuel0}</label><input id="d-fuel0" type="number" min="0" value="0"></div>
+    <div class="fld"><label for="d-fuel0">${t.d_fuel0}</label><input id="d-fuel0" type="number" min="0" placeholder="${t.e_remPh}"></div>
     <div class="fld"><label for="d-status">${t.d_status}</label><select id="d-status">${Object.keys(STC.dr).map(k=>`<option value="${k}">${t.stl.dr[k]}</option>`).join('')}</select></div>
     <p class="note fld wide">${t.d_effHint}</p>
     <div class="f-actions"><button class="btn btn-pri" type="submit">${t.d_save}</button><button class="btn" type="button" data-act="cancelnewdr">${t.d_cancel}</button><span class="down" id="d-err" aria-live="polite"></span></div>
@@ -902,7 +911,7 @@ V.fuel=()=>{
   const stats=DREDGERS.map(fuelStat);
   const total=sum(stats,'bal'), use=sum(stats,'use7');
   const in30=inLast(S.fuelIn,30), gap=sum(stats,'gap');
-  const STF={ok:'ok',low:'bad',gap:'warn'};
+  const STF={ok:'ok',low:'bad',gap:'warn',nodata:'warn'};
   const meter=f=>{const p=Math.max(0,Math.min(100,f.bal/f.tank*100));return `<div class="fmeter"><div class="meter"><i class="${p<20?'bad':p<40?'warn':''}" style="width:${p}%"></i></div><span>${N(p)}%</span></div>`};
   const cols=[
     {l:t.dredger,v:f=>nm(f.dr.name),h:f=>`<b>${esc(nm(f.dr.name))}</b>`},
@@ -1042,7 +1051,8 @@ V.bulkheads=()=>{
     {l:t.h_rate,r:1,v:r=>r.rate,h:r=>TKr(r.rate)},
     {l:t.trips,r:1,v:r=>r.trips,h:r=>`<b>${N(r.trips)}</b>`},
     {l:t.h_qty,r:1,v:r=>r.qty},
-    {l:t.bill,r:1,v:r=>Math.round(r.bill),h:r=>`<b>${TK(r.bill)}</b>`},
+    {l:t.bill30,r:1,v:r=>Math.round(r.bill),h:r=>TK(r.bill)},
+    {l:t.hb_billAll,r:1,v:r=>Math.round(r.billAll),h:r=>`<b>${TK(r.billAll)}</b>`},
     {l:t.h_paid,r:1,v:r=>r.paid,h:r=>TK(r.paid)},
     {l:t.h_left,r:1,v:r=>Math.round(r.due),h:r=>TK(r.due)},
     {l:t.billStatus,v:r=>t.paidStatus[r.ps],h:r=>`<span class="pill s-${PS[r.ps]}">${t.paidStatus[r.ps]}</span>`}
@@ -1055,8 +1065,8 @@ V.bulkheads=()=>{
     <div class="panel kpi"><span class="lbl">${t.h_due}</span><span class="val num down">${TK(sum(rows,'due'))}</span></div>
   </div>
   ${bhDetail(rows)}
-  <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads} · ${t.r_days(N(30))}</h2><small>${t.h_formula}</small></div>
-  ${table('bulk',`${t.nav.bulkheads} · ${t.r_days(N(30))}`,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'paid')),TK(sum(R,'due')),null]})}</div>
+  <div class="panel"><div class="panel-h"><h2>${t.nav.bulkheads}</h2><small>${t.h_formula}</small></div>
+  ${table('bulk',t.nav.bulkheads,cols,rows,{foot:R=>[t.total,null,null,null,N(sum(R,'trips')),N(sum(R,'qty')),TK(sum(R,'bill')),TK(sum(R,'billAll')),TK(sum(R,'paid')),TK(sum(R,'due')),null]})}</div>
   <div class="grid g-wide">
     <div class="panel"><h2>${t.h_daily}</h2>
       <div class="tablewrap"><table class="data trips"><thead><tr><th>${t.bh}</th>${days.map(d=>`<th class="r">${new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric'})}</th>`).join('')}</tr></thead><tbody>
@@ -1171,7 +1181,7 @@ V.payroll=()=>{
     {l:t.p_gross,r:1,v:r=>r.gross,h:r=>TK(r.gross)},
     {l:t.p_bonus,r:1,v:r=>r.bonus,h:r=>r.w.paid?(r.bonus?'+'+TK(r.bonus):'–'):`<input class="bonusin" id="bonus-${r.w.id}" type="number" min="0" step="100" value="${r.bonus||''}" placeholder="0" aria-label="${t.p_bonus}: ${esc(nm(r.w.name))}">`},
     {l:t.p_adv,r:1,v:r=>r.w.adv,h:r=>r.w.paid?(r.w.adv?'−'+TK(r.w.adv):'–'):`<input class="advin" id="adv-${r.w.id}" type="number" min="0" step="100" value="${r.w.adv||''}" placeholder="0" aria-label="${t.p_adv}: ${esc(nm(r.w.name))}">`},
-    {l:t.p_net,r:1,v:r=>r.net,h:r=>`<b>${TK(r.net)}</b>`},
+    {l:t.p_net,r:1,v:r=>r.net,h:r=>`<b>${TK(r.net)}</b>${r.carry?`<br><small class="down">${t.p_carry(TK(r.carry))}</small>`:''}`},
     {l:t.status,v:r=>r.w.paid?t.p_paid:t.p_due,h:r=>r.w.paid?`<span class="pill s-ok">${t.p_paid}</span>`:`<button type="button" class="btn btn-sm" data-act="paysal" data-id="${r.w.id}">${t.p_pay}</button>`}
   ];
   const hrows=S.payHist.flatMap(m=>m.rows.map(r=>({...r,month:m.month}))).sort((a,b)=>b.month.localeCompare(a.month));
@@ -1192,7 +1202,8 @@ V.payroll=()=>{
     <div class="panel kpi"><span class="lbl">${t.p_due}</span><span class="val num ${tot-pd>0?'down':''}">${TK(tot-pd)}</span></div>
   </div>
   <div class="panel"><div class="panel-h"><h2>${monthName(payMonth())}</h2>${tot-pd>0?`<button type="button" class="btn btn-pri" data-act="payall">${t.p_payAll}</button>`:`<span class="inline"><span class="pill s-ok">${t.p_allDone}</span><button type="button" class="btn btn-pri" data-act="newmonth">${t.p_newMonth}</button></span>`}</div>
-  ${table('payroll',`${t.nav.payroll} · ${monthName(payMonth())}`,cols,rows,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(R.reduce((a,r)=>a+r.w.adv,0)),TK(sum(R,'net')),null]})}
+  ${table('payroll',`${t.nav.payroll} · ${monthName(payMonth())}`,cols,rows,{foot:R=>[t.total,null,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(sum(R,'applied')),TK(sum(R,'net')),null]})}
+  ${sum(rows,'carry')?`<p class="note down">${t.p_carryNote(TK(sum(rows,'carry')))}</p>`:''}
   <p class="note">${t.p_daysHint}</p></div>
   ${S.payHist.length?`<div class="panel"><div class="panel-h"><h2>${t.p_hist}</h2></div>${table('payhist',t.p_hist,hcols,hrows,{foot:R=>[t.total,null,null,null,TK(sum(R,'gross')),'+'+TK(sum(R,'bonus')),'−'+TK(sum(R,'adv')),TK(sum(R,'net'))]})}</div>`:''}`;
 };
@@ -1359,7 +1370,7 @@ document.addEventListener('change',e=>{
   if(el.id==='pj-pick'){S.curPj=el.value;Object.values(S.tb).forEach(x=>x.page=1);commit();return}
   if(el.dataset&&el.dataset.st){
     const kind=el.dataset.st,id=el.dataset.id,v=el.value;let name='';
-    if(kind==='dr'){S.drSt[id]=v;name=nm(drOf(id).name)}
+    if(kind==='dr'){if(v==='repair'&&S.drSt[id]!=='repair')S.drSince[id]=iso(TODAY);if(v!=='repair')delete S.drSince[id];S.drSt[id]=v;name=nm(drOf(id).name)}
     else if(kind==='bh'){S.bhSt[id]=v;name=bhName(id)}
     else if(kind==='en'){const l=S.logs.find(x=>x.id===id);l.st=v;name=`${drName(l.dr)} · ${dt(l.date)}`}
     else if(kind==='ts'){const w=S.workers.find(x=>x.id===id);w.ts=v;name=nm(w.name)}
@@ -1395,7 +1406,7 @@ document.addEventListener('submit',e=>{
     const id=Math.max(0,...DREDGERS.map(d=>d.id))+1, eng=+g('d-eng')||0;
     S.fuelOpen[id]=+g('d-fuel0')||0;
     S.newDr.push({id,pj:g('d-pj'),tank:+g('d-tank')||1500,kind:g('d-kind'),name,loc:g('d-loc').trim()||'–',pipe:+g('d-pipe')||12,cap:+g('d-cap')||1000,eff:+g('d-eff')||100,rate:+g('d-rate')||0,eng,svc:eng+(+g('d-svc')||250)});
-    S.drSt[id]=g('d-status');
+    S.drSt[id]=g('d-status');if(g('d-status')==='repair')S.drSince[id]=iso(TODAY);
     syncDr(); S.sel=id; S.drForm=false;
     commit(t.d_added(name));
   } else if(f.id==='fuelin-form'){
