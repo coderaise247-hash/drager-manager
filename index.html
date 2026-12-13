@@ -272,6 +272,22 @@ svg.hovering .bar.hot{opacity:1}
 .fmeter .meter{flex:1;height:8px}
 .fmeter .meter i.bad{background:var(--bad)}
 .fmeter span{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.gsearch{position:relative;z-index:15}
+.gs-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.gs-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px var(--river-soft)}
+.gs-box svg{width:18px;height:18px;color:var(--muted);flex:none}
+.gs-box input{flex:1;min-width:0;border:0;background:transparent;font-size:1rem;outline:none}
+.gs-box kbd{font:inherit;font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.gs-res{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;max-height:min(420px,60vh);overflow:auto}
+.gs-grp{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+.gs-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.gs-item:hover,.gs-item.on{background:var(--sunk)}
+.gs-item .pill{flex:none}
+.gs-txt{display:flex;flex-direction:column;min-width:0}
+.gs-txt small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-empty,.gs-foot{padding:10px;color:var(--muted);font-size:.85rem}
+.gs-foot{border-top:1px solid var(--line);margin-top:4px;font-size:.75rem}
+@media (max-width:860px){.gs-box kbd{display:none}}
 #print-area{display:none}
 @media print{
   body.printing .app,body.printing .toast,body.printing::before{display:none!important}
@@ -465,6 +481,8 @@ Object.assign(T.bn,{al_fuelNo:n=>`${n}: ট্যাংকে কত তেল �
 Object.assign(T.en,{al_fuelNo:n=>`${n}: the fuel in the tank was never recorded, so the stock runs below zero. On Fuel stock, record measured fuel or diesel received.`,fuelNo:'fuel not recorded',
  al_pay:(c,m)=>`${m}: ${c} workers still to be paid.`,al_repairToday:n=>`${n}: under repair since today.`,al_repairNo:n=>`${n}: under repair.`,
  p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`When an advance is larger than the pay, the rest is deducted next month. This month ${a} in total carries over.`});
+Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার বা বলগেট খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট'},gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
+Object.assign(T.en,{gs_ph:'Search projects, dredgers or bulkheads…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead'},gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
@@ -748,11 +766,59 @@ const noDr=()=>`<p class="note">${t.noDr} <a href="#dredgers">${t.d_addShort} �
 const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`).join('');
 
 const V={};
+// global search over projects, dredgers and bulkheads
+let GS=[], gsOn=-1;
+function gsResults(q){
+  q=q.trim().toLowerCase(); if(!q) return [];
+  const hit=(...xs)=>xs.some(x=>String(x||'').toLowerCase().includes(q));
+  const due={};bhRows().forEach(r=>due[r.id]=r.due);
+  const pj=S.projects.filter(p=>hit(p.name,p.loc,p.client,p.note)).map(p=>{const r=project(p);return {type:'pj',id:p.id,name:p.name,meta:[p.loc,p.client,t.pj_st[p.st],t.gs_left(N(r.left))].filter(Boolean).join(' · ')}});
+  const dr=DREDGERS.filter(d=>hit(nm(d.name),nm(d.loc),t.kind[d.kind],t.kindShort[d.kind],pjName(d.pj))).map(d=>({type:'dr',id:d.id,name:nm(d.name),meta:[t.kind[d.kind],pjName(d.pj),t.stl.dr[drStatus(d)]].join(' · ')}));
+  const bh=BULKS.filter(b=>hit(nm(b.name))).map(b=>({type:'bh',id:b.id,name:nm(b.name),meta:[t.gs_cap(N(b.cap)),t.stl.bh[bhStatus(b)],due[b.id]?t.gs_due(TK(due[b.id])):''].filter(Boolean).join(' · ')}));
+  return [...pj.slice(0,6),...dr.slice(0,6),...bh.slice(0,6)];
+}
+function gsRender(){
+  const box=document.getElementById('gs-res'),inp=document.getElementById('gs-q'); if(!box||!inp) return;
+  const q=inp.value.trim(); GS=gsResults(q); if(gsOn>=GS.length) gsOn=GS.length-1;
+  if(!q){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  box.hidden=false;inp.setAttribute('aria-expanded','true');
+  let last='';
+  box.innerHTML=GS.length?GS.map((r,i)=>{const h=r.type!==last?`<div class="gs-grp">${t.gs_type[r.type]}</div>`:'';last=r.type;
+    return `${h}<button type="button" class="gs-item${i===gsOn?' on':''}" role="option" id="gs-o${i}" aria-selected="${i===gsOn}" data-act="gs" data-i="${i}"><span class="pill s-mute">${t.gs_type[r.type]}</span><span class="gs-txt"><b>${esc(r.name)}</b><small>${esc(r.meta)}</small></span></button>`}).join('')+`<div class="gs-foot">${t.gs_hint}</div>`
+    :`<div class="gs-empty">${esc(t.gs_none(q))}</div>`;
+  if(gsOn>=0) inp.setAttribute('aria-activedescendant','gs-o'+gsOn); else inp.removeAttribute('aria-activedescendant');
+}
+function gsOpen(i){
+  const r=GS[i]; if(!r) return;
+  if(r.type==='pj'){S.curPj=r.id;Object.values(S.tb).forEach(x=>x.page=1)}
+  else if(r.type==='dr'){S.sel=r.id}
+  else {S.selBh=r.id}
+  GS=[];gsOn=-1;save();
+  const to={pj:'project',dr:'dredgers',bh:'bulkheads'}[r.type];
+  if(location.hash.slice(1)===to) render(); else location.hash=to;
+  window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='gs-q'){
+    if(e.key==='ArrowDown'){e.preventDefault();gsOn=Math.min(GS.length-1,gsOn+1);gsRender()}
+    else if(e.key==='ArrowUp'){e.preventDefault();gsOn=Math.max(0,gsOn-1);gsRender()}
+    else if(e.key==='Enter'){e.preventDefault();gsOpen(gsOn>=0?gsOn:0)}
+    else if(e.key==='Escape'){e.target.value='';gsOn=-1;gsRender()}
+    return;
+  }
+  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const i=document.getElementById('gs-q');if(i){e.preventDefault();i.focus()}}
+});
+document.addEventListener('click',e=>{const box=document.getElementById('gs-res');if(box&&!box.hidden&&!e.target.closest('.gsearch'))box.hidden=true});
+
 V.dashboard=()=>{
   const td=logsOn(0),yd=logsOn(1);
   const ld=td.filter(isLoadLog), ul=td.filter(l=>!isLoadLog(l));
   const p=projectSum(), al=alerts(), fleet=S.curPj==='all'?DREDGERS:DREDGERS.filter(d=>d.pj===S.curPj);
   return head('dashboard')+`
+  <div class="gsearch">
+    <label class="gs-box" for="gs-q">${ICO.search}<input id="gs-q" type="search" autocomplete="off" placeholder="${t.gs_ph}" aria-label="${t.gs_label}" role="combobox" aria-expanded="false" aria-controls="gs-res" aria-autocomplete="list"><kbd>/</kbd></label>
+    <div class="gs-res" id="gs-res" role="listbox" hidden></div>
+  </div>
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.k_load}</span><span class="val num">${N(sum(ld,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ld,'trips')))}${delta(sum(ld,'vol'),sum(yd.filter(isLoadLog),'vol'))}</span></div>
     <div class="panel kpi"><span class="lbl">${t.k_unload}</span><span class="val num">${N(sum(ul,'vol'))}<small>${t.u_cft}</small></span><span class="sub">${t.tripsToday(N(sum(ul,'trips')))}${delta(sum(ul,'vol'),sum(yd.filter(l=>!isLoadLog(l)),'vol'))}</span></div>
@@ -1327,6 +1393,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
   const a=b.dataset.act, id=b.dataset.id;
   const W=()=>S.workers.find(w=>w.id===id);
+  if(a==='gs'){gsOpen(+b.dataset.i);return}
   if(a==='drawer'){setDrawer(!document.body.classList.contains('drawer-open'));return}
   if(a==='drawer-close'){setDrawer(false);return}
   if(a==='series'){S.chartHide=S.chartHide||{};const k=b.dataset.k,o=k==='ld'?'ul':'ld';if(!S.chartHide[k]&&S.chartHide[o])S.chartHide[o]=false;S.chartHide[k]=!S.chartHide[k];commit();return}
@@ -1353,6 +1420,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const id=e.target.id;
+  if(id==='gs-q'){gsOn=-1;gsRender();return}
   if(e.target.dataset&&e.target.dataset.tq){const st=tbState(e.target.dataset.tq);st.q=e.target.value;st.page=1;save();render();keepFocus(id);return}
   if(e.target.closest('#fuelin-form')||e.target.closest('#fuelchk-form')){fuelChecks();return}
   if(e.target.closest('#entry-form')){
