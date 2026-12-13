@@ -290,9 +290,14 @@ svg.hovering .bar.hot{opacity:1}
 @media (max-width:860px){.gs-box kbd{display:none}}
 .tbl table.data tbody tr.selrow td{background:var(--river-soft);box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--ink) 6%,transparent)}
 .tbl table.data tbody tr.selrow td:first-child{box-shadow:inset 3px 0 0 var(--ink),inset 0 0 0 9999px color-mix(in srgb,var(--ink) 6%,transparent)}
+.st-ctl .st-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.st-ctl .st-row .lbl{color:var(--muted);font-size:.85rem}
+.st-ctl select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;width:100%}
+.st-cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.btn svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #print-area{display:none}
 @media print{
-  body.printing .app,body.printing .toast,body.printing::before{display:none!important}
+  body.printing .app,body.printing .toast,body.printing .mtop,body.printing .scrim,body.printing::before{display:none!important}
   body.printing{background:#fff!important;color:#000!important}
   body.printing #print-area{display:block}
   #print-area h1{font-size:15pt;margin:0 0 2mm}
@@ -302,6 +307,22 @@ svg.hovering .bar.hot{opacity:1}
   #print-area th,#print-area td{border:1px solid #999;padding:3px 6px;text-align:left}
   #print-area .r{text-align:right}
   @page{size:A4 landscape;margin:12mm}
+  #print-area.stmt{page:stmt;font-size:9pt;color:#000}
+  #print-area.stmt .st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:2px solid #000;padding-bottom:3mm;margin-bottom:4mm}
+  #print-area.stmt .st-head h1{font-size:16pt;margin:0 0 1mm}
+  #print-area.stmt .st-head .r{text-align:right}
+  #print-area.stmt .st-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin-bottom:4mm}
+  #print-area.stmt .st-sum div{border:1px solid #999;padding:2mm 3mm;break-inside:avoid}
+  #print-area.stmt .st-sum span{display:block;font-size:7.5pt;color:#555}
+  #print-area.stmt .st-sum b{display:block;font-size:11.5pt}
+  #print-area.stmt .st-sum small{display:block;font-size:7pt;color:#555}
+  #print-area.stmt h2{font-size:10.5pt;margin:5mm 0 2mm}
+  #print-area.stmt table{font-size:8pt}
+  #print-area.stmt th,#print-area.stmt td{padding:2px 4px}
+  #print-area.stmt tr{break-inside:avoid}
+  #print-area.stmt tfoot td{font-weight:700;background:#f2f2f2}
+  #print-area.stmt .st-note{margin-top:4mm;font-size:7.5pt;color:#444}
+  @page stmt{size:A4 portrait;margin:12mm}
 }
 </style>
 
@@ -487,6 +508,24 @@ Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার, ব�
 Object.assign(T.en,{gs_ph:'Search projects, dredgers, bulkheads, workers or entries…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead',wk:'Worker',en:'Entry'},gs_trips:n=>`${n} trips`,gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
 Object.assign(T.bn,{f_afterNo:(a,c)=>`ট্যাংকে আগে কত তেল ছিল লেখা নেই। গ্রহণের পর হিসাবে হবে ${a} লি. · দাম ${c}। ঠিক সংখ্যার জন্য ট্যাংক মেপে "অবশিষ্ট তেল মাপা"-তে লিখুন।`,f_expNo:'এই ড্রেজারে আগে কত তেল ছিল লেখা নেই। এখন ট্যাংক মেপে যা পাবেন লিখুন, সেখান থেকে হিসাব শুরু হবে।',f_setNow:n=>`এখন থেকে ট্যাংকে ${n} লি. ধরে হিসাব চলবে।`});
 Object.assign(T.en,{f_afterNo:(a,c)=>`The fuel already in the tank was never recorded. After receiving, the books will show ${a} L · cost ${c}. Measure the tank and record it for an exact figure.`,f_expNo:'The fuel in this tank was never recorded. Measure it now and enter the amount; the books start from there.',f_setNow:n=>`From now on the books will count ${n} L in the tank.`});
+T.bn.nav.statement='হিসাব বিবরণী';T.bn.sub.statement='যেকোনো সময়ের ড্রেজার, বলগেট আর প্রজেক্টের টাকার হিসাব, A4 PDF ডাউনলোড';
+T.en.nav.statement='Statements';T.en.sub.statement='Money for dredgers, bulkheads and projects over any period, as an A4 PDF';
+Object.assign(T.bn,{st_period:'সময়',st_p:{today:'আজ','2d':'২ দিন',week:'৭ দিন',month:'এই মাস',year:'এই বছর',custom:'নিজে বাছুন'},st_from:'শুরুর তারিখ',st_to:'শেষ তারিখ',
+ st_scope:'কীসের হিসাব',st_sc:{all:'ড্রেজার + বলগেট (সব একসাথে)',drs:'শুধু ড্রেজার (সব)',bhs:'শুধু বলগেট (সব)'},st_oneDr:'একটা ড্রেজার',st_oneBh:'একটা বলগেট',
+ st_pdf:'A4 PDF ডাউনলোড',st_pdfHint:'প্রিন্ট উইন্ডো খুললে "Save as PDF" বাছুন',st_title:'হিসাব বিবরণী',st_pj:'প্রজেক্ট',st_daily:'দিন অনুযায়ী হিসাব',st_monthly:'মাস অনুযায়ী হিসাব',
+ st_byDr:'ড্রেজার অনুযায়ী',st_byBh:'বলগেট অনুযায়ী',st_byPj:'প্রজেক্ট অনুযায়ী',st_ld:'লোড',st_ul:'আনলোড',st_qty:'পরিমাণ',st_trips:'ট্রিপ',st_fuelL:'তেল (লি.)',st_fuelTk:'তেল খরচ',
+ st_drBill:'ড্রেজারের বিল',st_bhBill:'বলগেটের বিল',st_exp:'অন্যান্য খরচ',st_pay:'পরিশোধ',st_net:'নিট',st_netNoSal:'নিট (বেতন বাদে)',st_diesel:'ডিজেল কেনা',st_salary:'বেতন (মাস শেষ করা)',
+ st_due:'মোট বাকি (শুরু থেকে)',st_left:'প্রজেক্টে বাকি',st_bill:'বিল',st_income:'মোট বিল',st_cost:'মোট খরচ',st_go:'স্টেটমেন্ট / PDF',st_empty:'এই সময়ে কোনো হিসাব নেই।',
+ st_note:r=>`নিট = বিল − তেল খরচ (খরচ হওয়া লিটার × ডিজেলের দর ${r}) − অন্যান্য খরচ − বেতন। দিনের সারিতে বেতন ধরা হয় না; বেতন আসে "নতুন মাস শুরু" করা মাসগুলো থেকে: যে মাস পুরোটা এই সময়ের মধ্যে পড়ে, শুধু "সব প্রজেক্ট" বাছলে। ডিজেলের দর লাভ-ক্ষতি পাতায় বদলানো যায়।`,
+ st_noteBh:'বিল = আনলোড ট্রিপ × প্রতি ট্রিপের স্কয়ার ফিট × দর। পরিশোধ এই সময়ের; বাকি শুরু থেকে সব মিলিয়ে।'});
+Object.assign(T.en,{st_period:'Period',st_p:{today:'Today','2d':'2 days',week:'7 days',month:'This month',year:'This year',custom:'Pick dates'},st_from:'From',st_to:'To',
+ st_scope:'Statement for',st_sc:{all:'Dredgers + bulkheads (all)',drs:'Dredgers only (all)',bhs:'Bulkheads only (all)'},st_oneDr:'One dredger',st_oneBh:'One bulkhead',
+ st_pdf:'Download A4 PDF',st_pdfHint:'When the print window opens, choose "Save as PDF"',st_title:'Statement',st_pj:'Project',st_daily:'By day',st_monthly:'By month',
+ st_byDr:'By dredger',st_byBh:'By bulkhead',st_byPj:'By project',st_ld:'Loaded',st_ul:'Unloaded',st_qty:'Quantity',st_trips:'Trips',st_fuelL:'Fuel (L)',st_fuelTk:'Fuel cost',
+ st_drBill:'Dredger bill',st_bhBill:'Bulkhead bill',st_exp:'Other costs',st_pay:'Paid',st_net:'Net',st_netNoSal:'Net (before salaries)',st_diesel:'Diesel bought',st_salary:'Salaries (closed months)',
+ st_due:'Total unpaid (all time)',st_left:'Left in project',st_bill:'Bill',st_income:'Total bills',st_cost:'Total cost',st_go:'Statement / PDF',st_empty:'Nothing recorded in this period.',
+ st_note:r=>`Net = bills − fuel cost (liters used × diesel rate ${r}) − other costs − salaries. Day rows leave salaries out; salaries come from months closed with "Start new month" that start inside the period, only when all projects are selected. Change the diesel rate on Profit & loss.`,
+ st_noteBh:'Bill = unload trips × cft per trip × rate. Paid is within the period; unpaid is all time.'});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
@@ -892,7 +931,7 @@ V.project=()=>{
   ];
   const meta=[sel.loc,sel.client].filter(Boolean).map(esc).join(' · ');
   return head('project')+`
-  <div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${sel.st==='done'?'mute':'ok'}">${t.pj_st[sel.st]}</span></h2><small>${meta}</small></div>
+  <div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${sel.st==='done'?'mute':'ok'}">${t.pj_st[sel.st]}</span></h2><span class="inline"><small>${meta}</small><button type="button" class="btn btn-sm" data-act="stgo" data-v="all">${ICO.pdf}${t.st_go}</button></span></div>
   <div class="grid g4">
     <div class="panel kpi"><span class="lbl">${t.pj_total}</span><span class="val num">${N(sel.total)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_start}: ${dt(start)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.pj_done}</span><span class="val num">${N(p.delivered-p.adj)}<small>${t.u_cft}</small></span><span class="sub">${t.pj_perDay(N(p.pace))}</span></div>
@@ -961,7 +1000,7 @@ V.dredgers=()=>{
   ];
   return top+`
   <div class="panel">
-    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</div>
+    <div class="panel-h"><h2>${esc(nm(dr.name))} ${kindPill(dr.kind)}</h2><span class="inline"><button type="button" class="btn btn-sm" data-act="stgo" data-v="dr:${dr.id}">${ICO.pdf}${t.st_go}</button>${statusSel('dr',dr.id,drStatus(dr),nm(dr.name))}</span></div>
     <div class="kv">
       <div><span>${t.pj_cur}</span><select class="pj-pick" data-drpj="${dr.id}" aria-label="${t.pj_cur}">${opt([['',t.pj_none],...pjOpts()],dr.pj||'')}</select></div>
       <div><span>${t.loc}</span><b>${esc(nm(dr.loc))}</b></div>
@@ -1089,7 +1128,7 @@ function bhDetail(rows){
     <span class="num">${t.today}: <b>${N(todayTrips(x.id))}</b> ${t.hb_tripsShort}</span>
     <span class="meta">${t.h_left}: <b class="${x.due>0?'down':''}">${TK(x.due)}</b></span></button>`).join('')}</div>
   <div class="panel">
-    <div class="panel-h"><h2>${esc(name)}</h2>${statusSel('bh',b.id,r.st,name)}</div>
+    <div class="panel-h"><h2>${esc(name)}</h2><span class="inline"><button type="button" class="btn btn-sm" data-act="stgo" data-v="bh:${esc(b.id)}">${ICO.pdf}${t.st_go}</button>${statusSel('bh',b.id,r.st,name)}</span></div>
     <div class="kv">
       <div><span>${t.h_cap}</span><b>${N(b.cap)} ${t.u_cft}</b></div>
       <div><span>${t.billRate}</span><b>${TKr(b.rate)}${t.perCft}</b></div>
@@ -1360,6 +1399,123 @@ V.reports=()=>{
   <p class="note">${t.r_note}</p></div>`;
 };
 
+/* ---------- statements: any period, dredgers / bulkheads / both, A4 PDF ---------- */
+const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
+function stRange(){
+  const p=S.stP||'month',td=iso(TODAY);
+  if(p==='today')return [td,td];
+  if(p==='2d')return [iso(dOff(1)),td];
+  if(p==='week')return [iso(dOff(6)),td];
+  if(p==='month')return [iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),1,12)),td];
+  if(p==='year')return [iso(new Date(TODAY.getFullYear(),0,1,12)),td];
+  const f=S.stFrom||iso(dOff(29)),to=S.stTo||td;return f<=to?[f,to]:[to,f];
+}
+function stScopeName(sc){const [k,id]=sc.split(':');return k==='dr'?nm((drOf(id)||{name:'–'}).name):k==='bh'?bhName(id):t.st_sc[k]}
+function stData(){
+  const R=stRange(),inR=d=>d>=R[0]&&d<=R[1];
+  let sc=S.stScope||'all'; const [k0,sid]=sc.split(':');
+  if((k0==='dr'&&!drOf(sid))||(k0==='bh'&&!bhOf(sid))){sc='all'}
+  const [kind]=sc.split(':'), isDr=kind==='drs'||kind==='dr', isBh=kind==='bhs'||kind==='bh', both=kind==='all';
+  let L=LG().filter(l=>inR(l.date)); if(kind==='dr')L=L.filter(l=>String(l.dr)===sid);
+  const bhs=kind==='bh'?BULKS.filter(b=>b.id===sid):BULKS;
+  const bhPart=l=>isLoadLog(l)?[]:Object.entries(l.bhs||{}).map(([id,n])=>({b:bhs.find(x=>x.id===id),n})).filter(x=>x.b);
+  let X=isBh?[]:S.expenses.filter(inPj).filter(e=>inR(e.date)); if(kind==='dr')X=X.filter(e=>String(e.dr)===sid);
+  let P=isDr?[]:S.bhPays.filter(inPj).filter(p=>inR(p.date)); if(kind==='bh')P=P.filter(p=>p.bh===sid);
+  const F=isBh?[]:S.fuelIn.filter(f=>inR(f.date)&&(kind!=='dr'||String(f.dr)===sid)&&(S.curPj==='all'||(drOf(f.dr)||{}).pj===S.curPj));
+  const salary=both&&S.curPj==='all'?S.payHist.filter(m=>m.month+'-01'>=R[0]&&m.month+'-01'<=R[1]).reduce((a,m)=>a+sum(m.rows,'gross')+sum(m.rows,'bonus'),0):0;
+  const span=Math.round((new Date(R[1]+'T12:00:00')-new Date(R[0]+'T12:00:00'))/DAY)+1, monthly=span>62, key=d=>monthly?d.slice(0,7):d;
+  const rows={}, row=k=>rows[k]||(rows[k]={k,ld:0,ul:0,trips:0,bhTrips:0,qtyBh:0,fuel:0,drBill:0,bhBill:0,exp:0,pay:0,diesel:0});
+  if(!monthly)for(let i=0;i<span;i++)row(iso(new Date(new Date(R[0]+'T12:00:00').getTime()+i*DAY)));
+  L.forEach(l=>{const r=row(key(l.date));if(isLoadLog(l))r.ld+=l.vol;else r.ul+=l.vol;r.trips+=l.trips;r.fuel+=l.fuel;r.drBill+=billOf(l);
+    bhPart(l).forEach(x=>{r.bhTrips+=x.n;r.qtyBh+=x.n*x.b.cap;r.bhBill+=x.n*x.b.cap*x.b.rate})});
+  X.forEach(e=>row(key(e.date)).exp+=e.amt); P.forEach(q=>row(key(q.date)).pay+=q.amt); F.forEach(f=>row(key(f.date)).diesel+=f.liters*f.rate);
+  const list=Object.values(rows).sort((a,b)=>b.k.localeCompare(a.k));
+  list.forEach(r=>{r.fuelTk=isBh?0:r.fuel*S.diesel;r.bill=isBh?r.bhBill:isDr?r.drBill:r.drBill+r.bhBill;r.net=r.bill-r.fuelTk-r.exp});
+  const tot=k=>sum(list,k);
+  const drRows=isBh?[]:DREDGERS.filter(d=>(kind!=='dr'||String(d.id)===sid)&&(S.curPj==='all'||d.pj===S.curPj||L.some(l=>l.dr===d.id))).map(d=>{const l=L.filter(x=>x.dr===d.id),fuel=sum(l,'fuel'),bill=l.reduce((a,x)=>a+billOf(x),0),exp=sum(X.filter(e=>e.dr===d.id),'amt');
+    return {d,name:nm(d.name),kind:d.kind,qty:sum(l,'vol'),trips:sum(l,'trips'),fuel,fuelTk:fuel*S.diesel,bill,exp,net:bill-fuel*S.diesel-exp}});
+  const due={};bhRows().forEach(r=>due[r.id]=r.due);
+  const bhRowsSt=isDr?[]:bhs.map(b=>{let tr=0;L.forEach(l=>{if(!isLoadLog(l))tr+=(l.bhs||{})[b.id]||0});return {b,name:nm(b.name),trips:tr,qty:tr*b.cap,bill:tr*b.cap*b.rate,pay:sum(P.filter(q=>q.bh===b.id),'amt'),due:due[b.id]||0}});
+  const pjRows=both&&S.curPj==='all'?S.projects.map(pj=>{const l=L.filter(x=>x.pj===pj.id),fuelTk=sum(l,'fuel')*S.diesel,bill=l.reduce((a,x)=>a+billOf(x)+bhPart(x).reduce((s,y)=>s+y.n*y.b.cap*y.b.rate,0),0),exp=sum(X.filter(e=>e.pj===pj.id),'amt');
+    return {name:pj.name,ul:sum(l.filter(x=>!isLoadLog(x)),'vol'),bill,fuelTk,exp,net:bill-fuelTk-exp,left:project(pj).left}}):[];
+  const sum0={bill:tot('bill'),drBill:tot('drBill'),bhBill:tot('bhBill'),fuel:tot('fuel'),fuelTk:tot('fuelTk'),exp:tot('exp'),pay:tot('pay'),diesel:tot('diesel'),salary,ld:tot('ld'),ul:tot('ul'),trips:tot('trips'),bhTrips:tot('bhTrips'),qtyBh:tot('qtyBh')};
+  sum0.cost=sum0.fuelTk+sum0.exp+salary; sum0.net=sum0.bill-sum0.cost; sum0.due=sum(bhRowsSt,'due');
+  return {R,sc,kind,isDr,isBh,both,monthly,list,drRows,bhRowsSt,pjRows,sum:sum0,empty:!L.length&&!X.length&&!P.length&&!F.length};
+}
+// columns shared by the page tables and the PDF
+function stCols(D){
+  const lbl=r=>D.monthly?monthName(r.k):dt(r.k), M=v=>v?TK(v):'–', Q=v=>v?N(v):'–';
+  const day=[{l:D.monthly?t.p_monthCol:t.date,v:r=>r.k,h:lbl,t:lbl}];
+  if(D.isBh) return day.concat([
+    {l:t.st_trips,r:1,v:r=>r.bhTrips,t:r=>Q(r.bhTrips)},{l:`${t.st_qty} (${t.u_cft})`,r:1,v:r=>r.qtyBh,t:r=>Q(r.qtyBh)},
+    {l:t.st_bill,r:1,v:r=>Math.round(r.bhBill),t:r=>M(r.bhBill)},{l:t.st_pay,r:1,v:r=>r.pay,t:r=>M(r.pay)}]);
+  const c=day.concat([{l:`${t.st_ld} (${t.u_cft})`,r:1,v:r=>r.ld,t:r=>Q(r.ld)},{l:`${t.st_ul} (${t.u_cft})`,r:1,v:r=>r.ul,t:r=>Q(r.ul)},
+    {l:t.st_fuelL,r:1,v:r=>r.fuel,t:r=>Q(r.fuel)},{l:t.st_fuelTk,r:1,v:r=>Math.round(r.fuelTk),t:r=>M(r.fuelTk)},{l:t.st_drBill,r:1,v:r=>Math.round(r.drBill),t:r=>M(r.drBill)}]);
+  if(D.both)c.push({l:t.st_bhBill,r:1,v:r=>Math.round(r.bhBill),t:r=>M(r.bhBill)});
+  c.push({l:t.st_exp,r:1,v:r=>r.exp,t:r=>M(r.exp)},{l:t.st_netNoSal,r:1,v:r=>Math.round(r.net),t:r=>(r.net<0?'−':'')+M(Math.abs(r.net))});
+  return c;
+}
+function stFoot(D,cols){const S0=D.sum,m=v=>TK(v),map={[t.st_trips]:N(S0.bhTrips),[`${t.st_qty} (${t.u_cft})`]:N(S0.qtyBh),[t.st_bill]:m(S0.bhBill),[t.st_pay]:m(S0.pay),[`${t.st_ld} (${t.u_cft})`]:N(S0.ld),[`${t.st_ul} (${t.u_cft})`]:N(S0.ul),
+  [t.st_fuelL]:N(S0.fuel),[t.st_fuelTk]:m(S0.fuelTk),[t.st_drBill]:m(S0.drBill),[t.st_bhBill]:m(S0.bhBill),[t.st_exp]:m(S0.exp),[t.st_netNoSal]:(S0.bill-S0.fuelTk-S0.exp<0?'−':'')+m(Math.abs(S0.bill-S0.fuelTk-S0.exp))};
+  return cols.map((c,i)=>i===0?t.total:(map[c.l]??null))}
+const stDrCols=()=>[{l:t.dredger,v:r=>r.name,h:r=>`<b>${esc(r.name)}</b>`},{l:t.d_kind,v:r=>t.kindShort[r.kind],h:r=>kindPill(r.kind)},{l:`${t.st_qty} (${t.u_cft})`,r:1,v:r=>r.qty},{l:t.st_trips,r:1,v:r=>r.trips},
+  {l:t.st_fuelL,r:1,v:r=>r.fuel},{l:t.st_fuelTk,r:1,v:r=>Math.round(r.fuelTk),h:r=>TK(r.fuelTk)},{l:t.st_bill,r:1,v:r=>Math.round(r.bill),h:r=>TK(r.bill)},{l:t.st_exp,r:1,v:r=>r.exp,h:r=>TK(r.exp)},
+  {l:t.st_net,r:1,v:r=>Math.round(r.net),h:r=>`<b class="${r.net<0?'down':''}">${r.net<0?'−':''}${TK(Math.abs(r.net))}</b>`}];
+const stBhCols=()=>[{l:t.bh,v:r=>r.name,h:r=>`<b>${esc(r.name)}</b>`},{l:t.st_trips,r:1,v:r=>r.trips},{l:`${t.st_qty} (${t.u_cft})`,r:1,v:r=>r.qty},{l:t.st_bill,r:1,v:r=>Math.round(r.bill),h:r=>TK(r.bill)},
+  {l:t.st_pay,r:1,v:r=>r.pay,h:r=>TK(r.pay)},{l:t.st_due,r:1,v:r=>Math.round(r.due),h:r=>`<b class="${r.due>0?'down':''}">${TK(r.due)}</b>`}];
+const stPjCols=()=>[{l:t.pj_name,v:r=>r.name,h:r=>`<b>${esc(r.name)}</b>`},{l:`${t.st_ul} (${t.u_cft})`,r:1,v:r=>r.ul},{l:t.st_bill,r:1,v:r=>Math.round(r.bill),h:r=>TK(r.bill)},{l:t.st_fuelTk,r:1,v:r=>Math.round(r.fuelTk),h:r=>TK(r.fuelTk)},
+  {l:t.st_exp,r:1,v:r=>r.exp,h:r=>TK(r.exp)},{l:t.st_netNoSal,r:1,v:r=>Math.round(r.net),h:r=>`<b class="${r.net<0?'down':''}">${r.net<0?'−':''}${TK(Math.abs(r.net))}</b>`},{l:t.st_left,r:1,v:r=>r.left}];
+function stCards(D){
+  const s0=D.sum,c=[];
+  if(D.isBh){c.push([t.st_trips,N(s0.bhTrips)],[t.st_bill,TK(s0.bhBill)],[t.st_pay,TK(s0.pay)],[t.st_due,TK(s0.due)])}
+  else{c.push([t.st_income,TK(s0.bill),D.both?`${t.st_drBill} ${TK(s0.drBill)} · ${t.st_bhBill} ${TK(s0.bhBill)}`:''],[t.st_fuelTk,TK(s0.fuelTk),`${N(s0.fuel)} ${t.u_l} · ${t.st_diesel} ${TK(s0.diesel)}`],
+    [t.st_exp,TK(s0.exp)]);if(D.both&&S.curPj==='all')c.push([t.st_salary,TK(s0.salary)]);c.push([t.st_cost,TK(s0.cost)],[t.st_net,(s0.net<0?'−':'')+TK(Math.abs(s0.net)),'',s0.net<0]);
+    if(D.both)c.push([t.st_pay,TK(s0.pay)])}
+  return c;
+}
+V.statement=()=>{
+  const D=stData(), cols=stCols(D);
+  const scOpts=[['all',t.st_sc.all],['drs',t.st_sc.drs],['bhs',t.st_sc.bhs]];
+  const sel=`<select id="st-scope" aria-label="${t.st_scope}">${opt(scOpts,D.sc)}${DREDGERS.length?`<optgroup label="${t.st_oneDr}">${opt(DREDGERS.map(d=>['dr:'+d.id,nm(d.name)]),D.sc)}</optgroup>`:''}${BULKS.length?`<optgroup label="${t.st_oneBh}">${opt(BULKS.map(b=>['bh:'+b.id,nm(b.name)]),D.sc)}</optgroup>`:''}</select>`;
+  const period=`<div class="filt" role="group" aria-label="${t.st_period}">${['today','2d','week','month','year','custom'].map(k=>`<button type="button" data-act="stp" data-v="${k}" aria-pressed="${(S.stP||'month')===k}">${t.st_p[k]}</button>`).join('')}</div>`;
+  const custom=(S.stP==='custom')?`<div class="fld"><label for="st-from">${t.st_from}</label><input id="st-from" type="date" value="${D.R[0]}"></div><div class="fld"><label for="st-to">${t.st_to}</label><input id="st-to" type="date" value="${D.R[1]}"></div>`:'';
+  const cards=stCards(D);
+  return head('statement')+`
+  <div class="panel st-ctl">
+    <div class="st-row"><span class="lbl">${t.st_period}</span>${period}</div>
+    <div class="f st-f"><div class="fld"><label for="st-scope">${t.st_scope}</label>${sel}</div>${custom}
+      <div class="f-actions"><button type="button" class="btn btn-pri" data-act="stpdf">${ICO.pdf}${t.st_pdf}</button><small class="muted">${t.st_pdfHint}</small></div></div>
+    <p class="note"><b>${esc(stScopeName(D.sc))}</b> · ${fmtD(D.R[0])} – ${fmtD(D.R[1])} · ${t.st_pj}: ${esc(S.curPj==='all'?t.pj_all:pjName(S.curPj))}</p>
+  </div>
+  <div class="grid st-cards">${cards.map(c=>`<div class="panel kpi"><span class="lbl">${c[0]}</span><span class="val num ${c[3]?'down':''}" style="font-size:1.35rem">${c[1]}</span>${c[2]?`<span class="sub">${c[2]}</span>`:''}</div>`).join('')}</div>
+  ${D.empty?`<div class="panel"><p class="note">${t.st_empty}</p></div>`:''}
+  <div class="panel"><div class="panel-h"><h2>${D.monthly?t.st_monthly:t.st_daily}</h2></div>${table('st-days',`${t.st_title} · ${stScopeName(D.sc)}`,cols,D.list,{foot:()=>stFoot(D,cols)})}
+    <p class="note">${D.isBh?t.st_noteBh:t.st_note(TK(S.diesel))}</p></div>
+  ${D.drRows.length&&D.kind!=='dr'?`<div class="panel"><div class="panel-h"><h2>${t.st_byDr}</h2></div>${table('st-dr',t.st_byDr,stDrCols(),D.drRows)}</div>`:''}
+  ${D.bhRowsSt.length&&D.kind!=='bh'?`<div class="panel"><div class="panel-h"><h2>${t.st_byBh}</h2></div>${table('st-bh',t.st_byBh,stBhCols(),D.bhRowsSt)}</div>`:''}
+  ${D.pjRows.length>1?`<div class="panel"><div class="panel-h"><h2>${t.st_byPj}</h2></div>${table('st-pj',t.st_byPj,stPjCols(),D.pjRows)}</div>`:''}`;
+};
+// A4 portrait PDF of the whole statement
+function stPdf(){
+  const D=stData(), cols=stCols(D), foot=stFoot(D,cols);
+  const tbl=(cs,rows,ft)=>`<table><thead><tr>${cs.map(c=>`<th class="${c.r?'r':''}">${c.l}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cs.map(c=>`<td class="${c.r?'r':''}">${esc(c.t?c.t(r):c.h?c.h(r).replace(/<[^>]+>/g,''):typeof c.v(r)==='number'?N(c.v(r)):c.v(r))}</td>`).join('')}</tr>`).join('')}</tbody>${ft?`<tfoot><tr>${ft.map((f,i)=>`<td class="${cs[i]&&cs[i].r?'r':''}">${f==null?'':esc(f)}</td>`).join('')}</tr></tfoot>`:''}</table>`;
+  const noKind=cs=>cs.filter(c=>c.l!==t.d_kind);
+  let el=document.getElementById('print-area'); if(!el){el=document.createElement('div');el.id='print-area';document.body.appendChild(el)}
+  el.className='stmt';
+  el.innerHTML=`<div class="st-head"><div><h1>${esc(t.st_title)}</h1><div>${esc(stScopeName(D.sc))} · ${esc(t.st_pj)}: ${esc(S.curPj==='all'?t.pj_all:pjName(S.curPj))}</div></div>
+    <div class="r"><b>${esc(t.brand)}</b><br>${esc(fmtD(D.R[0]))} – ${esc(fmtD(D.R[1]))}<br><small>${esc(t.printedOn(fmtD(iso(TODAY))))}</small></div></div>
+  <div class="st-sum">${stCards(D).map(c=>`<div><span>${esc(c[0])}</span><b>${esc(c[1])}</b>${c[2]?`<small>${esc(c[2])}</small>`:''}</div>`).join('')}</div>
+  <h2>${esc(D.monthly?t.st_monthly:t.st_daily)}</h2>${D.list.length?tbl(cols,D.list,foot):`<p>${esc(t.st_empty)}</p>`}
+  ${D.drRows.length&&D.kind!=='dr'?`<h2>${esc(t.st_byDr)}</h2>${tbl(noKind(stDrCols()),D.drRows)}`:''}
+  ${D.bhRowsSt.length&&D.kind!=='bh'?`<h2>${esc(t.st_byBh)}</h2>${tbl(stBhCols(),D.bhRowsSt)}`:''}
+  ${D.pjRows.length>1?`<h2>${esc(t.st_byPj)}</h2>${tbl(stPjCols(),D.pjRows)}`:''}
+  <p class="st-note">${esc(D.isBh?t.st_noteBh:t.st_note(TK(S.diesel)))}</p>`;
+  document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');el.className='';window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done); setTimeout(done,60000);
+  try{window.print();toast(t.printed)}catch(e){done()}
+}
+
 /* ---------- render + routing ---------- */
 const ICONS={
  dashboard:'<path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/>',
@@ -1371,7 +1527,8 @@ const ICONS={
  workers:'<path d="M9 11a4 4 0 100-8 4 4 0 000 8zm-7 10v-1a7 7 0 0114 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9"/>',
  payroll:'<path d="M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 9v.01M18 15v.01"/>',
  expenses:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
- reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+ reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ statement:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8M9 9h3"/>'
 };
 const VIEWS=Object.keys(ICONS);
 const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
@@ -1405,6 +1562,9 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act, id=b.dataset.id;
   const W=()=>S.workers.find(w=>w.id===id);
   if(a==='gs'){gsOpen(+b.dataset.i);return}
+  if(a==='stp'){S.stP=b.dataset.v;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
+  if(a==='stpdf'){stPdf();return}
+  if(a==='stgo'){S.stScope=b.dataset.v;location.hash='statement';return}
   if(a==='drawer'){setDrawer(!document.body.classList.contains('drawer-open'));return}
   if(a==='drawer-close'){setDrawer(false);return}
   if(a==='series'){S.chartHide=S.chartHide||{};const k=b.dataset.k,o=k==='ld'?'ul':'ld';if(!S.chartHide[k]&&S.chartHide[o])S.chartHide[o]=false;S.chartHide[k]=!S.chartHide[k];commit();return}
@@ -1457,6 +1617,8 @@ document.addEventListener('change',e=>{
   }
   if(el.dataset&&el.dataset.tsize){const st=tbState(el.dataset.tsize);st.size=+el.value;st.page=1;commit();return}
   if(el.id==='e-bh'){const b=bhOf(el.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
+  if(el.id==='st-scope'){S.stScope=el.value;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
+  if(el.id==='st-from'||el.id==='st-to'){S[el.id==='st-from'?'stFrom':'stTo']=el.value;commit();return}
   if(el.id==='f-filter'){S.ff=el.value;tbState('fuelledger').page=1;commit();return}
   if(el.id==='w-filter'){S.wf=el.value;tbState('workers').page=1;commit()}
   if(el.classList.contains('advin')){const w=S.workers.find(x=>'adv-'+x.id===el.id);if(w){w.adv=Math.max(0,Math.round(+el.value||0));commit()}return}
