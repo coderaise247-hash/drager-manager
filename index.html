@@ -367,10 +367,10 @@ bn:{
  fuel:'তেল',hours:'চলার সময়',trips:'ট্রিপ',bh:'বলগেট',note:'মন্তব্য',date:'তারিখ',dredger:'ড্রেজার',eff:'দক্ষতা',bill:'বিল',qty:'পরিমাণ',
  u_cft:'স্কয়ার ফিট',u_l:'লিটার',u_h:'ঘণ্টা',u_eff:'স্ক.ফি./লি.',u_in:'ইঞ্চি',lakh:' লাখ',thou:' হা.',
  k_load:'আজ লোড',k_unload:'আজ আনলোড',k_fuel:'আজ তেল খরচ',k_left:'প্রজেক্টে বাকি',vsY:'গতকালের তুলনায়',tripsToday:n=>`${n}টা ট্রিপ`,fuelSplit:(a,b)=>`লোড ${a} লি. · আনলোড ${b} লি.`,doneOf:(p,tot)=>`${tot}-এর মধ্যে ${p}% শেষ`,
- ch_daily:'গত ১৪ দিন: লোড বনাম আনলোড',ch_eff:'তেল-দক্ষতা',ch_effNote:'বার = গত ৫ দিনের গড়, কালো দাগ = আগের গড়। দক্ষতা কমা মানে বেশি তেল যাচ্ছে।',
+ ch_daily:'গত ১৪ দিন: লোড বনাম আনলোড',ch_eff:'তেল-দক্ষতা',ch_effNote:'বার: গত ৫ দিন · দাগ: আগের গড়',
  alerts:'সতর্কতা',fleet:'ড্রেজারের অবস্থা',noAlerts:'কোনো সতর্কতা নেই',running:'চালু',
  st:{run:'চালু',repair:'মেরামতে'},
- al_fuel:(n,p)=>`${n}: গত ৫ দিনে স্বাভাবিকের চেয়ে ${p}% বেশি তেল লাগছে। চুরি, লিক বা ইঞ্জিন সমস্যা দেখুন।`,
+ al_fuel:(n,p)=>`${n}: গত ৫ দিনে স্বাভাবিকের চেয়ে ${p}% বেশি তেল লাগছে`,
  al_repair:(n,d)=>`${n}: ${d} দিন ধরে মেরামতে।`,
  al_svc:(n,h)=>`${n}: ইঞ্জিন সার্ভিসের আর ${h} ঘণ্টা বাকি।`,
  al_proj:(q,d)=>`প্রজেক্টে আর ${q} স্কয়ার ফিট বাকি। এই গতিতে প্রায় ${d} দিনে শেষ হবে।`,
@@ -381,17 +381,17 @@ bn:{
  e_ok:(e,b)=>`দক্ষতা ${e} স্ক.ফি./লিটার, এই ড্রেজারের স্বাভাবিক ${b}। হিসাব ঠিক আছে।`,
  e_bad:(e,b,p)=>`সাবধান: দক্ষতা ${e} স্ক.ফি./লিটার, স্বাভাবিক ${b}। প্রায় ${p}% বেশি তেল দেখানো হচ্ছে।`,
  e_bill:(a,q,r)=>`এই এন্ট্রির বিল: ${a} (${q} স্কয়ার ফিট × ${r})`,
- h_count:'মোট বলগেট',h_trips:'৩০ দিনে মোট ট্রিপ',h_bill:'৩০ দিনের মোট বিল',h_due:'বিল বাকি',h_cap:'প্রতি ট্রিপে',h_rate:'দর',h_qty:'মোট স্কয়ার ফিট',h_paid:'পরিশোধ',h_left:'বাকি',h_recv:'পরিশোধ লিখুন',h_formula:'বিল = ট্রিপ × প্রতি ট্রিপের স্কয়ার ফিট × দর। আনলোড এন্ট্রি থেকে ট্রিপ নিজে থেকে গোনা হয়।',h_done:(n,a)=>`${n}: ${a} পরিশোধ লেখা হয়েছে`,h_add:'নতুন বলগেট যোগ করুন',h_name:'বলগেটের নাম',h_capL:'প্রতি ট্রিপে কত স্কয়ার ফিট',h_rateL:'দর (৳/স্কয়ার ফিট)',h_save:'বলগেট যোগ করুন',h_added:n=>`${n} যোগ হয়েছে`,h_err:'বলগেটের নাম দিন।',h_daily:'গত ১৪ দিনের ট্রিপ',
+ h_count:'মোট বলগেট',h_trips:'৩০ দিনে মোট ট্রিপ',h_bill:'৩০ দিনের মোট বিল',h_due:'বিল বাকি',h_cap:'প্রতি ট্রিপে',h_rate:'দর',h_qty:'মোট স্কয়ার ফিট',h_paid:'পরিশোধ',h_left:'বাকি',h_recv:'পরিশোধ লিখুন',h_formula:'বিল = ট্রিপ × স্কয়ার ফিট × দর',h_done:(n,a)=>`${n}: ${a} পরিশোধ লেখা হয়েছে`,h_add:'নতুন বলগেট যোগ করুন',h_name:'বলগেটের নাম',h_capL:'প্রতি ট্রিপে কত স্কয়ার ফিট',h_rateL:'দর (৳/স্কয়ার ফিট)',h_save:'বলগেট যোগ করুন',h_added:n=>`${n} যোগ হয়েছে`,h_err:'বলগেটের নাম দিন।',h_daily:'গত ১৪ দিনের ট্রিপ',
  pj_total:'মোট চুক্তি',pj_done:'পড়েছে',pj_left:'বাকি',pj_eta:'শেষ হবে (আনুমানিক)',pj_totalL:'প্রজেক্টের মোট পরিমাণ (স্কয়ার ফিট)',pj_start:'শুরু',pj_ledger:'প্লাস-মাইনাস খাতা',pj_desc:'বিবরণ',pj_plus:'প্লাস (+)',pj_minus:'মাইনাস (−)',pj_bal:'বাকি',pj_open:'প্রজেক্ট শুরু, মোট চুক্তি',pj_day:n=>`আনলোড, ${n}টা ট্রিপ`,pj_adj:'সমন্বয় যোগ করুন',pj_sign:'ধরন',pj_signP:'+ বাকি বাড়বে',pj_signM:'− বাকি কমবে',pj_amt:'পরিমাণ (স্কয়ার ফিট)',pj_save:'যোগ করুন',pj_saved:'সমন্বয় যোগ হয়েছে',pj_err:'পরিমাণ দিন।',pj_adjHint:'মাপে কম-বেশি হলে বা চুক্তি বাড়লে এখানে প্লাস-মাইনাস করুন।',pj_perDay:n=>`গত ৭ দিনে গড়ে দিনে ${n} স্কয়ার ফিট`,
  w_add:'নতুন শ্রমিক যোগ করুন',w_name:'নাম',w_role:'পদ',w_type:'বেতনের ধরন',w_rate:'হার (৳)',w_daily:'দৈনিক',w_monthly:'মাসিক',w_save:'যোগ করুন',w_added:'শ্রমিক যোগ হয়েছে',w_list:'শ্রমিকের তালিকা',w_total:'মোট শ্রমিক',w_tasks:'কাজ',w_task:'আজকের কাজ',w_status:'কাজের অবস্থা',office:'অফিস / সব',all:'সব',filter:'ড্রেজার বাছুন',
  ts:{todo:'বাকি',doing:'চলছে',done:'শেষ'},taskHint:'কাজের অবস্থা বদলাতে পিলে চাপুন',
  roles:{manager:'ম্যানেজার',accountant:'হিসাবরক্ষক',operator:'অপারেটর',asst:'সহকারী অপারেটর',lascar:'লস্কর',mechanic:'মেকানিক',guard:'পাহারাদার'},
- p_days:'কাজের দিন',p_daysHint:'দৈনিক শ্রমিকদের মাসে কত দিন কাজ করেছেন, এখানে লিখুন। বেতন নিজে থেকে হিসাব হবে। বকশিস দিলে বকশিস ঘরে লিখুন, প্রাপ্যতে যোগ হবে। অগ্রিম দিলে অগ্রিম ঘরে লিখুন, প্রাপ্য থেকে কাটা যাবে। সবার বেতন দেওয়া হলে "নতুন মাস শুরু" চাপুন।',p_bonus:'বকশিস',p_rate:'হার',p_gross:'মোট বেতন',p_adv:'অগ্রিম কাটা',p_net:'প্রাপ্য',p_pay:'পরিশোধ',p_paid:'পরিশোধিত',p_payAll:'সবাইকে পরিশোধ',p_totalNet:'মোট প্রাপ্য',p_paidSum:'পরিশোধ হয়েছে',p_due:'বাকি আছে',p_done:n=>`${n}-কে বেতন দেওয়া হয়েছে`,p_allDone:'সবার বেতন পরিশোধ হয়েছে',p_perDay:'/দিন',p_perMonth:'/মাস',p_month:'মাসের বেতন',
+ p_days:'কাজের দিন',p_daysHint:'দৈনিক শ্রমিকের কাজের দিন লিখুন',p_bonus:'বকশিস',p_rate:'হার',p_gross:'মোট বেতন',p_adv:'অগ্রিম কাটা',p_net:'প্রাপ্য',p_pay:'পরিশোধ',p_paid:'পরিশোধিত',p_payAll:'সবাইকে পরিশোধ',p_totalNet:'মোট প্রাপ্য',p_paidSum:'পরিশোধ হয়েছে',p_due:'বাকি আছে',p_done:n=>`${n}-কে বেতন দেওয়া হয়েছে`,p_allDone:'সবার বেতন পরিশোধ হয়েছে',p_perDay:'/দিন',p_perMonth:'/মাস',p_month:'মাসের বেতন',
  x_add:'নতুন খরচ লিখুন',x_cat:'খাত',x_amt:'টাকা',x_save:'খরচ যোগ করুন',x_saved:'খরচ যোগ হয়েছে',x_list:'সাম্প্রতিক খরচ',x_byCat:'খাত অনুযায়ী (১৪ দিন)',x_err:'টাকার পরিমাণ দিন।',x_total:'১৪ দিনে মোট খরচ',
  cats:{parts:'পার্টস',repair:'মেরামত',food:'বাজার / খাবার',transport:'পরিবহন',other:'অন্যান্য'},
  r_diesel:'ডিজেলের দর (৳/লিটার)',r_period:'সময়কাল',r_days:n=>`গত ${n} দিন`,r_bill:'বিল',r_fuel:'তেল খরচ',r_labor:'শ্রমিক খরচ',r_other:'অন্যান্য খরচ',r_net:'নিট',r_overhead:'অফিস ও সাধারণ',r_bulks:n=>`বলগেট (${n}টা)`,r_note:'নিট = ড্রেজার ও বলগেটের বিল − তেল, শ্রমিক ও অন্যান্য খরচ।',r_netAll:'নিট লাভ',r_revAll:'মোট বিল',r_costAll:'মোট খরচ',r_kind:'ধরন',
  resetDone:'সব ডেটা মুছে ফেলা হয়েছে',
- d_add:'নতুন ড্রেজার যোগ করুন',d_addShort:'নতুন ড্রেজার',d_addHint:'নাম, ধরন আর বিলের দর দিলেই হিসাব শুরু',d_name:'ড্রেজারের নাম',d_kind:'ধরন',d_loc:'ঘাট / অবস্থান',d_pipe:'পাইপ সাইজ (ইঞ্চি)',d_cap:'ঘণ্টায় ক্ষমতা (স্কয়ার ফিট)',d_eff:'স্বাভাবিক দক্ষতা (স্ক.ফি./লিটার)',d_rate:'বিলের দর (৳/স্কয়ার ফিট)',d_eng:'এখনকার ইঞ্জিন ঘণ্টা',d_svc:'পরের সার্ভিস কত ঘণ্টা পর',d_status:'অবস্থা',d_save:'ড্রেজার যোগ করুন',d_cancel:'বাতিল',d_added:n=>`${n} যোগ হয়েছে`,d_err:'ড্রেজারের নাম দিন।',d_effHint:'দক্ষতা জানা না থাকলে ১০০ রাখুন। কয়েক দিনের এন্ট্রি জমলে সিস্টেম আসল হিসাব থেকে স্বাভাবিক মান বের করে নেবে।',d_noLogYet:'এখনো কোনো এন্ট্রি নেই। প্রথম দিনের হিসাব লিখুন।'
+ d_add:'নতুন ড্রেজার যোগ করুন',d_addShort:'নতুন ড্রেজার',d_addHint:'নাম, ধরন আর বিলের দর দিলেই হিসাব শুরু',d_name:'ড্রেজারের নাম',d_kind:'ধরন',d_loc:'ঘাট / অবস্থান',d_pipe:'পাইপ সাইজ (ইঞ্চি)',d_cap:'ঘণ্টায় ক্ষমতা (স্কয়ার ফিট)',d_eff:'স্বাভাবিক দক্ষতা (স্ক.ফি./লিটার)',d_rate:'বিলের দর (৳/স্কয়ার ফিট)',d_eng:'এখনকার ইঞ্জিন ঘণ্টা',d_svc:'পরের সার্ভিস কত ঘণ্টা পর',d_status:'অবস্থা',d_save:'ড্রেজার যোগ করুন',d_cancel:'বাতিল',d_added:n=>`${n} যোগ হয়েছে`,d_err:'ড্রেজারের নাম দিন।',d_effHint:'জানা না থাকলে ১০০ রাখুন',d_noLogYet:'এখনো কোনো এন্ট্রি নেই। প্রথম দিনের হিসাব লিখুন।'
 },
 en:{
  brand:'Dredger Manager',brandSub:'Sand project operations',role:'Owner panel · demo',reset:'Clear all data',demo:'Demo',
@@ -402,10 +402,10 @@ en:{
  fuel:'Fuel',hours:'Run time',trips:'Trips',bh:'Bulkhead',note:'Note',date:'Date',dredger:'Dredger',eff:'Efficiency',bill:'Bill',qty:'Quantity',
  u_cft:'cft',u_l:'L',u_h:'hr',u_eff:'cft/L',u_in:'inch',lakh:'L',thou:'k',
  k_load:'Loaded today',k_unload:'Unloaded today',k_fuel:'Fuel used today',k_left:'Left in project',vsY:'vs yesterday',tripsToday:n=>`${n} trips`,fuelSplit:(a,b)=>`Load ${a} L · Unload ${b} L`,doneOf:(p,tot)=>`${p}% of ${tot} done`,
- ch_daily:'Last 14 days: loaded vs unloaded',ch_eff:'Fuel efficiency',ch_effNote:'Bar = average of last 5 days, black mark = earlier average. Lower efficiency means more fuel per cft.',
+ ch_daily:'Last 14 days: loaded vs unloaded',ch_eff:'Fuel efficiency',ch_effNote:'Bar: last 5 days · mark: earlier average',
  alerts:'Alerts',fleet:'Fleet status',noAlerts:'No alerts',running:'running',
  st:{run:'Running',repair:'Under repair'},
- al_fuel:(n,p)=>`${n}: using ${p}% more fuel than normal over the last 5 days. Check for theft, leaks or engine trouble.`,
+ al_fuel:(n,p)=>`${n}: ${p}% more fuel than normal in the last 5 days`,
  al_repair:(n,d)=>`${n}: under repair for ${d} days.`,
  al_svc:(n,h)=>`${n}: engine service due in ${h} hours.`,
  al_proj:(q,d)=>`${q} cft left in the project. At this pace it finishes in about ${d} days.`,
@@ -416,29 +416,29 @@ en:{
  e_ok:(e,b)=>`Efficiency ${e} cft/L, normal for this dredger is ${b}. Looks right.`,
  e_bad:(e,b,p)=>`Check this: efficiency ${e} cft/L, normal is ${b}. About ${p}% more fuel than expected.`,
  e_bill:(a,q,r)=>`Bill for this entry: ${a} (${q} cft × ${r})`,
- h_count:'Bulkheads',h_trips:'Trips in 30 days',h_bill:'Total bill, 30 days',h_due:'Bill unpaid',h_cap:'Per trip',h_rate:'Rate',h_qty:'Total cft',h_paid:'Paid',h_left:'Unpaid',h_recv:'Record payment',h_formula:'Bill = trips × cft per trip × rate. Trips are counted automatically from unload entries.',h_done:(n,a)=>`${n}: ${a} payment recorded`,h_add:'Add a bulkhead',h_name:'Bulkhead name',h_capL:'Cft per trip',h_rateL:'Rate (৳/cft)',h_save:'Add bulkhead',h_added:n=>`${n} added`,h_err:'Enter a bulkhead name.',h_daily:'Trips, last 14 days',
+ h_count:'Bulkheads',h_trips:'Trips in 30 days',h_bill:'Total bill, 30 days',h_due:'Bill unpaid',h_cap:'Per trip',h_rate:'Rate',h_qty:'Total cft',h_paid:'Paid',h_left:'Unpaid',h_recv:'Record payment',h_formula:'Bill = trips × cft × rate',h_done:(n,a)=>`${n}: ${a} payment recorded`,h_add:'Add a bulkhead',h_name:'Bulkhead name',h_capL:'Cft per trip',h_rateL:'Rate (৳/cft)',h_save:'Add bulkhead',h_added:n=>`${n} added`,h_err:'Enter a bulkhead name.',h_daily:'Trips, last 14 days',
  pj_total:'Contract total',pj_done:'Delivered',pj_left:'Left',pj_eta:'Finishes (estimate)',pj_totalL:'Project total (cft)',pj_start:'Started',pj_ledger:'Plus-minus ledger',pj_desc:'Description',pj_plus:'Plus (+)',pj_minus:'Minus (−)',pj_bal:'Left',pj_open:'Project start, contract total',pj_day:n=>`Unloaded, ${n} trips`,pj_adj:'Add an adjustment',pj_sign:'Type',pj_signP:'+ increases what is left',pj_signM:'− reduces what is left',pj_amt:'Quantity (cft)',pj_save:'Add',pj_saved:'Adjustment added',pj_err:'Enter a quantity.',pj_adjHint:'Use this when a measurement comes out higher or lower, or the contract grows.',pj_perDay:n=>`Last 7 days average: ${n} cft a day`,
  w_add:'Add a worker',w_name:'Name',w_role:'Role',w_type:'Pay type',w_rate:'Rate (৳)',w_daily:'Daily',w_monthly:'Monthly',w_save:'Add worker',w_added:'Worker added',w_list:'Worker list',w_total:'Total workers',w_tasks:'Tasks',w_task:'Task today',w_status:'Task status',office:'Office / all',all:'All',filter:'Choose dredger',
  ts:{todo:'To do',doing:'In progress',done:'Done'},taskHint:'Tap a task status to change it',
  roles:{manager:'Manager',accountant:'Accountant',operator:'Operator',asst:'Asst. operator',lascar:'Deckhand',mechanic:'Mechanic',guard:'Guard'},
- p_days:'Days worked',p_daysHint:'Type how many days each daily worker worked this month. Pay is calculated automatically. A bonus is added to what they are paid; an advance is deducted from it. When everyone is paid, press "Start new month".',p_bonus:'Bonus',p_rate:'Rate',p_gross:'Gross',p_adv:'Advance deducted',p_net:'Payable',p_pay:'Pay',p_paid:'Paid',p_payAll:'Pay everyone',p_totalNet:'Total payable',p_paidSum:'Paid',p_due:'Still due',p_done:n=>`${n} has been paid`,p_allDone:'Everyone has been paid',p_perDay:'/day',p_perMonth:'/month',p_month:'payroll',
+ p_days:'Days worked',p_daysHint:'Enter days worked for daily workers',p_bonus:'Bonus',p_rate:'Rate',p_gross:'Gross',p_adv:'Advance deducted',p_net:'Payable',p_pay:'Pay',p_paid:'Paid',p_payAll:'Pay everyone',p_totalNet:'Total payable',p_paidSum:'Paid',p_due:'Still due',p_done:n=>`${n} has been paid`,p_allDone:'Everyone has been paid',p_perDay:'/day',p_perMonth:'/month',p_month:'payroll',
  x_add:'Log an expense',x_cat:'Category',x_amt:'Amount',x_save:'Add expense',x_saved:'Expense added',x_list:'Recent expenses',x_byCat:'By category (14 days)',x_err:'Enter an amount.',x_total:'Total spent in 14 days',
  cats:{parts:'Parts',repair:'Repair',food:'Groceries / food',transport:'Transport',other:'Other'},
  r_diesel:'Diesel rate (৳/L)',r_period:'Period',r_days:n=>`Last ${n} days`,r_bill:'Bill',r_fuel:'Fuel cost',r_labor:'Labour',r_other:'Other costs',r_net:'Net',r_overhead:'Office & general',r_bulks:n=>`Bulkheads (${n})`,r_note:'Net = dredger and bulkhead bills − fuel, labour and other costs.',r_netAll:'Net profit',r_revAll:'Total bills',r_costAll:'Total cost',r_kind:'Type',
  resetDone:'All data cleared',
- d_add:'Add a new dredger',d_addShort:'New dredger',d_addHint:'A name, type and bill rate are enough to start',d_name:'Dredger name',d_kind:'Type',d_loc:'Site / location',d_pipe:'Pipe size (inch)',d_cap:'Capacity per hour (cft)',d_eff:'Normal efficiency (cft/L)',d_rate:'Bill rate (৳/cft)',d_eng:'Current engine hours',d_svc:'Next service in (hours)',d_status:'Status',d_save:'Add dredger',d_cancel:'Cancel',d_added:n=>`${n} added`,d_err:'Enter a dredger name.',d_effHint:'If you don\'t know the efficiency, leave it at 100. After a few days of entries the system works it out from real data.',d_noLogYet:'No entries yet. Log the first day.'
+ d_add:'Add a new dredger',d_addShort:'New dredger',d_addHint:'A name, type and bill rate are enough to start',d_name:'Dredger name',d_kind:'Type',d_loc:'Site / location',d_pipe:'Pipe size (inch)',d_cap:'Capacity per hour (cft)',d_eff:'Normal efficiency (cft/L)',d_rate:'Bill rate (৳/cft)',d_eng:'Current engine hours',d_svc:'Next service in (hours)',d_status:'Status',d_save:'Add dredger',d_cancel:'Cancel',d_added:n=>`${n} added`,d_err:'Enter a dredger name.',d_effHint:'Leave 100 if unsure',d_noLogYet:'No entries yet. Log the first day.'
 }};
 
 Object.assign(T.bn,{
  f_total:'মোট তেল মজুদ',f_cap:n=>`সব ট্যাংক মিলিয়ে ধারণক্ষমতা ${n} লি.`,f_useDay:'দিনে গড় খরচ (৭ দিন)',f_lasts:n=>`এই মজুদে প্রায় ${n} দিন চলবে`,f_bought30:'৩০ দিনে ডিজেল কেনা',f_gapTotal:'মাপে কম (৩০ দিন)',f_gapCost:a=>`প্রায় ${a}-এর তেল`,
- f_byDr:'ড্রেজার অনুযায়ী তেলের মজুদ',f_hint:'মজুদ = আগের মাপা তেল + কেনা − খরচ। মাপা অবশিষ্ট হিসাবের চেয়ে কম হলে গরমিল ধরা পড়ে।',
+ f_byDr:'ড্রেজার অনুযায়ী তেলের মজুদ',f_hint:'মজুদ = মাপা তেল + কেনা − খরচ',
  f_stock:'মজুদ / ট্যাংক (লি.)',f_level:'ট্যাংক',f_use7:'দিনে খরচ (লি.)',f_days:'কত দিন চলবে',f_last:'শেষ মাপা',f_gap30:'মাপে কম (৩০ দিন)',f_st:{ok:'ঠিক আছে',low:'তেল কম',gap:'গরমিল'},
  f_recvT:'ডিজেল গ্রহণ',f_liters:'কত লিটার',f_rateL:'দর (৳/লিটার)',f_sup:'কার কাছ থেকে / মন্তব্য',f_recvSave:'ডিজেল গ্রহণ লিখুন',f_recvDone:(d,l)=>`${d}: ${l} লিটার ডিজেল যোগ হয়েছে`,
  f_after:(b,a,c)=>`এখন আছে ${b} লি., গ্রহণের পর হবে ${a} লি. · দাম ${c}`,f_over:(a,c)=>`সাবধান: গ্রহণের পর ${a} লি. হবে, কিন্তু ট্যাংকে ধরে ${c} লি.।`,
  f_chkT:'অবশিষ্ট তেল মাপা',f_chkHint:'ট্যাংকে এখন আসলে কত লিটার আছে মেপে লিখুন। হিসাবের সাথে না মিললে লাল দেখাবে।',f_remL:'মাপা অবশিষ্ট (লিটার)',f_chkSave:'মাপা তেল লিখুন',f_chkDone:(d,l)=>`${d}: অবশিষ্ট ${l} লিটার লেখা হয়েছে`,
  f_expNow:n=>`হিসাবে এখন থাকার কথা ${n} লিটার।`,f_short:(e,r,g)=>`গরমিল: হিসাবে থাকার কথা ${e} লি., মাপে পাওয়া গেছে ${r} লি.। ${g} লিটার কম।`,f_match:(e,r)=>`হিসাবে ${e} লি., মাপে ${r} লি.। মিলে গেছে।`,f_err:'লিটারের পরিমাণ দিন।',
  f_ledger:'তেলের খাতা',f_ledgerHint:'প্রতিটি গ্রহণ, খরচ আর মাপা তেল, তারিখ অনুযায়ী',f_kind:'ধরন',f_k:{in:'গ্রহণ',use:'খরচ',chk:'মাপা'},f_in:'এসেছে (+)',f_out:'খরচ (−)',f_exp:'হিসাবে থাকার কথা',f_rem:'মাপা অবশিষ্ট',f_gap:'গরমিল',
- e_rem:'দিনের শেষে অবশিষ্ট তেল (লিটার)',e_remPh:'ট্যাংক মেপে লিখুন',e_remExp:n=>`এই খরচের পর ট্যাংকে থাকার কথা প্রায় ${n} লিটার। মেপে লিখুন, না মিললে ধরা পড়বে।`,
+ e_rem:'দিনের শেষে অবশিষ্ট তেল (লিটার)',e_remPh:'ট্যাংক মেপে লিখুন',e_remExp:n=>`ট্যাংকে থাকার কথা প্রায় ${n} লি.`,
  stockLine:n=>`মজুদ আছে ${n} লি.`,fuelLeft:n=>`তেল ${n} লি.`,
  al_fuelLow:(n,l,d)=>`${n}: তেল আছে মাত্র ${l} লিটার, প্রায় ${d} দিন চলবে। ডিজেল পাঠান।`,al_fuelGap:(n,l,a)=>`${n}: গত ৩০ দিনে মাপে ${l} লিটার তেল কম পাওয়া গেছে (প্রায় ${a})।`,
  d_tank:'ট্যাংকের ধারণক্ষমতা (লিটার)',d_fuel0:'এখন ট্যাংকে তেল (লিটার)',
@@ -450,19 +450,19 @@ Object.assign(T.bn,{
  status:'অবস্থা',stChanged:(n,s)=>`${n}: অবস্থা এখন "${s}"`,
  stl:{dr:{run:'চালু',idle:'বসে আছে',repair:'মেরামতে'},bh:{run:'চলছে',idle:'বসে আছে',repair:'মেরামতে'},en:{ok:'ঠিক আছে',pending:'যাচাই বাকি',flag:'সন্দেহজনক'},ts:{todo:'বাকি',doing:'চলছে',done:'শেষ'}},
  themeDark:'ডার্ক',themeLight:'লাইট',themeTo:'থিম বদলান',
- allEntries:'সব এন্ট্রি',allKinds:'সব',al_pending:n=>`${n}টা এন্ট্রি যাচাই বাকি। দৈনিক এন্ট্রি পাতায় দেখে "ঠিক আছে" করুন।`,
+ allEntries:'সব এন্ট্রি',allKinds:'সব',al_pending:n=>`${n}টা এন্ট্রি যাচাই বাকি`,
  dredgerList:'ড্রেজারের তালিকা',repairDays:'মেরামতে',paidStatus:{full:'পরিশোধিত',part:'আংশিক',none:'বাকি'},billStatus:'বিলের অবস্থা',printedOn:d=>`প্রিন্টের তারিখ: ${d}`
 });
 Object.assign(T.en,{
  f_total:'Total fuel in stock',f_cap:n=>`All tanks together hold ${n} L`,f_useDay:'Average use per day (7 days)',f_lasts:n=>`This stock lasts about ${n} days`,f_bought30:'Diesel bought, 30 days',f_gapTotal:'Short on measurement (30 days)',f_gapCost:a=>`About ${a} of fuel`,
- f_byDr:'Fuel stock by dredger',f_hint:'Stock = last measured fuel + received − used. If the measured amount is lower than expected, the gap is flagged.',
+ f_byDr:'Fuel stock by dredger',f_hint:'Stock = measured + received − used',
  f_stock:'Stock / tank (L)',f_level:'Tank',f_use7:'Use per day (L)',f_days:'Days left',f_last:'Last measured',f_gap30:'Short (30 days)',f_st:{ok:'OK',low:'Low fuel',gap:'Gap'},
  f_recvT:'Diesel received',f_liters:'Liters',f_rateL:'Rate (৳/L)',f_sup:'Supplier / note',f_recvSave:'Record diesel received',f_recvDone:(d,l)=>`${d}: ${l} L of diesel added`,
  f_after:(b,a,c)=>`Now ${b} L, after receiving ${a} L · cost ${c}`,f_over:(a,c)=>`Check: that makes ${a} L but the tank holds ${c} L.`,
  f_chkT:'Measure remaining fuel',f_chkHint:'Measure how many liters are actually in the tank. If it does not match the books it shows red.',f_remL:'Measured remaining (L)',f_chkSave:'Record measured fuel',f_chkDone:(d,l)=>`${d}: ${l} L remaining recorded`,
  f_expNow:n=>`The books say ${n} L should be in the tank now.`,f_short:(e,r,g)=>`Gap: books say ${e} L, measured ${r} L. ${g} L missing.`,f_match:(e,r)=>`Books ${e} L, measured ${r} L. Matches.`,f_err:'Enter the liters.',
  f_ledger:'Fuel ledger',f_ledgerHint:'Every delivery, use and measurement by date',f_kind:'Type',f_k:{in:'Received',use:'Used',chk:'Measured'},f_in:'In (+)',f_out:'Used (−)',f_exp:'Should be',f_rem:'Measured left',f_gap:'Gap',
- e_rem:'Fuel left at day end (L)',e_remPh:'Measure the tank',e_remExp:n=>`After this use the tank should have about ${n} L. Measure and enter it; a mismatch gets flagged.`,
+ e_rem:'Fuel left at day end (L)',e_remPh:'Measure the tank',e_remExp:n=>`The tank should have about ${n} L`,
  stockLine:n=>`${n} L in stock`,fuelLeft:n=>`fuel ${n} L`,
  al_fuelLow:(n,l,d)=>`${n}: only ${l} L of fuel left, about ${d} days. Send diesel.`,al_fuelGap:(n,l,a)=>`${n}: measured ${l} L less fuel than expected in the last 30 days (about ${a}).`,
  d_tank:'Tank capacity (L)',d_fuel0:'Fuel in tank now (L)',
@@ -474,7 +474,7 @@ Object.assign(T.en,{
  status:'Status',stChanged:(n,s)=>`${n}: status is now "${s}"`,
  stl:{dr:{run:'Running',idle:'Idle',repair:'Under repair'},bh:{run:'Running',idle:'Idle',repair:'Under repair'},en:{ok:'Checked',pending:'To check',flag:'Suspicious'},ts:{todo:'To do',doing:'In progress',done:'Done'}},
  themeDark:'Dark',themeLight:'Light',themeTo:'Switch theme',
- allEntries:'All entries',allKinds:'All',al_pending:n=>`${n} entries are waiting to be checked. Mark them on the Daily entry page.`,
+ allEntries:'All entries',allKinds:'All',al_pending:n=>`${n} entries to check`,
  dredgerList:'Dredger list',repairDays:'Under repair',paidStatus:{full:'Paid',part:'Part paid',none:'Unpaid'},billStatus:'Bill status',printedOn:d=>`Printed on ${d}`
 });
 
@@ -498,16 +498,16 @@ Object.assign(T.en,{pj_pick:'Choose project',pj_all:'All projects',pj_none:'No p
  pj_moved:(d,p)=>`${d}: now on ${p}`,pj_noDr:'No dredgers on this project yet.',pj_add:'Add a project'});
 T.en.nav.fuel='Fuel stock';T.en.sub.fuel='Fuel left in each dredger, how long it lasts, and any shortfall';
 T.bn.f_st.nodata='তেল লেখা নেই';T.en.f_st.nodata='No fuel recorded';
-Object.assign(T.bn,{al_fuelNo:n=>`${n}: ট্যাংকে কত তেল আছে লেখা নেই, তাই হিসাব শূন্যের নিচে যাচ্ছে। তেলের হিসাব পাতায় "অবশিষ্ট তেল মাপা" বা "ডিজেল গ্রহণ" লিখুন।`,fuelNo:'তেল লেখা নেই',
+Object.assign(T.bn,{al_fuelNo:n=>`${n}: ট্যাংকের তেল লেখা নেই। তেলের হিসাব পাতায় মাপা তেল লিখুন।`,fuelNo:'তেল লেখা নেই',
  al_pay:(c,m)=>`${m}: ${c} জনের বেতন এখনো বাকি।`,al_repairToday:n=>`${n}: আজ থেকে মেরামতে।`,al_repairNo:n=>`${n}: মেরামতে আছে।`,
- p_carry:a=>`পরের মাসে কাটবে ${a}`,p_carryNote:a=>`কারো অগ্রিম বেতনের চেয়ে বেশি হলে বাড়তি অংশ পরের মাসের বেতন থেকে কাটা হয়। এই মাসে মোট ${a} পরের মাসে যাবে।`});
-Object.assign(T.en,{al_fuelNo:n=>`${n}: the fuel in the tank was never recorded, so the stock runs below zero. On Fuel stock, record measured fuel or diesel received.`,fuelNo:'fuel not recorded',
+ p_carry:a=>`পরের মাসে কাটবে ${a}`,p_carryNote:a=>`মোট ${a} পরের মাসের বেতন থেকে কাটা হবে`});
+Object.assign(T.en,{al_fuelNo:n=>`${n}: tank fuel not recorded. Record it on Fuel stock.`,fuelNo:'fuel not recorded',
  al_pay:(c,m)=>`${m}: ${c} workers still to be paid.`,al_repairToday:n=>`${n}: under repair since today.`,al_repairNo:n=>`${n}: under repair.`,
- p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`When an advance is larger than the pay, the rest is deducted next month. This month ${a} in total carries over.`});
+ p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`${a} will be deducted from next month`});
 Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার, বলগেট, শ্রমিক বা এন্ট্রি খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট',wk:'শ্রমিক',iv:'ইনভেস্টর',en:'এন্ট্রি'},gs_trips:n=>`${n} ট্রিপ`,gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
 Object.assign(T.en,{gs_ph:'Search projects, dredgers, bulkheads, workers or entries…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead',wk:'Worker',iv:'Investor',en:'Entry'},gs_trips:n=>`${n} trips`,gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
-Object.assign(T.bn,{f_afterNo:(a,c)=>`ট্যাংকে আগে কত তেল ছিল লেখা নেই। গ্রহণের পর হিসাবে হবে ${a} লি. · দাম ${c}। ঠিক সংখ্যার জন্য ট্যাংক মেপে "অবশিষ্ট তেল মাপা"-তে লিখুন।`,f_expNo:'এই ড্রেজারে আগে কত তেল ছিল লেখা নেই। এখন ট্যাংক মেপে যা পাবেন লিখুন, সেখান থেকে হিসাব শুরু হবে।',f_setNow:n=>`এখন থেকে ট্যাংকে ${n} লি. ধরে হিসাব চলবে।`});
-Object.assign(T.en,{f_afterNo:(a,c)=>`The fuel already in the tank was never recorded. After receiving, the books will show ${a} L · cost ${c}. Measure the tank and record it for an exact figure.`,f_expNo:'The fuel in this tank was never recorded. Measure it now and enter the amount; the books start from there.',f_setNow:n=>`From now on the books will count ${n} L in the tank.`});
+Object.assign(T.bn,{f_afterNo:(a,c)=>`আগের তেল লেখা নেই। গ্রহণের পর হবে ${a} লি. · দাম ${c}`,f_expNo:'আগের তেল লেখা নেই। এখন মেপে যা পাবেন লিখুন।',f_setNow:n=>`এখন থেকে ট্যাংকে ${n} লি. ধরা হবে`});
+Object.assign(T.en,{f_afterNo:(a,c)=>`Earlier fuel not recorded. After this: ${a} L · cost ${c}`,f_expNo:'Earlier fuel not recorded. Enter what you measure now.',f_setNow:n=>`The tank will count as ${n} L from now`});
 T.bn.nav.statement='হিসাব বিবরণী';T.bn.sub.statement='যেকোনো সময়ের ড্রেজার, বলগেট আর প্রজেক্টের টাকার হিসাব, A4 PDF ডাউনলোড';
 T.en.nav.statement='Statements';T.en.sub.statement='Money for dredgers, bulkheads and projects over any period, as an A4 PDF';
 Object.assign(T.bn,{st_period:'সময়',st_p:{today:'আজ','2d':'২ দিন',week:'৭ দিন',month:'এই মাস',year:'এই বছর',custom:'নিজে বাছুন'},st_from:'শুরুর তারিখ',st_to:'শেষ তারিখ',
@@ -516,16 +516,16 @@ Object.assign(T.bn,{st_period:'সময়',st_p:{today:'আজ','2d':'২ দ�
  st_byDr:'ড্রেজার অনুযায়ী',st_byBh:'বলগেট অনুযায়ী',st_byPj:'প্রজেক্ট অনুযায়ী',st_ld:'লোড',st_ul:'আনলোড',st_qty:'পরিমাণ',st_trips:'ট্রিপ',st_fuelL:'তেল (লি.)',st_fuelTk:'তেল খরচ',
  st_drBill:'ড্রেজারের বিল',st_bhBill:'বলগেটের বিল',st_exp:'অন্যান্য খরচ',st_pay:'পরিশোধ',st_net:'নিট',st_netNoSal:'নিট (বেতন বাদে)',st_diesel:'ডিজেল কেনা',st_salary:'বেতন (মাস শেষ করা)',
  st_due:'মোট বাকি (শুরু থেকে)',st_left:'প্রজেক্টে বাকি',st_bill:'বিল',st_income:'মোট বিল',st_cost:'মোট খরচ',st_go:'স্টেটমেন্ট / PDF',st_empty:'এই সময়ে কোনো হিসাব নেই।',
- st_note:r=>`নিট = বিল − তেল খরচ (খরচ হওয়া লিটার × ডিজেলের দর ${r}) − অন্যান্য খরচ − বেতন। দিনের সারিতে বেতন ধরা হয় না; বেতন আসে "নতুন মাস শুরু" করা মাসগুলো থেকে: যে মাস পুরোটা এই সময়ের মধ্যে পড়ে, শুধু "সব প্রজেক্ট" বাছলে। ডিজেলের দর লাভ-ক্ষতি পাতায় বদলানো যায়।`,
- st_noteBh:'বিল = আনলোড ট্রিপ × প্রতি ট্রিপের স্কয়ার ফিট × দর। পরিশোধ এই সময়ের; বাকি শুরু থেকে সব মিলিয়ে।'});
+ st_note:r=>`নিট = বিল − তেল (দর ${r}) − খরচ − বেতন`,
+ st_noteBh:'বিল = আনলোড ট্রিপ × স্কয়ার ফিট × দর'});
 Object.assign(T.en,{st_period:'Period',st_p:{today:'Today','2d':'2 days',week:'7 days',month:'This month',year:'This year',custom:'Pick dates'},st_from:'From',st_to:'To',
  st_scope:'Statement for',st_sc:{all:'Dredgers + bulkheads (all)',drs:'Dredgers only (all)',bhs:'Bulkheads only (all)'},st_oneDr:'One dredger',st_oneBh:'One bulkhead',
  st_pdf:'Download A4 PDF',st_pdfHint:'When the print window opens, choose "Save as PDF"',st_title:'Statement',st_pj:'Project',st_daily:'By day',st_monthly:'By month',
  st_byDr:'By dredger',st_byBh:'By bulkhead',st_byPj:'By project',st_ld:'Loaded',st_ul:'Unloaded',st_qty:'Quantity',st_trips:'Trips',st_fuelL:'Fuel (L)',st_fuelTk:'Fuel cost',
  st_drBill:'Dredger bill',st_bhBill:'Bulkhead bill',st_exp:'Other costs',st_pay:'Paid',st_net:'Net',st_netNoSal:'Net (before salaries)',st_diesel:'Diesel bought',st_salary:'Salaries (closed months)',
  st_due:'Total unpaid (all time)',st_left:'Left in project',st_bill:'Bill',st_income:'Total bills',st_cost:'Total cost',st_go:'Statement / PDF',st_empty:'Nothing recorded in this period.',
- st_note:r=>`Net = bills − fuel cost (liters used × diesel rate ${r}) − other costs − salaries. Day rows leave salaries out; salaries come from months closed with "Start new month" that start inside the period, only when all projects are selected. Change the diesel rate on Profit & loss.`,
- st_noteBh:'Bill = unload trips × cft per trip × rate. Paid is within the period; unpaid is all time.'});
+ st_note:r=>`Net = bills − fuel (rate ${r}) − costs − salaries`,
+ st_noteBh:'Bill = unload trips × cft × rate'});
 T.bn.nav.investors='ইনভেস্টর';T.bn.sub.investors='কে কত টাকা দিলেন, লাভের কত % পাবেন, কত দেওয়া হলো আর কত বাকি';
 T.en.nav.investors='Investors';T.en.sub.investors='Who invested how much, their share of profit, what has been paid and what is due';
 Object.assign(T.bn,{iv_add:'নতুন ইনভেস্টর যোগ করুন',iv_name:'নাম',iv_phone:'ফোন',iv_scope:'কোথায় বিনিয়োগ',iv_all:'পুরো ব্যবসা (সব প্রজেক্ট)',iv_amt:'বিনিয়োগের টাকা (৳)',iv_date:'বিনিয়োগের তারিখ',iv_pct:'লাভের ভাগ (%)',
@@ -784,8 +784,7 @@ function chartDaily(){
   const sb=(k,cls)=>`<button type="button" data-act="series" data-k="${k}" aria-pressed="${!hide[k]}"><i class="sw ${cls}"></i>${t.kindShort[k==='ld'?'load':'unload']}</button>`;
   return `<div class="ch-head"><div class="legend">${sb('ld','ld')}${sb('ul','ul')}</div>
     <div class="filt" role="group" aria-label="${t.r_period}">${[7,14,30].map(n=>`<button type="button" data-act="chdays" data-v="${n}" aria-pressed="${nd===n}">${t.r_days(N(n))}</button>`).join('')}</div></div>
-  <div class="chart-box" id="chart-box"><svg class="chart" id="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.ch_title}">${g}</svg><div class="ctip" id="ctip" hidden></div></div>
-  <p class="note">${t.ch_hint}</p>`;
+  <div class="chart-box" id="chart-box"><svg class="chart" id="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.ch_title}">${g}</svg><div class="ctip" id="ctip" hidden></div></div>`;
 }
 function showTip(k){
   const d=CH[k],box=document.getElementById('chart-box'),tip=document.getElementById('ctip'),svg=document.getElementById('chart-svg');
@@ -1248,7 +1247,7 @@ V.entry=()=>{
   const nPend=LG().filter(l=>l.st!=='ok').length;
   const tools=`<div class="filt" role="group">${[['all',t.allKinds],['load',t.kindShort.load],['unload',t.kindShort.unload],['pending',`${t.stl.en.pending} (${N(nPend)})`]].map(([k,l])=>`<button type="button" data-act="ef" data-v="${k}" aria-pressed="${S.ef===k}">${l}</button>`).join('')}</div>`;
   return head('entry')+`
-  <div class="panel"><div class="panel-h"><h2>${t.e_title}</h2><small>${t.e_hint}</small></div>
+  <div class="panel"><div class="panel-h"><h2>${t.e_title}</h2></div>
   <form class="f" id="entry-form" novalidate>
     <div class="fld"><label for="e-dr">${t.dredger}</label><select id="e-dr">${opt(DREDGERS.map(d=>[d.id,`${nm(d.name)} (${t.kindShort[d.kind]})`]),d0.id)}</select></div>
     <div class="fld"><label for="e-pj">${t.pj_col}</label><select id="e-pj">${opt(pjOpts(),pj0)}</select></div>
@@ -1503,8 +1502,7 @@ V.investors=()=>{
     <div class="panel kpi"><span class="lbl">${t.iv_netP} (${t.iv_p[S.ivP||'month']})</span><span class="val num ${whole.net<0?'down':''}">${signTK(whole.net)}</span><span class="sub">${t.iv_theirP}: ${signTK(theirs)}</span></div>
     <div class="panel kpi"><span class="lbl">${t.iv_dueAll}</span><span class="val num ${dueAll>0?'down':''}">${TK(dueAll)}</span></div>
   </div>
-  <div class="panel"><div class="panel-h"><h2>${t.iv_list}</h2></div>${S.investors.length?table('investors',t.iv_list,cols,stats,{rowCls:r=>sel&&r.v.id===sel.id?'selrow':'',foot:R=>[t.total,null,TK(sum(R,'cap')),null,signTK(sum(R,'period')),signTK(sum(R,'earned')),TK(sum(R,'paid')),signTK(sum(R,'due')),null,null]}):`<p class="note">${t.iv_none}</p>`}
-    <p class="note">${t.iv_note}</p></div>
+  <div class="panel"><div class="panel-h"><h2>${t.iv_list}</h2></div>${S.investors.length?table('investors',t.iv_list,cols,stats,{rowCls:r=>sel&&r.v.id===sel.id?'selrow':'',foot:R=>[t.total,null,TK(sum(R,'cap')),null,signTK(sum(R,'period')),signTK(sum(R,'earned')),TK(sum(R,'paid')),signTK(sum(R,'due')),null,null]}):`<p class="note">${t.iv_none}</p>`}</div>
   ${detail}
   <div class="panel"><div class="panel-h"><h2>${t.iv_add}</h2></div>${form('ivn',{})}</div>`;
 };
