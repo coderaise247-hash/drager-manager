@@ -504,8 +504,8 @@ Object.assign(T.bn,{al_fuelNo:n=>`${n}: ট্যাংকে কত তেল �
 Object.assign(T.en,{al_fuelNo:n=>`${n}: the fuel in the tank was never recorded, so the stock runs below zero. On Fuel stock, record measured fuel or diesel received.`,fuelNo:'fuel not recorded',
  al_pay:(c,m)=>`${m}: ${c} workers still to be paid.`,al_repairToday:n=>`${n}: under repair since today.`,al_repairNo:n=>`${n}: under repair.`,
  p_carry:a=>`${a} carried to next month`,p_carryNote:a=>`When an advance is larger than the pay, the rest is deducted next month. This month ${a} in total carries over.`});
-Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার, বলগেট, শ্রমিক বা এন্ট্রি খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট',wk:'শ্রমিক',en:'এন্ট্রি'},gs_trips:n=>`${n} ট্রিপ`,gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
-Object.assign(T.en,{gs_ph:'Search projects, dredgers, bulkheads, workers or entries…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead',wk:'Worker',en:'Entry'},gs_trips:n=>`${n} trips`,gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
+Object.assign(T.bn,{gs_ph:'প্রজেক্ট, ড্রেজার, বলগেট, শ্রমিক বা এন্ট্রি খুঁজুন…',gs_label:'সব জায়গায় খুঁজুন',gs_none:q=>`"${q}" নামে কিছু পাওয়া যায়নি`,gs_hint:'↑ ↓ দিয়ে বাছুন, Enter চাপলে খুলবে',gs_type:{pj:'প্রজেক্ট',dr:'ড্রেজার',bh:'বলগেট',wk:'শ্রমিক',iv:'ইনভেস্টর',en:'এন্ট্রি'},gs_trips:n=>`${n} ট্রিপ`,gs_left:n=>`বাকি ${n} স্ক.ফি.`,gs_due:a=>`বিল বাকি ${a}`,gs_cap:n=>`প্রতি ট্রিপে ${n}`});
+Object.assign(T.en,{gs_ph:'Search projects, dredgers, bulkheads, workers or entries…',gs_label:'Search everything',gs_none:q=>`Nothing found for "${q}"`,gs_hint:'Use ↑ ↓ to pick, Enter to open',gs_type:{pj:'Project',dr:'Dredger',bh:'Bulkhead',wk:'Worker',iv:'Investor',en:'Entry'},gs_trips:n=>`${n} trips`,gs_left:n=>`${n} cft left`,gs_due:a=>`${a} unpaid`,gs_cap:n=>`${n} per trip`});
 Object.assign(T.bn,{f_afterNo:(a,c)=>`ট্যাংকে আগে কত তেল ছিল লেখা নেই। গ্রহণের পর হিসাবে হবে ${a} লি. · দাম ${c}। ঠিক সংখ্যার জন্য ট্যাংক মেপে "অবশিষ্ট তেল মাপা"-তে লিখুন।`,f_expNo:'এই ড্রেজারে আগে কত তেল ছিল লেখা নেই। এখন ট্যাংক মেপে যা পাবেন লিখুন, সেখান থেকে হিসাব শুরু হবে।',f_setNow:n=>`এখন থেকে ট্যাংকে ${n} লি. ধরে হিসাব চলবে।`});
 Object.assign(T.en,{f_afterNo:(a,c)=>`The fuel already in the tank was never recorded. After receiving, the books will show ${a} L · cost ${c}. Measure the tank and record it for an exact figure.`,f_expNo:'The fuel in this tank was never recorded. Measure it now and enter the amount; the books start from there.',f_setNow:n=>`From now on the books will count ${n} L in the tank.`});
 T.bn.nav.statement='হিসাব বিবরণী';T.bn.sub.statement='যেকোনো সময়ের ড্রেজার, বলগেট আর প্রজেক্টের টাকার হিসাব, A4 PDF ডাউনলোড';
@@ -526,12 +526,34 @@ Object.assign(T.en,{st_period:'Period',st_p:{today:'Today','2d':'2 days',week:'7
  st_due:'Total unpaid (all time)',st_left:'Left in project',st_bill:'Bill',st_income:'Total bills',st_cost:'Total cost',st_go:'Statement / PDF',st_empty:'Nothing recorded in this period.',
  st_note:r=>`Net = bills − fuel cost (liters used × diesel rate ${r}) − other costs − salaries. Day rows leave salaries out; salaries come from months closed with "Start new month" that start inside the period, only when all projects are selected. Change the diesel rate on Profit & loss.`,
  st_noteBh:'Bill = unload trips × cft per trip × rate. Paid is within the period; unpaid is all time.'});
+T.bn.nav.investors='ইনভেস্টর';T.bn.sub.investors='কে কত টাকা দিলেন, লাভের কত % পাবেন, কত দেওয়া হলো আর কত বাকি';
+T.en.nav.investors='Investors';T.en.sub.investors='Who invested how much, their share of profit, what has been paid and what is due';
+Object.assign(T.bn,{iv_add:'নতুন ইনভেস্টর যোগ করুন',iv_name:'নাম',iv_phone:'ফোন',iv_scope:'কোথায় বিনিয়োগ',iv_all:'পুরো ব্যবসা (সব প্রজেক্ট)',iv_amt:'বিনিয়োগের টাকা (৳)',iv_date:'বিনিয়োগের তারিখ',iv_pct:'লাভের ভাগ (%)',
+ iv_save:'ইনভেস্টর যোগ করুন',iv_update:'তথ্য সেভ করুন',iv_added:n=>`${n} যোগ হয়েছে`,iv_saved:'ইনভেস্টরের তথ্য সেভ হয়েছে',iv_err:'নাম, টাকা আর ভাগ % দিন।',
+ iv_pctHint:(u,l)=>`এখানে আগে থেকে ভাগ দেওয়া আছে ${u}%, মালিকের থাকছে ${l}%।`,iv_pctOver:u=>`সাবধান: এখানে মোট ভাগ ${u}% হয়ে যাচ্ছে, ১০০%-এর বেশি।`,
+ iv_capital:'মোট বিনিয়োগ',iv_shareAll:'ইনভেস্টরদের ভাগ (পুরো ব্যবসা)',iv_owner:o=>`মালিকের ভাগ ${o}%`,iv_netP:'এই সময়ের নিট লাভ',iv_theirP:'ইনভেস্টরদের লাভের ভাগ',iv_dueAll:'লাভ দেওয়া বাকি',
+ iv_list:'ইনভেস্টরের তালিকা',iv_where:'কোথায়',iv_cap:'বিনিয়োগ',iv_shareP:'এই সময়ের ভাগ',iv_earned:'শুরু থেকে লাভের ভাগ',iv_paid:'লাভ দেওয়া হয়েছে',iv_due:'বাকি',iv_roi:'বিনিয়োগে লাভ',
+ iv_st:{due:'লাভ বাকি',ok:'পরিশোধিত',loss:'লোকসানে'},iv_p:{month:'এই মাস',year:'এই বছর',all:'শুরু থেকে'},
+ iv_tx:'লেনদেন যোগ করুন',iv_txType:'ধরন',iv_tt:{in:'আরও বিনিয়োগ',profit:'লাভ দেওয়া',out:'মূলধন ফেরত'},iv_txSave:'লেনদেন যোগ করুন',iv_txDone:(n,k,a)=>`${n}: ${k} ${a}`,iv_txErr:'টাকার পরিমাণ দিন।',
+ iv_ledger:'লেনদেনের হিসাব',iv_info:'ইনভেস্টরের তথ্য',iv_since:'শুরু',iv_none:'এখনো কোনো ইনভেস্টর নেই।',iv_go:'ইনভেস্টর',
+ iv_note:'লাভের ভাগ = বিনিয়োগের তারিখ থেকে নিট লাভ × ভাগ %। নিট লাভ = ড্রেজার ও বলগেটের বিল − তেল খরচ − অন্যান্য খরচ − বেতন (কোনো প্রজেক্টে বিনিয়োগ হলে শুধু সেই প্রজেক্টের হিসাব, বেতন বাদে)। লোকসান হলে ভাগও মাইনাস দেখায়।',
+ al_inv:(c,a)=>`${c} জন ইনভেস্টরের লাভ ${a} দেওয়া বাকি।`});
+Object.assign(T.en,{iv_add:'Add an investor',iv_name:'Name',iv_phone:'Phone',iv_scope:'Invested in',iv_all:'Whole business (all projects)',iv_amt:'Amount invested (৳)',iv_date:'Investment date',iv_pct:'Profit share (%)',
+ iv_save:'Add investor',iv_update:'Save details',iv_added:n=>`${n} added`,iv_saved:'Investor details saved',iv_err:'Enter a name, amount and share %.',
+ iv_pctHint:(u,l)=>`${u}% is already given here; the owner keeps ${l}%.`,iv_pctOver:u=>`Check: the total share here becomes ${u}%, more than 100%.`,
+ iv_capital:'Total invested',iv_shareAll:'Investors\' share (whole business)',iv_owner:o=>`Owner keeps ${o}%`,iv_netP:'Net profit this period',iv_theirP:'Investors\' share of profit',iv_dueAll:'Profit still to pay',
+ iv_list:'Investors',iv_where:'Invested in',iv_cap:'Invested',iv_shareP:'Share this period',iv_earned:'Share since start',iv_paid:'Profit paid',iv_due:'Due',iv_roi:'Return',
+ iv_st:{due:'Profit due',ok:'Paid up',loss:'At a loss'},iv_p:{month:'This month',year:'This year',all:'Since start'},
+ iv_tx:'Add a transaction',iv_txType:'Type',iv_tt:{in:'More investment',profit:'Profit paid',out:'Capital returned'},iv_txSave:'Add transaction',iv_txDone:(n,k,a)=>`${n}: ${k} ${a}`,iv_txErr:'Enter an amount.',
+ iv_ledger:'Transactions',iv_info:'Investor details',iv_since:'Since',iv_none:'No investors yet.',iv_go:'Investor',
+ iv_note:'Profit share = net profit since the investment date × share %. Net profit = dredger and bulkhead bills − fuel − other costs − salaries (for a project investment, only that project and no salaries). A loss shows as a negative share.',
+ al_inv:(c,a)=>`${a} profit still to pay to ${c} investors.`});
 /* ---------- state ---------- */
 const KEY='dredger-demo-v5';
 let S; let t;
 function seed(lang,theme){
   return {lang:lang||'bn',theme:theme||'light',diesel:105,period:30,sel:null,wf:'all',ef:'all',logs:[],workers:[],expenses:[],adj:[],projects:[],curPj:'all',
-    drSt:{},drSince:{},bhSt:{},tb:{},fuelIn:[],fuelOpen:{},fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
+    drSt:{},drSince:{},bhSt:{},tb:{},investors:[],invTx:[],fuelIn:[],fuelOpen:{},fuelChk:[],ff:'all',newDr:[],newBh:[],drForm:false};
 }
 // v5 data had one project in S.proj and bulkhead payments as totals; move both into the project list
 function migrateProj(){
@@ -543,7 +565,7 @@ function migrateProj(){
     Object.entries(S.bhPaid||{}).forEach(([bh,amt])=>{if(amt)S.bhPays.push({id:'P0'+bh,date:iso(TODAY),bh,amt,note:'',pj:id})});}
   delete S.proj;delete S.bhPaid;
 }
-function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.drSince=S.drSince||{};S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];migrateProj();DREDGERS=S.newDr;BULKS=S.newBh}
+function syncDr(){S.fuelIn=S.fuelIn||[];S.fuelChk=S.fuelChk||[];S.fuelOpen=S.fuelOpen||{};S.newDr=S.newDr||[];S.newBh=S.newBh||[];S.tb=S.tb||{};S.drSt=S.drSt||{};S.drSince=S.drSince||{};S.investors=S.investors||[];S.invTx=S.invTx||[];S.bhSt=S.bhSt||{};S.bhPays=S.bhPays||[];S.payHist=S.payHist||[];migrateProj();DREDGERS=S.newDr;BULKS=S.newBh}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.logs)return j}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load()||seed(); S.theme=S.theme||'light'; syncDr();
@@ -648,6 +670,7 @@ function alerts(){
   pjScope().map(project).forEach(p=>{if(p.left>0&&p.pace)out.push(['info',`${p.p.name}: ${t.al_proj(N(p.left),N(p.days))}`])});
   const dues=bhRows().filter(b=>b.due>0).sort((a,b)=>b.due-a.due);
   if(dues[0]) out.push(['warn',t.al_bh(dues[0].name,TK(dues[0].due))]);
+  const ivd=S.investors.map(ivStat).filter(x=>x.due>0.5); if(ivd.length) out.push(['info',t.al_inv(N(ivd.length),TK(sum(ivd,'due')))]);
   const unpaid=S.workers.filter(w=>!w.paid&&pay(w).net>0).length;
   if(unpaid) out.push(['info',t.al_pay(N(unpaid),monthName(payMonth()))]);
   return out;
@@ -822,7 +845,8 @@ function gsResults(q){
   const en=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)))
     .filter(l=>hit(l.date,dt(l.date),drName(l.dr),bhTxt(l),l.note,pjName(l.pj),t.kindShort[kindOf(l.dr)]))
     .map(l=>({type:'en',id:l.id,name:`${drName(l.dr)} · ${dt(l.date)}`,meta:[t.kindShort[kindOf(l.dr)],bhTxt(l),`${N(l.vol)} ${t.u_cft}`,t.gs_trips(N(l.trips)),pjName(l.pj),t.stl.en[l.st]].filter(Boolean).join(' · ')}));
-  return [...pj.slice(0,6),...dr.slice(0,6),...bh.slice(0,6),...wk.slice(0,6),...en.slice(0,6)];
+  const iv=S.investors.filter(v=>hit(v.name,v.phone,v.note,ivScope(v))).map(v=>{const r=ivStat(v);return {type:'iv',id:v.id,name:v.name,meta:[ivScope(v),`${N(v.pct,2)}%`,`${t.iv_cap} ${TK(r.cap)}`,`${t.iv_due} ${signTK(r.due)}`].join(' · ')}});
+  return [...pj.slice(0,6),...dr.slice(0,6),...bh.slice(0,6),...wk.slice(0,6),...iv.slice(0,6),...en.slice(0,6)];
 }
 function gsRender(){
   const box=document.getElementById('gs-res'),inp=document.getElementById('gs-q'); if(!box||!inp) return;
@@ -840,10 +864,11 @@ function gsOpen(i){
   if(r.type==='pj'){S.curPj=r.id;Object.values(S.tb).forEach(x=>x.page=1)}
   else if(r.type==='dr'){S.sel=r.id}
   else if(r.type==='bh'){S.selBh=r.id}
+  else if(r.type==='iv'){S.selIv=r.id}
   else if(r.type==='wk'){const w=S.workers.find(x=>x.id===r.id),st=tbState('workers');S.wf='all';st.q=w?nm(w.name):'';st.page=1}
   else {const l=S.logs.find(x=>x.id===r.id),st=tbState('entries');if(l&&!inPj(l))S.curPj='all';S.ef='all';st.q=l?l.date:'';st.page=1;S.hlEntry=r.id}
   GS=[];gsOn=-1;save();
-  const to={pj:'project',dr:'dredgers',bh:'bulkheads',wk:'workers',en:'entry'}[r.type];
+  const to={pj:'project',dr:'dredgers',bh:'bulkheads',wk:'workers',iv:'investors',en:'entry'}[r.type];
   if(location.hash.slice(1)===to) render(); else location.hash=to;
   window.scrollTo(0,0);
 }
@@ -1399,6 +1424,97 @@ V.reports=()=>{
   <p class="note">${t.r_note}</p></div>`;
 };
 
+/* ---------- investors: capital, profit share %, payouts ---------- */
+// net profit between two dates, for the whole business (pj '') or one project
+function profitBetween(from,to,pj){
+  const inR=d=>d>=from&&d<=to, L=S.logs.filter(l=>inR(l.date)&&(!pj||l.pj===pj));
+  const bill=L.reduce((a,l)=>a+billOf(l)+(isLoadLog(l)?0:Object.entries(l.bhs||{}).reduce((x,[id,n])=>{const b=bhOf(id);return x+(b?n*b.cap*b.rate:0)},0)),0);
+  const fuel=sum(L,'fuel')*S.diesel, exp=sum(S.expenses.filter(e=>inR(e.date)&&(!pj||e.pj===pj)),'amt');
+  const sal=pj?0:S.payHist.filter(m=>m.month+'-01'>=from&&m.month+'-01'<=to).reduce((a,m)=>a+sum(m.rows,'gross')+sum(m.rows,'bonus'),0);
+  return {bill,fuel,exp,sal,net:bill-fuel-exp-sal};
+}
+function ivRange(){const p=S.ivP||'month',td=iso(TODAY);return p==='year'?[iso(new Date(TODAY.getFullYear(),0,1,12)),td]:p==='all'?['0000-01-01',td]:[iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),1,12)),td]}
+const ivTx=id=>S.invTx.filter(x=>x.inv===id);
+const ivScope=v=>v.pj?pjName(v.pj):t.iv_all;
+function ivStat(v){
+  const tx=ivTx(v.id),cap=sum(tx.filter(x=>x.type==='in'),'amt')-sum(tx.filter(x=>x.type==='out'),'amt'),paid=sum(tx.filter(x=>x.type==='profit'),'amt');
+  const td=iso(TODAY),earned=profitBetween(v.start||td,td,v.pj).net*v.pct/100;
+  const R=ivRange(),from=R[0]>(v.start||td)?R[0]:(v.start||td),period=from<=R[1]?profitBetween(from,R[1],v.pj).net*v.pct/100:0;
+  const due=earned-paid;
+  return {v,cap,paid,earned,period,due,roi:cap?earned/cap*100:0,st:earned<0?'loss':due>0.5?'due':'ok'};
+}
+const ivUsed=(pj,except)=>sum(S.investors.filter(v=>(v.pj||'')===(pj||'')&&v.id!==except),'pct');
+const signTK=n=>(n<0?'−':'')+TK(Math.abs(n));
+V.investors=()=>{
+  const stats=S.investors.map(ivStat), sel=S.investors.find(v=>v.id===S.selIv)||S.investors[0];
+  const R=ivRange(), whole=profitBetween(R[0],R[1],''), usedAll=ivUsed('');
+  const pjOptsAll=[['',t.iv_all],...pjOpts()];
+  const cols=[
+    {l:t.iv_name,v:r=>r.v.name,h:r=>`<button type="button" class="linkbtn" data-act="ivsel" data-id="${esc(r.v.id)}">${esc(r.v.name)}</button>`},
+    {l:t.iv_where,v:r=>ivScope(r.v)},
+    {l:t.iv_cap,r:1,v:r=>r.cap,h:r=>TK(r.cap)},
+    {l:t.iv_pct,r:1,v:r=>r.v.pct,h:r=>`${N(r.v.pct,2)}%`},
+    {l:`${t.iv_shareP} (${t.iv_p[S.ivP||'month']})`,r:1,v:r=>Math.round(r.period),h:r=>`<span class="${r.period<0?'down':''}">${signTK(r.period)}</span>`},
+    {l:t.iv_earned,r:1,v:r=>Math.round(r.earned),h:r=>`<b class="${r.earned<0?'down':''}">${signTK(r.earned)}</b>`},
+    {l:t.iv_paid,r:1,v:r=>r.paid,h:r=>TK(r.paid)},
+    {l:t.iv_due,r:1,v:r=>Math.round(r.due),h:r=>`<b class="${r.due>0.5?'down':''}">${signTK(r.due)}</b>`},
+    {l:t.iv_roi,r:1,v:r=>Math.round(r.roi*10)/10,h:r=>`${N(r.roi,1)}%`},
+    {l:t.status,v:r=>t.iv_st[r.st],h:r=>`<span class="pill s-${r.st==='due'?'warn':r.st==='loss'?'bad':'ok'}">${t.iv_st[r.st]}</span>`}
+  ];
+  const form=(id,v)=>`<form class="f" id="${id}" novalidate>
+    <div class="fld"><label for="${id}-name">${t.iv_name}</label><input id="${id}-name" type="text" value="${esc(v.name||'')}"></div>
+    <div class="fld"><label for="${id}-phone">${t.iv_phone}</label><input id="${id}-phone" type="tel" value="${esc(v.phone||'')}"></div>
+    <div class="fld"><label for="${id}-pj">${t.iv_scope}</label><select id="${id}-pj">${opt(pjOptsAll,v.pj||'')}</select></div>
+    ${v.id?'':`<div class="fld"><label for="${id}-amt">${t.iv_amt}</label><input id="${id}-amt" type="number" min="0" step="1000"></div>`}
+    <div class="fld"><label for="${id}-date">${t.iv_date}</label><input id="${id}-date" type="date" value="${esc(v.start||iso(TODAY))}"></div>
+    <div class="fld"><label for="${id}-pct">${t.iv_pct}</label><input id="${id}-pct" type="number" min="0" max="100" step="0.5" value="${v.pct??''}"></div>
+    <div class="fld wide"><label for="${id}-note">${t.note}</label><input id="${id}-note" type="text" value="${esc(v.note||'')}"></div>
+    <div class="fld wide"><div class="check" id="${id}-hint" aria-live="polite"></div></div>
+    <div class="f-actions"><button class="btn btn-pri" type="submit">${v.id?t.iv_update:t.iv_save}</button><span class="down" id="${id}-err" aria-live="polite"></span></div>
+  </form>`;
+  let detail='';
+  if(sel){const r=ivStat(sel),tx=ivTx(sel.id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+    const tcols=[{l:t.date,v:x=>x.date,h:x=>dt(x.date)},{l:t.iv_txType,v:x=>t.iv_tt[x.type],h:x=>`<span class="pill s-${x.type==='in'?'ok':x.type==='profit'?'warn':'mute'}">${t.iv_tt[x.type]}</span>`},
+      {l:t.x_amt,r:1,v:x=>x.amt,h:x=>`<b>${x.type==='in'?'+':'−'}${TK(x.amt)}</b>`},{l:t.note,v:x=>x.note||''}];
+    detail=`<div class="panel"><div class="panel-h"><h2>${esc(sel.name)} <span class="pill s-${r.st==='due'?'warn':r.st==='loss'?'bad':'ok'}">${t.iv_st[r.st]}</span></h2><small>${esc([sel.phone,ivScope(sel)].filter(Boolean).join(' · '))}</small></div>
+      <div class="kv">
+        <div><span>${t.iv_since}</span><b>${sel.start?dt(sel.start):'–'}</b></div><div><span>${t.iv_pct}</span><b>${N(sel.pct,2)}%</b></div>
+        <div><span>${t.iv_cap}</span><b>${TK(r.cap)}</b></div><div><span>${t.iv_earned}</span><b class="${r.earned<0?'down':''}">${signTK(r.earned)}</b></div>
+        <div><span>${t.iv_paid}</span><b>${TK(r.paid)}</b></div><div><span>${t.iv_due}</span><b class="${r.due>0.5?'down':''}">${signTK(r.due)}</b></div>
+        <div><span>${t.iv_roi}</span><b>${N(r.roi,1)}%</b></div></div></div>
+    <div class="grid g-wide">
+      <div class="panel"><div class="panel-h"><h2>${t.iv_ledger}</h2></div>${table('ivtx-'+sel.id,`${sel.name} · ${t.iv_ledger}`,tcols,tx)}</div>
+      <div class="panel"><h2>${t.iv_tx}</h2>
+        <form class="f" id="ivtx-form" novalidate>
+          <div class="fld"><label for="it-type">${t.iv_txType}</label><select id="it-type">${opt(Object.entries(t.iv_tt),'profit')}</select></div>
+          <div class="fld"><label for="it-amt">${t.x_amt} (৳)</label><input id="it-amt" type="number" min="0" step="100" value="${r.due>0.5?Math.round(r.due):''}"></div>
+          <div class="fld"><label for="it-date">${t.date}</label><input id="it-date" type="date" value="${iso(TODAY)}"></div>
+          <div class="fld wide"><label for="it-note">${t.note}</label><input id="it-note" type="text"></div>
+          <div class="f-actions"><button class="btn btn-pri" type="submit">${t.iv_txSave}</button></div>
+        </form></div>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>${t.iv_info}</h2></div>${form('ive',sel)}</div>`}
+  const theirs=sum(stats,'period'),dueAll=sum(stats.filter(x=>x.due>0.5),'due');
+  return head('investors')+`
+  <div class="st-row"><div class="filt" role="group">${['month','year','all'].map(k=>`<button type="button" data-act="ivp" data-v="${k}" aria-pressed="${(S.ivP||'month')===k}">${t.iv_p[k]}</button>`).join('')}</div></div>
+  <div class="grid g4">
+    <div class="panel kpi"><span class="lbl">${t.iv_capital}</span><span class="val num">${TK(sum(stats,'cap'))}</span><span class="sub">${N(S.investors.length)} ${t.nav.investors}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.iv_shareAll}</span><span class="val num ${usedAll>100?'down':''}">${N(usedAll,2)}%</span><span class="sub">${t.iv_owner(N(Math.max(0,100-usedAll),2))}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.iv_netP} (${t.iv_p[S.ivP||'month']})</span><span class="val num ${whole.net<0?'down':''}">${signTK(whole.net)}</span><span class="sub">${t.iv_theirP}: ${signTK(theirs)}</span></div>
+    <div class="panel kpi"><span class="lbl">${t.iv_dueAll}</span><span class="val num ${dueAll>0?'down':''}">${TK(dueAll)}</span></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h2>${t.iv_list}</h2></div>${S.investors.length?table('investors',t.iv_list,cols,stats,{rowCls:r=>sel&&r.v.id===sel.id?'selrow':'',foot:R=>[t.total,null,TK(sum(R,'cap')),null,signTK(sum(R,'period')),signTK(sum(R,'earned')),TK(sum(R,'paid')),signTK(sum(R,'due')),null,null]}):`<p class="note">${t.iv_none}</p>`}
+    <p class="note">${t.iv_note}</p></div>
+  ${detail}
+  <div class="panel"><div class="panel-h"><h2>${t.iv_add}</h2></div>${form('ivn',{})}</div>`;
+};
+function ivHint(id){
+  const h=document.getElementById(id+'-hint'); if(!h) return;
+  const pj=document.getElementById(id+'-pj').value, pct=+document.getElementById(id+'-pct').value||0;
+  const used=ivUsed(pj,id==='ive'?(S.investors.find(v=>v.id===S.selIv)||S.investors[0]||{}).id:null), tot=used+pct;
+  h.className='check'+(tot>100?' bad':''); h.textContent=tot>100?t.iv_pctOver(N(tot,2)):t.iv_pctHint(N(used,2),N(Math.max(0,100-tot),2));
+}
+
 /* ---------- statements: any period, dredgers / bulkheads / both, A4 PDF ---------- */
 const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
 function stRange(){
@@ -1528,7 +1644,8 @@ const ICONS={
  payroll:'<path d="M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 9v.01M18 15v.01"/>',
  expenses:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
  reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
- statement:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8M9 9h3"/>'
+ statement:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8M9 9h3"/>',
+ investors:'<path d="M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20v-1a6 6 0 0112 0v1M17 8v8M14.5 10.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.6c0 2-5 1-5 3.2 0 .9 1 1.7 2.5 1.7s2.5-.6 2.5-1.5"/>'
 };
 const VIEWS=Object.keys(ICONS);
 const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
@@ -1548,6 +1665,7 @@ function render(){
   document.getElementById('view').innerHTML=V[v]();
   if(v==='entry') entryCheck();
   if(v==='fuel') fuelChecks();
+  if(v==='investors'){ivHint('ivn');ivHint('ive')}
 }
 let toastTimer;
 function toast(msg){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800)}
@@ -1562,6 +1680,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act, id=b.dataset.id;
   const W=()=>S.workers.find(w=>w.id===id);
   if(a==='gs'){gsOpen(+b.dataset.i);return}
+  if(a==='ivp'){S.ivP=b.dataset.v;commit();return}
+  if(a==='ivsel'){S.selIv=id;commit();return}
   if(a==='stp'){S.stP=b.dataset.v;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
   if(a==='stpdf'){stPdf();return}
   if(a==='stgo'){S.stScope=b.dataset.v;location.hash='statement';return}
@@ -1593,6 +1713,8 @@ document.addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='gs-q'){gsOn=-1;gsRender();return}
   if(e.target.dataset&&e.target.dataset.tq){const st=tbState(e.target.dataset.tq);st.q=e.target.value;st.page=1;save();render();keepFocus(id);return}
+  if(e.target.closest('#ivn')){ivHint('ivn');return}
+  if(e.target.closest('#ive')){ivHint('ive');return}
   if(e.target.closest('#fuelin-form')||e.target.closest('#fuelchk-form')){fuelChecks();return}
   if(e.target.closest('#entry-form')){
     if(id==='e-dr'){const d=drOf(document.getElementById('e-dr').value);if(d&&pjOf(d.pj))document.getElementById('e-pj').value=d.pj}
@@ -1617,6 +1739,8 @@ document.addEventListener('change',e=>{
   }
   if(el.dataset&&el.dataset.tsize){const st=tbState(el.dataset.tsize);st.size=+el.value;st.page=1;commit();return}
   if(el.id==='e-bh'){const b=bhOf(el.value);const tr=+document.getElementById('e-trips').value||0;if(b)document.getElementById('e-vol').value=b.cap*tr;entryCheck()}
+  if(el.id==='ivn-pj'){ivHint('ivn');return}
+  if(el.id==='ive-pj'){ivHint('ive');return}
   if(el.id==='st-scope'){S.stScope=el.value;Object.keys(S.tb).filter(k=>k.startsWith('st-')).forEach(k=>S.tb[k].page=1);commit();return}
   if(el.id==='st-from'||el.id==='st-to'){S[el.id==='st-from'?'stFrom':'stTo']=el.value;commit();return}
   if(el.id==='f-filter'){S.ff=el.value;tbState('fuelledger').page=1;commit();return}
@@ -1668,6 +1792,16 @@ document.addEventListener('submit',e=>{
     const data={name,total,start:g(k+'-start'),loc:g(k+'-loc').trim(),client:g(k+'-client').trim(),note:g(k+'-note').trim(),st:g(k+'-st')};
     if(k==='pjn'){const id='J'+Date.now();S.projects.push({id,...data});S.curPj=id;commit(t.pj_added(name));window.scrollTo(0,0)}
     else{Object.assign(pjOf(S.curPj),data);commit(t.pj_saved2)}
+  } else if(f.id==='ivn'||f.id==='ive'){
+    const k=f.id,name=g(k+'-name').trim(),pct=+g(k+'-pct'),amt=k==='ivn'?+g('ivn-amt'):1;
+    if(!name||!(pct>0)||!(amt>0)){document.getElementById(k+'-err').textContent=t.iv_err;return}
+    const data={name,phone:g(k+'-phone').trim(),pj:g(k+'-pj'),start:g(k+'-date')||iso(TODAY),pct,note:g(k+'-note').trim()};
+    if(k==='ivn'){const id='I'+Date.now();S.investors.push({id,...data});S.invTx.push({id:'T'+Date.now(),inv:id,date:data.start,type:'in',amt,note:''});S.selIv=id;commit(t.iv_added(name))}
+    else{Object.assign(S.investors.find(v=>v.id===S.selIv)||S.investors[0],data);commit(t.iv_saved)}
+  } else if(f.id==='ivtx-form'){
+    const v=S.investors.find(x=>x.id===S.selIv)||S.investors[0],amt=+g('it-amt'); if(!v||!amt){toast(t.iv_txErr);return}
+    const type=g('it-type'); S.invTx.push({id:'T'+Date.now(),inv:v.id,date:g('it-date')||iso(TODAY),type,amt,note:g('it-note').trim()});
+    commit(t.iv_txDone(v.name,t.iv_tt[type],TK(amt)));
   } else if(f.id==='bhpay-form'){
     const amt=+g('bp-amt'),b=BULKS.find(x=>x.id===S.selBh)||BULKS[0]; if(!amt||!b){toast(t.x_err);return}
     S.bhPays.push({id:'P'+Date.now(),pj:S.projects.length?g('bp-pj'):'',date:g('bp-date')||iso(TODAY),bh:b.id,amt,note:g('bp-note').trim()});
